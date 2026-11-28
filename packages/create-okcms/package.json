@@ -1,5 +1,5 @@
 {
-  "name": "create-okcms",
+  "name": "@oktis-works/create-okcms",
   "version": "1.0.1",
   "description": "OkCMS CLI - Hybrid, modular, API-first CMS",
   "main": "dist/index.js",
