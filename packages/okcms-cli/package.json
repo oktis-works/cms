@@ -1,10 +1,11 @@
 {
-  "name": "okcms",
-  "version": "1.0.1",
+  "name": "create-okcms",
+  "version": "1.0.0",
   "description": "OkCMS CLI - Hybrid, modular, API-first CMS",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
+    "create-okcms": "./dist/index.js",
     "okcms": "./dist/index.js"
   },
   "files": [
@@ -31,3 +32,4 @@
   },
   "homepage": "https://github.com/oktis-works/cms#readme"
 }
+EOF

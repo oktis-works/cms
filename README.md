@@ -24,11 +24,11 @@ The CLI is the **only** operational surface of the system: it creates the projec
 
 ```bash
 # Global install (allows `okcms ...` from anywhere)
-npm install -g @oktis-works/cms      # or: bun add -g @oktis-works/cms
+npm install -g okcms      # or: bun add -g okcms
 
 # Use without global install (runs latest version)
-npx @oktis-works/cms@latest init meu-site
-# or: bunx @oktis-works/cms@latest init meu-site
+npx okcms@latest init meu-site
+# or: bunx okcms@latest init meu-site
 
 # Inside a scaffolded project, the CLI is available as `okcms`
 cd meu-site
@@ -39,7 +39,7 @@ okcms doctor
 
 ```bash
 # 1. Create a new project
-npx @oktis-works/cms@latest init meu-site
+npx okcms@latest init meu-site
 cd meu-site
 
 # 2. Configure environment (set DB_PASSWORD and JWT_SECRET)
