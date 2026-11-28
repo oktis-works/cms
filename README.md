@@ -23,12 +23,13 @@ The CLI is the **only** operational surface of the system: it creates the projec
 ### Installation
 
 ```bash
-# Global install (allows `okcms ...` from anywhere)
-npm install -g okcms      # or: bun add -g okcms
+# Global install (allows `create-okcms ...` from anywhere)
+npm install -g create-okcms      # or: bun add -g create-okcms
 
 # Use without global install (runs latest version)
-npx okcms@latest init meu-site
-# or: bunx okcms@latest init meu-site
+npx create-okcms@latest meu-site
+# or: bunx create-okcms@latest meu-site
+# or: bun create okcms@latest meu-site
 
 # Inside a scaffolded project, the CLI is available as `okcms`
 cd meu-site
@@ -39,7 +40,7 @@ okcms doctor
 
 ```bash
 # 1. Create a new project
-npx okcms@latest init meu-site
+npx create-okcms@latest meu-site
 cd meu-site
 
 # 2. Configure environment (set DB_PASSWORD and JWT_SECRET)
@@ -58,7 +59,7 @@ bun run doctor
 **Or do everything in one shot with `bun run dev`:**
 
 ```bash
-npx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site
 cd meu-site
 bun run dev
 ```
@@ -89,7 +90,7 @@ Outside a TTY (pipes, scripts, CI), bare `okcms` prints the static help — auto
 ### First steps
 
 ```bash
-npx @oktis-works/cms@latest init meu-site  # or: bunx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site  # or: bunx create-okcms@latest meu-site
 cd meu-site
 $EDITOR .env                 # set DB_PASSWORD and JWT_SECRET
 bun run migrate              # applies migrations/
