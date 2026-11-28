@@ -1,6 +1,6 @@
 {
   "name": "create-okcms",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "OkCMS CLI - Hybrid, modular, API-first CMS",
   "type": "module",
   "main": "dist/index.js",
