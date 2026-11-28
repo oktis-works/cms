@@ -23,9 +23,16 @@ if (args.length === 0) {
 
 const [firstArg, ...restArgs] = args;
 
+if (!firstArg) {
+  console.log('Usage:');
+  console.log('  create-okcms <project-name>   Create a new OkCMS project');
+  console.log('  okcms <command> [args]        Run any OkCMS CLI command');
+  process.exit(0);
+}
+
 // If the first argument looks like a project name (not a known command),
 // treat it as `create-okcms init <project-name>`
-if (!KNOWN_COMMANDS.has(firstArg)) {
+if (!KNOWN_COMMANDS.has(firstArg as string)) {
   try {
     execSync(`okcms init ${firstArg} ${restArgs.join(' ')}`, {
       stdio: 'inherit',
