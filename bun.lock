@@ -211,6 +211,17 @@
         "@oktis-works/auth": "^1.0.0",
       },
     },
+    "packages/create-okcms": {
+      "name": "@oktis-works/create-okcms",
+      "version": "1.0.1",
+      "bin": {
+        "create-okcms": "./dist/index.js",
+        "okcms": "./dist/index.js",
+      },
+      "dependencies": {
+        "@oktis-works/cms": "^2.0.0",
+      },
+    },
     "packages/database": {
       "name": "@oktis-works/database",
       "version": "1.0.1",
@@ -222,17 +233,6 @@
       "devDependencies": {
         "ts-node": "10.9.0",
         "typescript": "5.7.3",
-      },
-    },
-    "packages/okcms-cli": {
-      "name": "create-okcms",
-      "version": "1.0.1",
-      "bin": {
-        "create-okcms": "./dist/index.js",
-        "okcms": "./dist/index.js",
-      },
-      "dependencies": {
-        "@oktis-works/cms": "^2.0.0",
       },
     },
     "packages/plugin-runtime": {
@@ -771,6 +771,8 @@
 
     "@oktis-works/core": ["@oktis-works/core@workspace:packages/core"],
 
+    "@oktis-works/create-okcms": ["@oktis-works/create-okcms@workspace:packages/create-okcms"],
+
     "@oktis-works/database": ["@oktis-works/database@workspace:packages/database"],
 
     "@oktis-works/plugin-runtime": ["@oktis-works/plugin-runtime@workspace:packages/plugin-runtime"],
@@ -1290,8 +1292,6 @@
     "cookie-es": ["cookie-es@1.2.3", "", {}, "sha512-lXVyvUvrNXblMqzIRrxHb57UUVmqsSWlxqt3XIjCkUP0wDAf6uicO6KMbEgYrMNtEvWgWHwe42CKxPu9MYAnWw=="],
 
     "cose-base": ["cose-base@1.0.3", "", { "dependencies": { "layout-base": "^1.0.0" } }, "sha512-s9whTXInMSgAp/NVXVNuVxVKzGH2qck3aQlVHxDCdAEPgtMKwc4Wq6/QKhgdEdgbLSi9rBTAcPoRa6JpiG4ksg=="],
-
-    "create-okcms": ["create-okcms@workspace:packages/okcms-cli"],
 
     "create-require": ["create-require@1.1.1", "", {}, "sha512-dcKFX3jn0MpIaXjisoRvexIJVEKzaq7z2rZKxf+MSr9TkdmHmsU4m2lcLojrj/FHl8mk5VxMmYA+ftRkP/3oKQ=="],
 
