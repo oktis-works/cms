@@ -15,7 +15,7 @@
         "@changesets/changelog-github": "^1.0.1",
         "@changesets/cli": "^3.1.0",
         "@oktis-works/api-client": "workspace:*",
-        "@oktis-works/cms": "^2.0.1",
+        "@oktis-works/cms": "^2.0.3",
         "@types/node": "22.0.0",
         "@types/react": "19",
         "@types/react-dom": "19",
@@ -65,7 +65,7 @@
     },
     "apps/api": {
       "name": "@oktis-works/api",
-      "version": "1.0.1",
+      "version": "1.0.3",
       "bin": {
         "okcms-api": "./dist/index.js",
       },
@@ -87,17 +87,17 @@
     },
     "apps/web": {
       "name": "@oktis-works/web",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "bin": {
         "okcms-web": "./dist/index.js",
       },
       "dependencies": {
         "@hono/node-server": "1.19.15",
         "@oktis-works/config": "^2.0.0",
-        "@oktis-works/core": "^1.0.10",
+        "@oktis-works/core": "^1.0.12",
         "@oktis-works/database": "^1.0.0",
         "@oktis-works/plugin-runtime": "^0.8.6",
-        "@oktis-works/theme-runtime": "^1.0.6",
+        "@oktis-works/theme-runtime": "^1.0.7",
         "@oktis-works/theme-sdk": "workspace:*",
         "@oktis-works/types": "^1.0.3",
         "@oktis-works/validation": "workspace:*",
@@ -158,7 +158,7 @@
     },
     "packages/cli": {
       "name": "@oktis-works/cms",
-      "version": "2.0.1",
+      "version": "2.0.3",
       "bin": {
         "okcms": "./dist/index.js",
       },
@@ -189,7 +189,7 @@
     },
     "packages/core": {
       "name": "@oktis-works/core",
-      "version": "1.0.10",
+      "version": "1.0.12",
       "dependencies": {
         "@aws-sdk/client-s3": "3.700.0",
         "@oktis-works/config": "workspace:*",
@@ -211,9 +211,20 @@
         "@oktis-works/auth": "^1.0.0",
       },
     },
+    "packages/create-okcms": {
+      "name": "@oktis-works/create-okcms",
+      "version": "1.0.1",
+      "bin": {
+        "create-okcms": "./dist/index.js",
+        "okcms": "./dist/index.js",
+      },
+      "dependencies": {
+        "@oktis-works/cms": "^2.0.0",
+      },
+    },
     "packages/database": {
       "name": "@oktis-works/database",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@oktis-works/config": "^2.0.0",
         "@oktis-works/types": "^1.0.3",
@@ -252,7 +263,7 @@
     },
     "packages/theme-builder": {
       "name": "@oktis-works/theme-builder",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "dependencies": {
         "@oktis-works/theme-runtime": "workspace:*",
         "@oktis-works/theme-sdk": "workspace:*",
@@ -279,7 +290,7 @@
     },
     "packages/theme-runtime": {
       "name": "@oktis-works/theme-runtime",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "dependencies": {
         "@oktis-works/theme-sdk": "workspace:*",
         "@oktis-works/types": "^1.0.3",
@@ -303,7 +314,7 @@
     },
     "packages/theme-sdk": {
       "name": "@oktis-works/theme-sdk",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "dependencies": {
         "@oktis-works/types": "workspace:*",
         "@oktis-works/validation": "workspace:*",
@@ -337,7 +348,7 @@
     },
     "packages/validation": {
       "name": "@oktis-works/validation",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "dependencies": {
         "semver": "7",
       },
@@ -759,6 +770,8 @@
     "@oktis-works/config": ["@oktis-works/config@workspace:packages/config"],
 
     "@oktis-works/core": ["@oktis-works/core@workspace:packages/core"],
+
+    "@oktis-works/create-okcms": ["@oktis-works/create-okcms@workspace:packages/create-okcms"],
 
     "@oktis-works/database": ["@oktis-works/database@workspace:packages/database"],
 

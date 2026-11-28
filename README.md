@@ -1,6 +1,6 @@
 > 📄 **English** · [Português](./README.pt-BR.md)
 
-# OkCMS v2.0.0
+# OkCMS v2.0.2
 
 Hybrid, modular, API-first, extensible CMS with a React/Solid theme platform, Node.js/TypeScript backend, PostgreSQL, Docker immutable deployments, plugin and theme extension systems, and multi-tenancy. Public themes are isolated React or Solid projects compiled with `okcms theme:build` and connected to the host only through `ThemeSdkBridge`.
 
@@ -23,12 +23,13 @@ The CLI is the **only** operational surface of the system: it creates the projec
 ### Installation
 
 ```bash
-# Global install (allows `okcms ...` from anywhere)
-npm install -g @oktis-works/cms      # or: bun add -g @oktis-works/cms
+# Global install (allows `create-okcms ...` from anywhere)
+npm install -g create-okcms      # or: bun add -g create-okcms
 
 # Use without global install (runs latest version)
-npx @oktis-works/cms@latest init meu-site
-# or: bunx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site
+# or: bunx create-okcms@latest meu-site
+# or: bun create okcms@latest meu-site
 
 # Inside a scaffolded project, the CLI is available as `okcms`
 cd meu-site
@@ -39,7 +40,7 @@ okcms doctor
 
 ```bash
 # 1. Create a new project
-npx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site
 cd meu-site
 
 # 2. Configure environment (set DB_PASSWORD and JWT_SECRET)
@@ -58,7 +59,7 @@ bun run doctor
 **Or do everything in one shot with `bun run dev`:**
 
 ```bash
-npx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site
 cd meu-site
 bun run dev
 ```
@@ -89,7 +90,7 @@ Outside a TTY (pipes, scripts, CI), bare `okcms` prints the static help — auto
 ### First steps
 
 ```bash
-npx @oktis-works/cms@latest init meu-site  # or: bunx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site  # or: bunx create-okcms@latest meu-site
 cd meu-site
 $EDITOR .env                 # set DB_PASSWORD and JWT_SECRET
 bun run migrate              # applies migrations/
