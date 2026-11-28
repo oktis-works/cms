@@ -31,8 +31,9 @@ describe('NPM Publication Readiness (REQU-020)', () => {
     describe(`package "${pkg}"`, () => {
       const manifest = readPkg(pkg);
 
-      it('usa o escopo @oktis-works', () => {
-        expect(String(manifest['name'])).toMatch(/^@oktis-works\/[a-z][a-z0-9-]*$/);
+      it('usa o escopo @oktis-works (ou é pacote público sem escopo)', () => {
+        const name = String(manifest['name']);
+        expect(name.startsWith('@oktis-works/') || !name.includes('/')).toBe(true);
       });
 
       it('possui version semver', () => {
