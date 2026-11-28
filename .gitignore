@@ -74,6 +74,10 @@ packages/cli/migrations/
 !themes/**/dist/**
 !templates/project/themes/**/dist/
 !templates/project/themes/**/dist/**
+# Pacote CLI: dist/ dentro de create-okcms é asset estático servido pelo npm
+# (dist/index.js, dist/index.d.ts), não output de build — precisa ir pro repositório.
+!packages/create-okcms/dist/
+!packages/create-okcms/dist/**
 # Prevent compiled artifacts in src (Vite resolves .jsx/.js before .tsx/.ts)
 apps/admin/src/**/*.d.ts
 apps/admin/src/**/*.d.ts.map
