@@ -41,6 +41,29 @@ npm view <package-name> version
 **This check applies to ALL packages**, not just `@oktis-works/validation`. The `CMS_VERSION` anchor check (section 2) only covers the validation package; this check covers every package in the monorepo.
 
 ## 3. GitHub & CI/CD Pipeline Workflow
+
+## 2.7 — Version conflict validation before release (npm registry check)
+
+Before creating any changeset or running `bun run version-packages`, verify that **every package version being bumped does not already exist in the npm registry**. The npm publish workflow is idempotent and **skips versions already published**, meaning code changes will silently fail to reach consumers.
+
+**Mandatory check before every release:**
+
+```bash
+# For each package being changed, compare local version vs npm latest:
+npm view <package-name> version
+```
+
+**Rules:**
+* If local version === npm latest version → **DO NOT publish**. Bump to the next patch/minor version and create a new changeset.
+* If local version > npm latest version → Safe to publish.
+* If local version < npm latest version → Something is wrong; investigate before proceeding.
+* Never reuse a published version. If CI failed on a previous attempt, increment to the next available version.
+
+**Example incident:** `@oktis-works/database` local version was `1.0.0`, npm already had `1.0.0` published. The publish skipped `1.0.0` silently, and consumers never received the code fix. A patch bump to `1.0.1` was required to actually publish the changes.
+
+**This check applies to ALL packages**, not just `@oktis-works/validation`. The `CMS_VERSION` anchor check (section 2) only covers the validation package; this check covers every package in the monorepo.
+
+## 3. GitHub & CI/CD Pipeline Workflow
 Before preparing or recommending a push to GitHub, evaluate if the updates trigger the CI/CD and Publish workflows.
 
 ### CI triggers (`.github/workflows/ci.yml`)

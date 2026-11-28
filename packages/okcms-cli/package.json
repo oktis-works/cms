@@ -1,0 +1,33 @@
+{
+  "name": "okcms",
+  "version": "1.0.0",
+  "description": "OkCMS CLI - Hybrid, modular, API-first CMS",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "okcms": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@oktis-works/cms": "^2.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "license": "GPL-2.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oktis-works/cms.git"
+  },
+  "author": "OkCMS Team",
+  "bugs": {
+    "url": "https://github.com/oktis-works/cms/issues"
+  },
+  "homepage": "https://github.com/oktis-works/cms#readme"
+}
