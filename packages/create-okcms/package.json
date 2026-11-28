@@ -24,7 +24,8 @@
   "license": "GPL-2.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/oktis-works/cms.git"
+    "url": "git+https://github.com/oktis-works/cms.git",
+    "directory": "packages/create-okcms"
   },
   "author": "OkCMS Team",
   "bugs": {
