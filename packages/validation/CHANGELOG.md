@@ -1,5 +1,11 @@
 # @oktis-works/validation
 
+## 1.0.6
+
+### Patch Changes
+
+- Sync CMS_VERSION constant to product version 2.0.2
+
 ## 1.0.5
 
 ### Patch Changes
