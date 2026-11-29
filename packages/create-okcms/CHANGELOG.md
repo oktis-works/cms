@@ -1,5 +1,13 @@
 # create-okcms
 
+## 1.0.3
+
+### Patch Changes
+
+- Fix infinite recursion: wrapper now resolves @oktis-works/cms via
+  import.meta.resolve instead of shell PATH lookup; create-okcms <project>
+  delegates to init, okcms <cmd> passthroughs correctly.
+
 ## 1.0.2
 
 ### Patch Changes
