@@ -395,8 +395,10 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
 
   const cookieDomain = envRecord['AUTH_COOKIE_DOMAIN']?.trim();
   if (!cookieDomain) {
-    env.set('AUTH_COOKIE_DOMAIN', 'localhost');
-    prompt.info(`AUTH_COOKIE_DOMAIN definido como 'localhost' (não definido no .env)`);
+    // Dev: use .lvh.me so cookies work across ports (admin:3011, api:3000)
+    // lvh.me resolves to 127.0.0.1 and allows cookie sharing across subdomains/ports
+    env.set('AUTH_COOKIE_DOMAIN', '.lvh.me');
+    prompt.info(`AUTH_COOKIE_DOMAIN definido como '.lvh.me' para funcionar em dev cross-port`);
   }
   env.save();
 
