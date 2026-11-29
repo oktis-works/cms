@@ -54,6 +54,8 @@ const packages = [
   'theme-builder',
   // Level 6: Depends on theme-runtime + theme-builder
   'cli',
+  // Level 7: Wrapper published as unscoped "create-okcms" (no internal deps at build time)
+  'create-okcms',
 ];
 
 async function buildPackage(pkg) {
