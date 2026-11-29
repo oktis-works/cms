@@ -41,7 +41,7 @@ okcms doctor
 npx @oktis-works/cms@latest init meu-site
 cd meu-site
 
-# 2. Configure o ambiente (ajuste DB_PASSWORD e JWT_SECRET)
+# 2. Configure o ambiente (ajuste DB_PASSWORD; JWT_KEYS é gerado automaticamente)
 $EDITOR .env
 
 # 3. Aplique migrações do banco
@@ -363,7 +363,9 @@ REDIS_HOST=localhost
 REDIS_PORT=6379
 
 # Autenticação
-JWT_SECRET=your-secret-key
+# Chaves RS256 — geradas por `okcms init`/`okcms dev` quando vazias;
+# em produção, defina JWT_KEYS explicitamente e mantenha estável entre deploys.
+JWT_KEYS=
 
 # Aplicação
 NODE_ENV=development

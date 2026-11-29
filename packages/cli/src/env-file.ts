@@ -193,7 +193,7 @@ export class EnvFile {
     if (!path) throw new Error('EnvFile.save: no path');
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `${this.toString()}\n`, 'utf-8');
-    // .env carrega senha de banco e JWT_SECRET: dono só é o padrão aceitável
+    // .env carrega senha de banco e JWT_KEYS: dono só é o padrão aceitável
     try {
       chmodSync(path, mode);
     } catch {

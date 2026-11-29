@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 
 import { runConfigWizard, maskValue, parseSetArgs, planSet, displayValue } from './config-wizard.js';
+import { parseEnv } from './env-file.js';
 import { ENV_FIELDS, ENV_SECTIONS, validateField, fieldsForSection } from './env-schema.js';
 import { Prompt, type PromptIO } from './prompt.js';
 
@@ -34,13 +35,15 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+const SEED_JWT_KEYS = '{"currentKid":"kid-1","keys":{"kid-1":{"privateKey":"private-material","publicKey":"public-material","createdAt":1}}}';
+
 const SEED = `# OkCMS
 # Application
 NODE_ENV=development
 PORT=3000                     # porta da api
 
 # Auth
-JWT_SECRET=change-me-in-production
+JWT_KEYS=${SEED_JWT_KEYS}
 DB_PASSWORD=postgres
 `;
 
@@ -93,7 +96,7 @@ describe('ENV_FIELDS catalog', () => {
       expect(field.options).toContain(field.default);
     }
     const required = ENV_FIELDS.filter((f) => f.required);
-    expect(required.map((f) => f.key)).toContain('JWT_SECRET');
+    expect(required.map((f) => f.key)).toContain('JWT_KEYS');
     expect(required.map((f) => f.key)).toContain('DB_PASSWORD');
   });
 
@@ -144,9 +147,10 @@ describe('validateField', () => {
     expect(validateField(byKey('DATABASE_URL'), 'postgresql://u:p@h:5432/db')).toBeNull();
   });
 
-  it('JWT_SECRET requires 16+ characters', () => {
-    expect(validateField(byKey('JWT_SECRET'), 'curto')).toMatch(/16/);
-    expect(validateField(byKey('JWT_SECRET'), 'x'.repeat(20))).toBeNull();
+  it('JWT_KEYS must be a valid RS256 key set', () => {
+    expect(validateField(byKey('JWT_KEYS'), 'curto')).toMatch(/not valid JSON/);
+    expect(validateField(byKey('JWT_KEYS'), '{"currentKid":"x"}')).toMatch(/keys/);
+    expect(validateField(byKey('JWT_KEYS'), SEED_JWT_KEYS)).toBeNull();
   });
 
   it('required field does not accept empty', () => {
@@ -271,7 +275,7 @@ describe('runConfigWizard --list', () => {
     const out = logs.join('\n');
     expect(out).toContain('# Authentication');
     expect(out).toContain('PORT=3000');
-    expect(out).not.toContain('JWT_SECRET=change-me-in-production');
+    expect(out).not.toContain(`JWT_KEYS=${SEED_JWT_KEYS}`);
     expect(out).not.toContain('DB_PASSWORD=postgres');
   });
 
@@ -279,7 +283,7 @@ describe('runConfigWizard --list', () => {
     writeEnv();
     await runConfigWizard({ list: true, showSecrets: true, cwd: dir });
 
-    expect(logs.join('\n')).toContain('JWT_SECRET=change-me-in-production');
+    expect(logs.join('\n')).toContain(`JWT_KEYS=${SEED_JWT_KEYS}`);
   });
 
   it('--non-interactive is machine output', async () => {
@@ -377,16 +381,16 @@ describe('runConfigWizard interactive', () => {
     expect(io.out()).toContain('unknown section');
   });
 
-  it('generates a strong JWT_SECRET when the current one is a placeholder', async () => {
-    writeEnv();
+  it('generates an RS256 key set when JWT_KEYS is invalid', async () => {
+    writeEnv(SEED.replace(SEED_JWT_KEYS, 'broken'));
 
-    // 4 = seção "Authentication" → JWT_SECRET placeholder → gerar → demais campos
+    // 4 = seção "Authentication" → JWT_KEYS inválido → gerar → demais campos
     const authFields = fieldsForSection('auth', {});
     const lines = [
       '4', // seção Authentication
-      'y', // gerar JWT_SECRET
+      'y', // gerar JWT_KEYS
       ...authFields
-        .filter((f) => f.key !== 'JWT_SECRET')
+        .filter((f) => f.key !== 'JWT_KEYS')
         .map(() => ''), // Enter mantém
       'n', // não editar outra seção
       'y', // gravar
@@ -396,9 +400,15 @@ describe('runConfigWizard interactive', () => {
 
     expect(code).toBe(0);
     const text = readFileSync(join(dir, '.env'), 'utf-8');
-    const match = /JWT_SECRET=(.+)/.exec(text);
-    expect(match?.[1]).toMatch(/^[0-9a-f]{64}$/);
-    expect(text).not.toContain('change-me-in-production');
+    // The wizard quotes the JSON ("...\"...\"..."); parseEnv unescapes it the
+    // same way the runtime config loader does.
+    const parsed = JSON.parse(parseEnv(text).get('JWT_KEYS') ?? '{}') as {
+      currentKid?: string;
+      keys?: Record<string, unknown>;
+    };
+    expect(parsed.currentKid).toBeTruthy();
+    expect(parsed.keys?.[parsed.currentKid!]).toBeDefined();
+    expect(text).not.toContain('broken');
   });
 });
 

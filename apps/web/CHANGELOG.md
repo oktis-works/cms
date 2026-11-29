@@ -1,5 +1,20 @@
 # @oktis-works/web
 
+## 1.0.10
+
+### Patch Changes
+
+- Use the shared config instance for the database bootstrap fallback, keeping token verification consistent across processes.
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/config@3.0.0
+  - @oktis-works/core@1.0.15
+  - @oktis-works/validation@1.0.8
+  - @oktis-works/database@1.0.3
+  - @oktis-works/theme-runtime@1.0.9
+  - @oktis-works/theme-sdk@1.0.9
+
 ## 1.0.9
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@oktis-works/database",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": false,
   "type": "module",
   "main": "./dist/index.js",
@@ -19,7 +19,7 @@
     "db:rollback": "node --loader ts-node/esm src/migrations/runner.ts rollback"
   },
   "dependencies": {
-    "@oktis-works/config": "^2.0.0",
+    "@oktis-works/config": "^3.0.0",
     "@oktis-works/types": "^1.0.3",
     "postgres": "3.4.0"
   },

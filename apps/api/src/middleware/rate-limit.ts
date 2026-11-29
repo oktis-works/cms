@@ -1,8 +1,8 @@
 // @oktis-works/api - Rate limiting with Redis sorted sets + in-memory fallback
 
 import type { Context, Next } from 'hono';
-import { createHmac, timingSafeEqual } from 'node:crypto';
-import { loadConfig, parseRateLimitSettings, type RateLimitSettings } from '@oktis-works/config';
+import { AuthService } from '@oktis-works/auth';
+import { getConfig, parseRateLimitSettings, type RateLimitSettings } from '@oktis-works/config';
 import { getRedisClient } from '@oktis-works/core';
 
 interface Bucket {
@@ -285,34 +285,19 @@ export function resolveClientIp(c: Context): string {
   return peer;
 }
 
-let jwtSecretCache: string | null = null;
-function jwtSecret(): string {
-  if (jwtSecretCache === null) jwtSecretCache = loadConfig().auth.jwtSecret;
-  return jwtSecretCache;
+let verificationService: AuthService | null = null;
+function getVerificationService(): AuthService {
+  // Same shared config (and therefore the same RS256 key set) used by the auth
+  // middleware. HMAC with JWT_SECRET could never validate RS256 tokens, so the
+  // per-user bucket silently degraded to per-IP.
+  if (!verificationService) verificationService = new AuthService(getConfig().auth);
+  return verificationService;
 }
 
-function subjectFromAccessToken(token: string): string | null {
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-  const [headerPart, payloadPart, signature] = parts;
-  if (!headerPart || !payloadPart || !signature) return null;
-
+async function subjectFromAccessToken(token: string): Promise<string | null> {
   try {
-    const header = JSON.parse(Buffer.from(headerPart, 'base64url').toString('utf8')) as { alg?: string };
-    if (header.alg !== 'RS256' && header.alg !== 'HS256') return null;
-
-    const expected = createHmac('sha256', jwtSecret()).update(`${headerPart}.${payloadPart}`).digest('base64url');
-    const a = Buffer.from(signature);
-    const b = Buffer.from(expected);
-    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-
-    const payload = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8')) as {
-      sub?: unknown;
-      exp?: unknown;
-    };
-    if (typeof payload.sub !== 'string' || !payload.sub) return null;
-    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) return null;
-    return payload.sub;
+    const payload = await getVerificationService().verifyToken(token);
+    return payload?.sub ?? null;
   } catch {
     return null;
   }
@@ -327,7 +312,7 @@ function readCookie(cookieHeader: string | undefined, name: string): string | nu
   return null;
 }
 
-export function authenticatedUserId(c: Context): string | null {
+export async function authenticatedUserId(c: Context): Promise<string | null> {
   const cookieToken = readCookie(c.req.header('Cookie'), 'access_token');
   const bearer = c.req.header('Authorization')?.startsWith('Bearer ')
     ? c.req.header('Authorization')!.slice(7)
@@ -336,8 +321,8 @@ export function authenticatedUserId(c: Context): string | null {
   return token ? subjectFromAccessToken(token) : null;
 }
 
-export function clientKey(c: Context): string {
-  const userId = authenticatedUserId(c);
+export async function clientKey(c: Context): Promise<string> {
+  const userId = await authenticatedUserId(c);
   return userId ? `u:${userId}` : `ip:${resolveClientIp(c)}`;
 }
 
@@ -365,7 +350,7 @@ function rateLimitResponse(c: Context, limit: number, resetAt: number): Response
 }
 
 export function rateLimitMiddleware(options: RateLimitOptions = {}) {
-  loadConfig();
+  getConfig();
   const settings = parseRateLimitSettings();
   const { max, windowMs, authMax } = {
     max: options.max ?? settings.max,
@@ -380,7 +365,7 @@ export function rateLimitMiddleware(options: RateLimitOptions = {}) {
       return;
     }
 
-    const key = clientKey(c);
+    const key = await clientKey(c);
     const limit = key.startsWith('u:') ? authMax : max;
     const now = Date.now();
     const storeInstance = await getStore();
@@ -398,7 +383,7 @@ export function rateLimitMiddleware(options: RateLimitOptions = {}) {
 }
 
 export function pluginRateLimitMiddleware(pluginName: string, rpm?: number, tenantId?: string | null) {
-  loadConfig();
+  getConfig();
   const limit = rpm && rpm > 0 ? Math.floor(rpm) : 120;
   const windowMs = 60_000;
 
@@ -419,7 +404,7 @@ export function pluginRateLimitMiddleware(pluginName: string, rpm?: number, tena
 }
 
 export function loginRateLimitMiddleware(options: RateLimitOptions = {}) {
-  loadConfig();
+  getConfig();
   const settings = parseRateLimitSettings();
   const loginMax = options.loginMax ?? settings.loginMax;
   const loginMaxPerIp = options.loginMaxPerIp ?? settings.loginMaxPerIp;

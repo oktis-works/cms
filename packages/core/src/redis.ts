@@ -1,7 +1,7 @@
 // @oktis-works/core - Redis Client (singleton, optional)
 
 import { createClient } from 'redis';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 
 type RedisClient = ReturnType<typeof createClient>;
 
@@ -17,7 +17,7 @@ export async function initRedisClient(): Promise<RedisClient | null> {
   if (_initPromise) return _initPromise;
 
   _initPromise = (async () => {
-    const config = loadConfig();
+    const config = getConfig();
     if (config.redis.enabled === false || config.redis.host === 'disabled') {
       return null;
     }

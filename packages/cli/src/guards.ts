@@ -191,7 +191,7 @@ export function looksLikeSecret(value: string): boolean {
   return !/^(change-?me|dev-?secret|placeholder|example|changeme)/i.test(trimmed);
 }
 
-/** Gera um segredo forte (JWT_SECRET / cookie key) sem dependência externa. */
+/** Gera um segredo forte (cookie key / valores opacos) sem dependência externa. */
 export function generateSecret(length = 48): string {
   // import dinâmico barato: só roda quando realmente precisamos gerar
   const bytes = new Uint8Array(length);

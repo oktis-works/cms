@@ -1,5 +1,11 @@
 # @oktis-works/config
 
+## 3.0.0
+
+### Major Changes
+
+- Replace the unused JWT_SECRET with JWT_KEYS as the single JWT signing source. `AuthConfig` no longer exposes `jwtSecret`; `parseJwtKeys()` and `generateJwtKeys()` validate and create RS256 key sets, malformed `JWT_KEYS` fails fast, and production refuses to boot without it. The project `.env` parser now unescapes double-quoted values so a JSON key set survives the round trip.
+
 ## 2.0.0
 
 ### Major Changes

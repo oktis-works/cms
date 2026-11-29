@@ -164,7 +164,7 @@ esac
  */
 export const DOCKERIGNORE = `# @oktis-works - build context of the okcms/app image
 # .env NEVER enters the image: it carries the database password and
-# JWT_SECRET, and the image is distributed/copied. At runtime it comes
+# JWT_KEYS, and the image is distributed/copied. At runtime it comes
 # from the host via env_file.
 
 .env

@@ -10,7 +10,7 @@ import { runEnvInterview } from './wizard-env.js';
 import { catalogFor } from './wizard-i18n.js';
 import { ENV_FIELDS, ENV_SECTIONS } from './env-schema.js';
 import { RATE_LIMIT_DEFAULTS } from '@oktis-works/config';
-import { looksLikeSecret } from './guards.js';
+import { isJwtKeysConfigured } from './jwt-keys.js';
 import { Prompt, type PromptIO } from './prompt.js';
 
 let dir: string;
@@ -42,6 +42,9 @@ function fakeIO(lines: string[]): PromptIO & { out: () => string } {
   setImmediate(() => input.end(`${lines.join('\n')}\n`));
   return { input, output, isTTY: true, out: () => chunks.join('') };
 }
+
+const SEED_JWT_KEYS =
+  '{"currentKid":"kid-1","keys":{"kid-1":{"privateKey":"private-material","publicKey":"public-material","createdAt":1}}}';
 
 function writeEnv(contents: string): void {
   writeFileSync(join(dir, '.env'), contents);
@@ -109,15 +112,15 @@ function answersFor(overrides: Record<string, string>, finalConfirm?: 'y' | 'n')
         if (!field.essential) continue;
         if (field.when && !field.when(record)) continue;
 
-        if (field.key === 'JWT_SECRET' && !looksLikeSecret(record['JWT_SECRET'] ?? '')) {
-          const gen = overrides['JWT_SECRET_GENERATE'] ?? '';
+        if (field.key === 'JWT_KEYS' && !isJwtKeysConfigured(record['JWT_KEYS'] ?? '')) {
+          const gen = overrides['JWT_KEYS_GENERATE'] ?? '';
           lines.push(gen);
           const declined = ['n', 'no'].includes(gen.trim().toLowerCase());
           if (declined) {
-            lines.push(overrides['JWT_SECRET'] ?? '');
-            if ((overrides['JWT_SECRET'] ?? '') !== '') record['JWT_SECRET'] = overrides['JWT_SECRET']!;
+            lines.push(overrides['JWT_KEYS'] ?? '');
+            if ((overrides['JWT_KEYS'] ?? '') !== '') record['JWT_KEYS'] = overrides['JWT_KEYS']!;
           } else {
-            record['JWT_SECRET'] = 'generated-by-interview';
+            record['JWT_KEYS'] = SEED_JWT_KEYS;
           }
           continue;
         }
@@ -181,7 +184,7 @@ describe('menu hint (real question count)', () => {
     prompt.close();
 
     // .env sem DATABASE_URL: engine + mode + (DB_HOST, DB_PORT, DB_NAME,
-    // DB_USER, DB_PASSWORD) + REDIS_HOST + JWT_SECRET = 9 perguntas — nunca 48
+    // DB_USER, DB_PASSWORD) + REDIS_HOST + JWT_KEYS = 9 perguntas — nunca 48
     expect(output).toContain('9 field(s) in this section');
     expect(output).not.toContain('48 field(s)');
   });
@@ -195,7 +198,7 @@ describe('menu hint (real question count)', () => {
     const output = io.out();
     prompt.close();
 
-    // engine + mode + REDIS_HOST + JWT_SECRET = 4 (os 5 individuais têm
+    // engine + mode + REDIS_HOST + JWT_KEYS = 4 (os 5 individuais têm
     // when: !DATABASE_URL e o DATABASE_URL some no modo individual)
     expect(output).toContain('4 field(s) in this section');
   });
@@ -223,7 +226,7 @@ describe('runEnvInterview', () => {
         'NODE_ENV=development',
         'DB_PASSWORD=postgres',
         'DB_ENGINE=postgres',
-        'JWT_SECRET=uma-chave-segura-de-32-bytes-bem-longa',
+        `JWT_KEYS=${SEED_JWT_KEYS}`,
         '',
       ].join('\n')
     );
@@ -244,7 +247,7 @@ describe('runEnvInterview', () => {
         'DB_HOST=db.local',
         'DB_PASSWORD=postgres',
         'DB_ENGINE=postgres',
-        'JWT_SECRET=uma-chave-segura-de-32-bytes-bem-longa',
+        `JWT_KEYS=${SEED_JWT_KEYS}`,
         '',
       ].join('\n')
     );
@@ -269,7 +272,7 @@ describe('runEnvInterview', () => {
         'DB_HOST=db.local',
         'DB_PASSWORD=postgres',
         'DB_ENGINE=postgres',
-        'JWT_SECRET=uma-chave-segura-de-32-bytes-bem-longa',
+        `JWT_KEYS=${SEED_JWT_KEYS}`,
         '',
       ].join('\n')
     );
@@ -290,7 +293,7 @@ describe('runEnvInterview', () => {
         'NODE_ENV=development',
         'DB_PASSWORD=postgres-antiga',
         'DB_ENGINE=postgres',
-        'JWT_SECRET=uma-chave-segura-de-32-bytes-bem-longa',
+        `JWT_KEYS=${SEED_JWT_KEYS}`,
         '',
       ].join('\n')
     );
@@ -317,7 +320,7 @@ describe('runEnvInterview', () => {
         'NODE_ENV=development',
         'DB_PASSWORD=postgres',
         'DB_ENGINE=postgres',
-        'JWT_SECRET=uma-chave-segura-de-32-bytes-bem-longa',
+        `JWT_KEYS=${SEED_JWT_KEYS}`,
         '',
       ].join('\n')
     );
@@ -334,7 +337,7 @@ describe('runEnvInterview', () => {
   it('runs from a missing .env without crashing (starts empty)', async () => {
     // sem .env: respondemos os 2 obrigatórios e descartamos no fim
     const io = fakeIO(
-      answersFor({ DB_ENGINE: '1', DB_PASSWORD: 'senha-forte-qualquer-123', JWT_SECRET: 'jwt-seguro-bem-longo-32-bytes-xxxx' }, 'n')
+      answersFor({ DB_ENGINE: '1', DB_PASSWORD: 'senha-forte-qualquer-123', JWT_KEYS: SEED_JWT_KEYS }, 'n')
     );
     const prompt = new Prompt(io);
 

@@ -8,6 +8,7 @@
 // Requisitos: Postgres + Redis acessíveis (docker compose up -d postgres redis)
 
 import { spawn } from 'node:child_process';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -18,6 +19,29 @@ const WEB_PORT = new URL(WEB).port;
 
 const DATABASE_URL = process.env['DATABASE_URL'] ?? 'postgres://okcms:okcms_dev@localhost:5432/okcms_e2e';
 const DB_NAME = new URL(DATABASE_URL).pathname.replace(/^\//, '');
+
+// One RS256 key set shared by api/web/worker: tokens signed by the API must
+// verify with the same keys in every process.
+const JWT_KEYS = (() => {
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'der' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+  });
+  const kid = randomUUID().replace(/-/g, '').slice(0, 16);
+  return JSON.stringify({
+    currentKid: kid,
+    keys: {
+      [kid]: {
+        privateKey: Buffer.from(privateKey).toString('base64url'),
+        publicKey: Buffer.from(publicKey).toString('base64url'),
+        createdAt: Date.now(),
+      },
+    },
+    rotationDays: 90,
+    gracePeriodDays: 30,
+  });
+})();
 
 let PASS = 0;
 let FAIL = 0;
@@ -67,7 +91,7 @@ async function resetDatabase() {
 
   // schema core + seed (roles da política RBAC + settings) via CLI oficial
   await exec(
-    `DATABASE_URL="${DATABASE_URL}" JWT_SECRET=e2e-secret bun packages/cli/dist/index.js db:migrate -d packages/database/migrations`
+    `DATABASE_URL="${DATABASE_URL}" bun packages/cli/dist/index.js db:migrate -d packages/database/migrations`
   );
   ok(`banco ${DB_NAME} migrado (schema core + seed)`);
 }
@@ -78,7 +102,7 @@ async function main() {
 
   const env = {
     DATABASE_URL,
-    JWT_SECRET: 'e2e-secret',
+    JWT_KEYS,
     PORT: API_PORT,
     WEB_PORT,
     THEMES_DIR: new URL('../themes', import.meta.url).pathname,

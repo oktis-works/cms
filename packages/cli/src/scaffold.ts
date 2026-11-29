@@ -13,6 +13,7 @@ import type { DocsLang } from './scaffold-docs.js';
 import { getLatestVersion } from './npm-registry.js';
 import { APP_VERSIONS } from './generated/app-versions.js';
 import { style, symbol } from './prompt.js';
+import { generateJwtKeysValue } from './jwt-keys.js';
 
 /**
  * Resolves the directory holding the REAL default theme (`themes/default`).
@@ -461,7 +462,9 @@ AUTH_COOKIE_REFRESH_MAXAGE=2592000
 JWT_EXPIRES_IN=15m
 # Refresh token — long lived (7d default)
 REFRESH_TOKEN_EXPIRES_IN=7d
-JWT_SECRET=change-me-in-production
+# RS256 signing keys (JSON). Generated automatically by okcms init / okcms dev
+# when empty; production MUST set it explicitly and keep it stable across deploys.
+JWT_KEYS=
 BCRYPT_ROUNDS=12
 
 # CSRF (double-submit cookie)
@@ -474,9 +477,15 @@ AUTH_CSRF_COOKIE=csrf_token
   await writeFile(join(root, '.env.example'), envExample, 'utf-8');
 
   // Escreve .env imediatamente (se ainda não existir) para o projeto já subir configurado.
+  // O .env recebe um par RS256 real — o exemplo fica com a chave vazia para o
+  // operador (ou o `okcms dev`) gerar no destino de produção.
   const envPath = join(root, '.env');
   if (!existsSync(envPath)) {
-    await writeFile(envPath, envExample, 'utf-8');
+    const envWithKeys = envExample.replace(
+      /^JWT_KEYS=$/m,
+      () => `JWT_KEYS=${generateJwtKeysValue()}`
+    );
+    await writeFile(envPath, envWithKeys, 'utf-8');
   }
 
   const compose = provider === 'postgres' ? `services:
@@ -621,7 +630,7 @@ volumes:
   console.log(`    ${step++}. Read README.md to get started`);
 
   console.log('');
-  console.log(`  ${style.bold('DEV')}    ${'edit .env'.padEnd(26)}${style.dim('(DB_PASSWORD · JWT_SECRET)')}`);
+  console.log(`  ${style.bold('DEV')}    ${'edit .env'.padEnd(26)}${style.dim('(DB_PASSWORD · JWT_KEYS)')}`);
   console.log(command('bun run dev', `(env · ${provider} · Redis · migrations · apps)`));
   console.log(command('bun run migrate', '(or: okcms db:migrate; manual migration only)'));
   console.log(command('bun run start', '(apps only, after bun run dev --skip-start)'));

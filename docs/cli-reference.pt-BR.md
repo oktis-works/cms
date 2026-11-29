@@ -58,7 +58,7 @@ o comportamento de automação nunca muda.
 ```bash
 npx @oktis-works/cms@latest init meu-site  # ou: bunx @oktis-works/cms@latest init meu-site
 cd meu-site
-$EDITOR .env                 # ajuste DB_PASSWORD e JWT_SECRET
+$EDITOR .env                 # ajuste DB_PASSWORD (JWT_KEYS é gerado)
 bun run migrate             # aplica migrations/
 bun run start                  # api + admin + web + worker
 bun run doctor                 # se algo falhar
@@ -121,7 +121,8 @@ ports · theme · deploy`.
 ```bash
 okcms config                          # wizard interativo
 okcms config --list                   # chaves com segredos mascarados
-okcms config --set PORT=4000 --set JWT_SECRET=$(openssl rand -hex 32)
+okcms config --set PORT=4000
+# JWT_KEYS é um conjunto de chaves RS256: o fluxo guiado gera por você
 okcms config --section deploy -n      # programático, sem TTY
 ```
 

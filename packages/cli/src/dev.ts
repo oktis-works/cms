@@ -55,6 +55,7 @@ import {
 import { EnvFile, loadEnvFile, syncProcessEnv } from './env-file.js';
 import { ENV_FIELDS } from './env-schema.js';
 import { assertHostOnly, generateSecret, type ContainerProbe } from './guards.js';
+import { generateJwtKeysValue, isJwtKeysConfigured } from './jwt-keys.js';
 import { loadProjectConfig } from './project-config.js';
 import { Prompt } from './prompt.js';
 import { getInfraComposePath } from './assets.js';
@@ -382,15 +383,11 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
   // valor da .env da raiz.
   syncProcessEnv(env);
 
-  // ---- 1.5. Segredos automáticos (JWT_SECRET e AUTH_COOKIE_DOMAIN) ------
+  // ---- 1.5. Segredos automáticos (JWT_KEYS e AUTH_COOKIE_DOMAIN) ------
   const envRecord = env.toRecord();
-  const jwtSecret = envRecord['JWT_SECRET']?.trim();
-  const defaultJwtSecret = 'change-me-in-production';
-  if (!jwtSecret || jwtSecret === defaultJwtSecret) {
-    const { randomBytes } = await import('node:crypto');
-    const generatedSecret = randomBytes(32).toString('base64url');
-    env.set('JWT_SECRET', generatedSecret);
-    prompt.info(`JWT_SECRET gerado automaticamente (não definido no .env)`);
+  if (!isJwtKeysConfigured(envRecord['JWT_KEYS'])) {
+    env.set('JWT_KEYS', generateJwtKeysValue());
+    prompt.info(`JWT_KEYS gerado automaticamente (chaves RS256 persistidas no .env)`);
   }
 
   const cookieDomain = envRecord['AUTH_COOKIE_DOMAIN']?.trim();
@@ -673,7 +670,9 @@ export function fillMissingEnv(env: EnvFile, opts: { force?: boolean } = {}): st
     if (field.when && !field.when(record)) continue;
 
     if (field.required) {
-      record[field.key] = generateSecret(48);
+      // JWT_KEYS is an RS256 key set, not an opaque secret: generate a real
+      // pair so the generated .env boots and signs/verifies consistently.
+      record[field.key] = field.key === 'JWT_KEYS' ? generateJwtKeysValue() : generateSecret(48);
       filled.push(field.key);
     } else if (field.default !== undefined) {
       record[field.key] = field.default;

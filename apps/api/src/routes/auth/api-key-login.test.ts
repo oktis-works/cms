@@ -17,15 +17,19 @@ vi.mock('@oktis-works/auth', () => ({
   }),
 }));
 
-vi.mock('@oktis-works/config', () => ({
-  loadConfig: vi.fn(() => ({
+vi.mock('@oktis-works/config', () => {
+  const config = {
     app: { nodeEnv: 'test' },
     auth: {
       cookie: { sameSite: 'lax', secure: false, accessTokenMaxAge: 900, refreshTokenMaxAge: 2592000 },
       csrf: { enabled: true, headerName: 'x-csrf-token', cookieName: 'csrf_token' },
     },
-  })),
-}));
+  };
+  return {
+    loadConfig: vi.fn(() => config),
+    getConfig: vi.fn(() => config),
+  };
+});
 
 vi.mock('@oktis-works/core', () => ({
   establishTenantContext: vi.fn(async () => undefined),

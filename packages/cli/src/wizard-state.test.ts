@@ -37,10 +37,13 @@ function runnerFor(opts: { dockerOk: boolean; containers?: Record<string, string
   };
 }
 
+const SEED_JWT_KEYS =
+  '{"currentKid":"kid-1","keys":{"kid-1":{"privateKey":"private-material","publicKey":"public-material","createdAt":1}}}';
+
 const COMPLETE_ENV = [
   'NODE_ENV=development',
   'DB_PASSWORD=postgres',
-  'JWT_SECRET=uma-chave-segura-de-32-bytes-bem-longa',
+  `JWT_KEYS=${SEED_JWT_KEYS}`,
   '',
 ].join('\n');
 
@@ -85,13 +88,13 @@ describe('probeState', () => {
     writeProjectEnv('NODE_ENV=development\n');
     const state = probeState({ cwd: dir, runner: runnerFor({ dockerOk: true }), appsFn: noApps });
     expect(state.envComplete).toBe(false);
-    expect(state.envMissing).toBe(2); // DB_PASSWORD + JWT_SECRET
+    expect(state.envMissing).toBe(2); // DB_PASSWORD + JWT_KEYS
     expect(suggestNext(state)).toBe('env');
   });
 
   it('honours the `when` rule: DATABASE_URL replaces DB_PASSWORD', () => {
     writeProjectEnv(
-      ['DATABASE_URL=postgres://u:p@localhost:5432/okcms', 'JWT_SECRET=uma-chave-segura-de-32-bytes-bem-longa', ''].join('\n')
+      ['DATABASE_URL=postgres://u:p@localhost:5432/okcms', `JWT_KEYS=${SEED_JWT_KEYS}`, ''].join('\n')
     );
     const state = probeState({ cwd: dir, runner: runnerFor({ dockerOk: true }), appsFn: noApps });
     expect(state.envComplete).toBe(true);

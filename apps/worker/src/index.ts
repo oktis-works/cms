@@ -2,7 +2,7 @@
 // @oktis-works/worker - Main Entry Point
 
 import Redis from 'ioredis';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { bootstrap } from '@oktis-works/core';
 import { createConnection } from '@oktis-works/database';
 import { QueueManager } from './queues/manager.js';
@@ -22,7 +22,7 @@ import { mailDeliverHandler } from './jobs/mail-deliver.js';
 
 async function main() {
   const lifecycle = await bootstrap();
-  const config = loadConfig();
+  const config = getConfig();
 
   // Establish default tenant context for platform-level initialization
   const { resolveTenantId } = await import('@oktis-works/database');

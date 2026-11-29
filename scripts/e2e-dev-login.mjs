@@ -13,12 +13,37 @@
 // Requisitos: Postgres acessível (docker compose up -d postgres)
 
 import { spawn } from 'node:child_process';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const API = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:4011';
 const DATABASE_URL = process.env['OKCMS_E2E_DATABASE_URL'] ?? 'postgres://postgres:postgres@localhost:5432/okcms_e2e_dev_login';
 const DB_NAME = new URL(DATABASE_URL).pathname.replace(/^\//, '');
+
+// One RS256 key set shared by every spawned process. Without JWT_KEYS each
+// process would generate its own dev-only pair and tokens signed by the API
+// would fail verification elsewhere.
+const JWT_KEYS = (() => {
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'der' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+  });
+  const kid = randomUUID().replace(/-/g, '').slice(0, 16);
+  return JSON.stringify({
+    currentKid: kid,
+    keys: {
+      [kid]: {
+        privateKey: Buffer.from(privateKey).toString('base64url'),
+        publicKey: Buffer.from(publicKey).toString('base64url'),
+        createdAt: Date.now(),
+      },
+    },
+    rotationDays: 90,
+    gracePeriodDays: 30,
+  });
+})();
 
 let PASS = 0;
 let FAIL = 0;
@@ -82,7 +107,7 @@ async function resetDatabase() {
 
   // Rodar migrations via CLI oficial (mesmo caminho do `okcms dev`)
   await exec(
-    `DATABASE_URL="${DATABASE_URL}" JWT_SECRET=e2e-secret bun packages/cli/dist/index.js db:migrate -d packages/database/migrations`
+    `DATABASE_URL="${DATABASE_URL}" bun packages/cli/dist/index.js db:migrate -d packages/database/migrations`
   );
   ok(`banco ${DB_NAME} migrado (schema core + seed)`);
 }
@@ -107,7 +132,7 @@ async function main() {
 
   const env = {
     DATABASE_URL,
-    JWT_SECRET: 'e2e-secret',
+    JWT_KEYS,
     PORT: '4011',
     AUTH_COOKIE_DOMAIN: 'localhost',
     AUTH_COOKIE_SAMESITE: 'lax',

@@ -48,7 +48,6 @@ import { AuthService } from './service.js';
 import type { AuthConfig } from '@oktis-works/config';
 
 const config: AuthConfig = {
-  jwtSecret: 'test-secret-do-not-use-em-producao',
   jwtExpiresIn: '1h',
   refreshTokenExpiresIn: '7d',
   bcryptRounds: 10,

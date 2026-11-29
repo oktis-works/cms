@@ -1,5 +1,20 @@
 # @oktis-works/api
 
+## 1.0.6
+
+### Patch Changes
+
+- Share one config instance across auth routes, JWKS, CSRF and the auth middleware, fixing the 401 returned by protected content routes after a successful login when JWT_KEYS was absent. The rate limiter now verifies RS256 tokens with the same key set (the old JWT_SECRET HMAC could never validate them).
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/auth@1.0.1
+  - @oktis-works/config@3.0.0
+  - @oktis-works/core@1.0.15
+  - @oktis-works/validation@1.0.8
+  - @oktis-works/database@1.0.3
+
 ## 1.0.5
 
 ### Patch Changes

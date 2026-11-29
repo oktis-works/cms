@@ -43,7 +43,6 @@ export interface RedisConfig {
 }
 
 export interface AuthConfig {
-  jwtSecret: string;
   jwtExpiresIn: string;
   refreshTokenExpiresIn: string;
   bcryptRounds: number;
@@ -80,6 +79,8 @@ export interface AuthConfig {
     cookieName: string;
   };
 }
+
+export type JwtKeySet = NonNullable<AuthConfig['jwtKeys']>;
 
 export interface StorageConfig {
   provider: 'local' | 's3' | 'minio';
@@ -228,7 +229,18 @@ function loadProjectEnv(): void {
     if (!key) continue;
     let value = match[2] ?? '';
     if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      const quote = value[0];
       value = value.slice(1, -1);
+      // Double-quoted dotenv values escape quotes/backslashes (JWT_KEYS is a
+      // JSON object, so the wizard writes it as \"...\"). Single quotes are
+      // literal, like dotenv.
+      if (quote === '"') {
+        value = value
+          .replace(/\\n/g, '\n')
+          .replace(/\\r/g, '\r')
+          .replace(/\\"/g, '"')
+          .replace(/\\\\/g, '\\');
+      }
     } else {
       value = value.replace(/\s+#.*$/, '');
     }
@@ -349,12 +361,13 @@ function loadDatabaseConfig(): DatabaseConfig {
   };
 }
 
-const DEFAULT_JWT_SECRET = 'dev-secret-change-in-production';
-
 export function validateProductionConfig(config: Config): void {
   if (config.app.nodeEnv === 'production') {
-    if (config.auth.jwtSecret === DEFAULT_JWT_SECRET) {
-      throw new Error('JWT_SECRET must be set in production (cannot use default)');
+    if (!process.env['JWT_KEYS']?.trim()) {
+      throw new Error(
+        'JWT_KEYS must be set in production (RS256 signing keys). ' +
+        'Generate a key set with `okcms config` (guided flow) and keep it stable across deploys.'
+      );
     }
     if (config.auth.cookie.secure !== true) {
       throw new Error('AUTH_COOKIE_SECURE must be true in production');
@@ -373,17 +386,72 @@ function generateKeyId(): string {
   return crypto.randomUUID().replace(/-/g, '').slice(0, 16);
 }
 
-function loadJwtKeys(): AuthConfig['jwtKeys'] {
-  const stored = process.env['JWT_KEYS'];
-  if (stored) {
-    try {
-      return JSON.parse(stored) as AuthConfig['jwtKeys'];
-    } catch {
-      // Fall through to generate new keys
+/**
+ * Parses and validates a JWT_KEYS payload. Throws a descriptive error when the
+ * value is not a usable RS256 key set, so a malformed env fails fast instead of
+ * silently generating unusable keys.
+ */
+export function parseJwtKeys(raw: string): JwtKeySet {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error('JWT_KEYS is not valid JSON');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('JWT_KEYS must be a JSON object');
+  }
+  const candidate = parsed as Partial<JwtKeySet>;
+  if (typeof candidate.currentKid !== 'string' || !candidate.currentKid.trim()) {
+    throw new Error('JWT_KEYS.currentKid must be a non-empty string');
+  }
+  if (!candidate.keys || typeof candidate.keys !== 'object' || Array.isArray(candidate.keys)) {
+    throw new Error('JWT_KEYS.keys must be an object keyed by kid');
+  }
+  const entries = Object.entries(candidate.keys);
+  if (entries.length === 0) {
+    throw new Error('JWT_KEYS.keys must contain at least one key');
+  }
+  for (const [kid, key] of entries) {
+    if (!key || typeof key !== 'object') {
+      throw new Error(`JWT_KEYS.keys.${kid} must be an object`);
+    }
+    if (typeof key.privateKey !== 'string' || !key.privateKey) {
+      throw new Error(`JWT_KEYS.keys.${kid}.privateKey must be a base64url PKCS#8 key`);
+    }
+    if (typeof key.publicKey !== 'string' || !key.publicKey) {
+      throw new Error(`JWT_KEYS.keys.${kid}.publicKey must be a base64url SPKI key`);
+    }
+    if (typeof key.createdAt !== 'number' || !Number.isFinite(key.createdAt)) {
+      throw new Error(`JWT_KEYS.keys.${kid}.createdAt must be a timestamp`);
     }
   }
-  // Generate initial key pair for development
-  // In production, JWT_KEYS should be set via env with pre-generated keys
+  if (!candidate.keys[candidate.currentKid]) {
+    throw new Error('JWT_KEYS.currentKid does not exist in JWT_KEYS.keys');
+  }
+  if (candidate.rotationDays !== undefined && typeof candidate.rotationDays !== 'number') {
+    throw new Error('JWT_KEYS.rotationDays must be a number');
+  }
+  if (candidate.gracePeriodDays !== undefined && typeof candidate.gracePeriodDays !== 'number') {
+    throw new Error('JWT_KEYS.gracePeriodDays must be a number');
+  }
+  return {
+    currentKid: candidate.currentKid,
+    keys: candidate.keys,
+    rotationDays: candidate.rotationDays,
+    gracePeriodDays: candidate.gracePeriodDays,
+  };
+}
+
+function loadJwtKeys(): AuthConfig['jwtKeys'] {
+  const stored = process.env['JWT_KEYS']?.trim();
+  // No JWT_KEYS: the JWT service generates an ephemeral dev-only pair once per
+  // process. Production refuses to boot without it (validateProductionConfig).
+  if (!stored) return undefined;
+  return parseJwtKeys(stored);
+}
+
+export function generateJwtKeys(): JwtKeySet {
   const { privateKey, publicKey } = generateRsaKeyPairSync();
   const kid = generateKeyId();
   return {
@@ -432,7 +500,6 @@ export function loadConfig(): Config {
       enabled: getEnv('REDIS_HOST', 'localhost') !== 'disabled',
     },
     auth: {
-      jwtSecret: getEnv('JWT_SECRET', 'dev-secret-change-in-production'),
       jwtExpiresIn: getEnv('JWT_EXPIRES_IN', '15m'),
       refreshTokenExpiresIn: getEnv('REFRESH_TOKEN_EXPIRES_IN', '7d'),
       bcryptRounds: getEnvInt('BCRYPT_ROUNDS', 12),

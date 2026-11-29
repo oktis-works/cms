@@ -42,7 +42,7 @@ In a project created with `okcms init` the CLI is already in `devDependencies`, 
 ```bash
 npx okcms init meu-site
 cd meu-site
-$EDITOR .env            # DB_PASSWORD and JWT_SECRET, at minimum
+$EDITOR .env            # DB_PASSWORD at minimum (JWT_KEYS is generated)
 npx okcms db:migrate    # schema + idempotent seed
 npx okcms start         # api + admin + web + worker
 npx okcms doctor        # if anything fails
@@ -81,7 +81,7 @@ npx okcms config --list                   # keys, with secrets masked
 npx okcms config --show-secrets           # reveals the values
 npx okcms config --set PORT=4000          # programmatic (repeatable)
 npx okcms config --section deploy -n      # no TTY: asks no question at all
-npx okcms config --set JWT_SECRET=$(openssl rand -hex 32)
+npx okcms config --section auth   # generates JWT_KEYS (RS256) when missing
 ```
 
 Wizard rules: **Enter keeps the current value** (no default written by

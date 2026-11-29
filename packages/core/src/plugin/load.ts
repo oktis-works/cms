@@ -17,7 +17,7 @@
 
 import { createHash } from 'node:crypto';
 import { getConnection } from '@oktis-works/database';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { resolvePluginPermissionPolicy } from '@oktis-works/validation';
 import { resolveExtensionDirectory } from '../extensions/project-directories.js';
 import { settingsService } from '../settings/service.js';
@@ -512,7 +512,7 @@ function createApiDeps(tenantId: string | null): Partial<PluginApiDependencies> 
 }
 
 function runtimeOptions(tenantId?: string | null) {
-  const config = loadConfig();
+  const config = getConfig();
   const policy = resolvePluginPermissionPolicy(
     config.plugins.allowedPermissions.length > 0 ? config.plugins.allowedPermissions : null
   );
@@ -568,7 +568,7 @@ async function persistScopeResult(state: ScopeState): Promise<void> {
 
 async function syncScope(tenantId: string | null, force: boolean): Promise<PluginBootstrapResult> {
   const key = scopeKey(tenantId);
-  const config = loadConfig();
+  const config = getConfig();
   const ttlMs = config.plugins.tenantLoadTtlMs;
   const cached = states.get(key);
 
