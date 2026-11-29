@@ -201,9 +201,14 @@ function makeBody(html: string, blocks: unknown[] = []): Record<string, unknown>
  * Demo content seed (pages, posts, menus, reading settings).
  * Idempotent: ON CONFLICT on content (tenant_id, type, slug), menus (tenant_id, slug),
  * and settings (key, tenant_id).
+ *
+ * Requires an existing user in the tenant to act as author. Does NOT create
+ * fallback users (e.g. admin@local). Pass authorId explicitly or ensure a user
+ * exists in the tenant before calling.
  */
 export async function seedDemoContent(
-  sql: Sql = getConnection()
+  sql: Sql = getConnection(),
+  options: { authorId?: string } = {}
 ): Promise<{ pages: number; posts: number; menus: number; readingSettings: number }> {
   const tenantId = await resolveTenantId('default');
 
@@ -229,14 +234,6 @@ export async function seedDemoContent(
       'sobre', 'primeiro-post', 'segundo-post'
     )
   `, [tenantId]);
-  await sql.unsafe(`
-    DELETE FROM tenant_users WHERE tenant_id = $1 AND user_id IN (
-      SELECT id FROM users WHERE email = 'admin@local'
-    )
-  `, [tenantId]);
-  await sql.unsafe(`
-    DELETE FROM users WHERE email = 'admin@local'
-  `);
   console.log('[seedDemoContent] tenantId:', tenantId);
 
   // Check if constraint exists
@@ -246,27 +243,16 @@ export async function seedDemoContent(
   `);
   console.log('[seedDemoContent] constraints on content:', constraintCheck);
 
-  // Default author: first user of the tenant (creates one if none exists)
-  const authorResult = await sql.unsafe(
-    `SELECT id FROM users WHERE id IN (SELECT user_id FROM tenant_users WHERE tenant_id = $1) LIMIT 1`,
-    [tenantId]
-  );
-  let authorId: string;
-  if (authorResult.length === 0) {
-    // Fallback: creates an admin user when none exists
-    const newUser = await sql.unsafe(
-      `INSERT INTO users (email, name, password_hash, status)
-       VALUES ('admin@local', 'Administrator', '$2b$10$dummy', 'ACTIVE')
-       ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name RETURNING id`
+  // Author: use provided authorId, or find first user in tenant
+  let authorId = options.authorId;
+  if (!authorId) {
+    const authorResult = await sql.unsafe(
+      `SELECT id FROM users WHERE id IN (SELECT user_id FROM tenant_users WHERE tenant_id = $1) LIMIT 1`,
+      [tenantId]
     );
-    authorId = String(newUser[0]?.['id'] ?? '');
-    await sql.unsafe(
-      `INSERT INTO tenant_users (tenant_id, user_id, role_id)
-       SELECT $1, $2, id FROM roles WHERE slug = 'TENANT_ADMIN' AND (tenant_id = $1 OR tenant_id IS NULL) LIMIT 1
-       ON CONFLICT (tenant_id, user_id) DO NOTHING`,
-      [tenantId, authorId]
-    );
-  } else {
+    if (authorResult.length === 0) {
+      throw new Error('Cannot seed demo content: no user exists in tenant. Create a user first (e.g. `okcms dev` or `okcms user:create`) or pass authorId explicitly.');
+    }
     authorId = String(authorResult[0]?.['id'] ?? '');
   }
 
