@@ -1,5 +1,13 @@
 # @oktis-works/api
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/database@1.0.2
+  - @oktis-works/core@1.0.13
+
 ## 1.0.3
 
 ### Patch Changes

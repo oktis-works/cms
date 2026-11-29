@@ -1,5 +1,23 @@
 # @oktis-works/cms
 
+## 2.0.5
+
+### Patch Changes
+
+- Add explicit seed command and remove auto demo content seeding
+  
+  - db-prepare.ts: removed automatic seedDemoContent call from prepareDb (demo content now only via explicit `okcms seed --demo --email`)
+  - commands.ts: added new `seed` command with --demo and --email options
+  - Prevents unwanted admin@local user creation; user must explicitly seed demo content
+- fdcba39: Fix docker container name duplication in applyDockerProjectSuffix
+  
+  - The regex for 'name:' replacement was matching inside container_name fields
+  - Added multiline (^$) anchors to only match project-level name: and -p at line start
+  - Prevents double-suffix like okcms-portfolio-portfolio-postgres
+- Updated dependencies
+  - @oktis-works/database@1.0.2
+  - @oktis-works/core@1.0.13
+
 ## 2.0.4
 
 ### Patch Changes
