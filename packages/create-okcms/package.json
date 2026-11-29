@@ -1,6 +1,6 @@
 {
   "name": "create-okcms",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "OkCMS CLI - Hybrid, modular, API-first CMS",
   "type": "module",
   "main": "dist/index.js",
@@ -23,7 +23,7 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@oktis-works/cms": "^2.0.0"
+    "@oktis-works/cms": "^2.0.4"
   },
   "publishConfig": {
     "access": "public",

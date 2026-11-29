@@ -2,6 +2,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE, isRTLLocale } from '../i18n/config';
 import { getTranslationsForLocale } from '../i18n';
+import { joinApiUrl } from '../lib/api-url.js';
 
 // Type definitions for Astro middleware (not available in TS environment)
 interface AstroContext {
@@ -74,7 +75,7 @@ export const i18nMiddleware = defineMiddleware(async (context: AstroContext, nex
       const apiUrl = import.meta.env.PUBLIC_API_URL?.trim()
         || (typeof process !== 'undefined' ? process.env['PUBLIC_API_URL']?.trim() : '')
         || 'http://localhost:3000';
-      const res = await fetch(`${apiUrl}/api/v1/users/me/locale`, {
+      const res = await fetch(joinApiUrl(apiUrl, '/api/v1/users/me/locale'), {
         credentials: 'include',
         headers: { Cookie: context.request.headers.get('Cookie') ?? '' }
       });
