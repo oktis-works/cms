@@ -94,12 +94,13 @@ const changesetContent = changesetFiles
   .join('\n');
 
 // Extract package names mentioned in changesets (format:
-//   '@oktis-works/name': patch)
+//   '@oktis-works/name': patch)  — also unscoped packages such as
+//   'create-okcms': patch, which must never be matched as scoped.
 const packagesInChangesets = new Set();
-const changesetPackageRegex = /'@oktis-works\/([^']+)'\s*:/g;
+const changesetPackageRegex = /'(@oktis-works\/)?([^']+)'\s*:/g;
 let m;
 while ((m = changesetPackageRegex.exec(changesetContent)) !== null) {
-  packagesInChangesets.add(m[1]);
+  packagesInChangesets.add(m[2]);
 }
 
 function currentVersionOf(pkgJsonPath) {
