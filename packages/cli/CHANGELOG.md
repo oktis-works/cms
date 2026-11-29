@@ -1,5 +1,28 @@
 # @oktis-works/cms
 
+## 2.0.7
+
+### Patch Changes
+
+- Fix `okcms init` writing an unsatisfiable `create-okcms` devDependency range.
+  
+  The scaffold anchored the unscoped `create-okcms` wrapper (1.x line) on the
+  CMS product version (2.x line), producing `>=2.0.0 <3.0.0`. That range does not
+  exist on npm, so `bun install` / `npm install` aborted with `ETARGET`/`404`,
+  `node_modules/.bin/okcms` was never linked, and every scaffolded project failed
+  with `okcms: command not found` (for example on `bun run menu`).
+  
+  `resolveAppRanges()` now resolves `create-okcms` independently, anchored on the
+  wrapper's own published version, and `app-versions` carries a `create-okcms`
+  fallback entry generated from `packages/create-okcms/package.json`. A regression
+  test asserts the wrapper range never matches the product range. Existing broken
+  projects can be repaired with `bun add -D create-okcms`.
+- Updated dependencies
+  - @oktis-works/validation@1.0.7
+  - @oktis-works/core@1.0.14
+  - @oktis-works/theme-builder@1.0.10
+  - @oktis-works/theme-runtime@1.0.8
+
 ## 2.0.6
 
 ### Patch Changes

@@ -41,8 +41,6 @@ npm view <package-name> version
 
 **This check applies to ALL packages**, not just `@oktis-works/validation`. The `CMS_VERSION` anchor check (section 2) only covers the validation package; this check covers every package in the monorepo.
 
-## 3. GitHub & CI/CD Pipeline Workflow
-
 ## 2.7 — Version conflict validation before release (npm registry check)
 
 Before creating any changeset or running `bun run version-packages`, verify that **every package version being bumped does not already exist in the npm registry**. The npm publish workflow is idempotent and **skips versions already published**, meaning code changes will silently fail to reach consumers.
@@ -63,6 +61,38 @@ npm view <package-name> version
 **Example incident:** `@oktis-works/database` local version was `1.0.0`, npm already had `1.0.0` published. The publish skipped `1.0.0` silently, and consumers never received the code fix. A patch bump to `1.0.1` was required to actually publish the changes.
 
 **This check applies to ALL packages**, not just `@oktis-works/validation`. The `CMS_VERSION` anchor check (section 2) only covers the validation package; this check covers every package in the monorepo.
+
+## 2.8 — Scaffolded `create-okcms` range (binary ownership — never anchor on the product)
+
+The `okcms` binary of a scaffolded project comes from the **unscoped** `create-okcms`
+wrapper (`bin: { "okcms": ..., "create-okcms": ... }` in
+`packages/create-okcms/package.json`). `@oktis-works/cms` publishes **no `bin`**, so it can
+never provide the command on its own.
+
+* **`create-okcms` is versioned independently from the product.** It sits on the `1.x` line
+  while `@oktis-works/cms` and the root product sit on `2.x`. Its version is NOT `CMS_VERSION`
+  and must never be derived from it.
+* **The devDependency range written by `okcms init` must be anchored on the wrapper's own
+  published version**, resolved per package by `resolveAppRanges()` in
+  `packages/cli/src/scaffold.ts` (`getLatestVersion('create-okcms')`, offline fallback
+  `APP_VERSIONS['create-okcms']`, generated from `packages/create-okcms/package.json` by
+  `packages/cli/scripts/generate-versions.mjs`). Never use `appRanges['@oktis-works/cms']`
+  or `appRangeFor(<product version>)` for this entry.
+* **Incident (v2.0.6):** the scaffold wrote `"create-okcms": ">=2.0.0 <3.0.0"`. No such
+  version exists on npm, so `bun install` aborted with `ETARGET`/`404`,
+  `node_modules/.bin/okcms` was never linked, and every scaffolded project failed with
+  `okcms: command not found` (e.g. `bun run menu`). Releases `2.0.5` and `2.0.6` shipped
+  without fixing it.
+* **Mandatory check on every release that touches the scaffold:** run
+  `npm view create-okcms version` and confirm the scaffold range satisfies it
+  (`appRangeFor('1.0.7')` → `>=1.0.0 <2.0.0`). The regression test in
+  `packages/cli/src/scaffold.test.ts` (the `create-okcms` devDependency assertion) must stay
+  green — it asserts the wrapper range comes from the wrapper anchor and differs from the
+  product range.
+* **Single bin owner:** do not add an `okcms` bin to `@oktis-works/cms`; two packages claiming
+  the same bin name collide during install. Keep `create-okcms` as the only owner.
+* **Repairing an existing broken project:** `bun add -D create-okcms` (resolves the current
+  `1.x` with the `okcms` bin) — `okcms init` never rewrites an existing `package.json`.
 
 ## 3. GitHub & CI/CD Pipeline Workflow
 Before preparing or recommending a push to GitHub, evaluate if the updates trigger the CI/CD and Publish workflows.

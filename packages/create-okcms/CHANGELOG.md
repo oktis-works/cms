@@ -1,5 +1,19 @@
 # create-okcms
 
+## 1.0.7
+
+### Patch Changes
+
+- Version bump only — no runtime change. Both bins (`okcms` and
+  `create-okcms`) already pointed at `dist/index.js` in 1.0.6.
+
+  This release did not fix the missing `okcms` binary in scaffolded projects.
+  The real cause was `okcms init` writing `create-okcms: >=2.0.0 <3.0.0` (the
+  CMS product version) for a wrapper published on the 1.x line, so the install
+  aborted and no `node_modules/.bin/okcms` was linked. Fixed in
+  `@oktis-works/cms@2.0.7` by anchoring the range on this package's own
+  published version.
+
 ## 1.0.6
 
 ### Patch Changes

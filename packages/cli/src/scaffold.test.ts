@@ -370,12 +370,19 @@ describe('scaffoldProject', () => {
     ]) {
       expect(pkg.dependencies[name]).toBe(appRangeFor(APP_VERSIONS[name]!));
     }
-    expect(pkg.devDependencies?.['create-okcms']).toBe(appRangeFor(APP_VERSIONS['@oktis-works/cms']!));
+    // Regression (2.0.7): the wrapper is versioned independently from the
+    // product. Anchoring `create-okcms` on the CMS product version wrote
+    // `>=2.0.0 <3.0.0` — a range absent from npm. The install aborted with
+    // ETARGET, no `node_modules/.bin/okcms` was linked and `bun run menu`
+    // failed with `okcms: command not found`.
+    expect(pkg.devDependencies?.['create-okcms']).toBe(appRangeFor(APP_VERSIONS['create-okcms']!));
+    expect(pkg.devDependencies?.['create-okcms']).not.toBe(appRangeFor(APP_VERSIONS['@oktis-works/cms']!));
+    expect(pkg.devDependencies?.['@oktis-works/cms']).toBeUndefined();
     // range nunca é ^versão-exata da âncora — a janela cobre minors vizinhos
-    for (const [name, anchor] of Object.entries(APP_VERSIONS)) {
-      const section = name === '@oktis-works/cms' ? pkg.devDependencies! : pkg.dependencies;
-      expect(section[name]).not.toBe(`^${anchor}`);
+    for (const name of APP_PACKAGES) {
+      expect(pkg.dependencies[name]).not.toBe(`^${APP_VERSIONS[name]}`);
     }
+    expect(pkg.devDependencies?.['create-okcms']).not.toBe(`^${APP_VERSIONS['create-okcms']}`);
   });
 
   it('não sobrescreve um package.json já existente no diretório', async () => {
@@ -423,13 +430,15 @@ describe('scaffoldProject', () => {
       '@oktis-works/worker': '0.8.7',
       '@oktis-works/core': '0.11.4',
       '@oktis-works/plugin-runtime': '0.8.0',
-      '@oktis-works/cms': '0.11.1',
+      'create-okcms': '1.0.7',
     };
     const ranges = await resolveAppRanges(async (name) => published[name] ?? null);
 
     for (const [name, version] of Object.entries(published)) {
       expect(ranges[name]).toBe(appRangeFor(version));
     }
+    // the wrapper resolves on its OWN line, never on the product's window
+    expect(ranges['create-okcms']).toBe('>=1.0.0 <2.0.0');
     // plugin-runtime@0.7.0 → window >=0.6.0 <0.8.0 (never the CLI's window)
     expect(ranges['@oktis-works/plugin-runtime']).toBe('>=0.7.0 <0.9.0');
   });
@@ -438,7 +447,7 @@ describe('scaffoldProject', () => {
     const ranges = await resolveAppRanges(async () => null);
 
     const { APP_VERSIONS } = await import('./generated/app-versions.js');
-    for (const name of Object.keys(APP_VERSIONS)) {
+    for (const name of [...APP_PACKAGES, 'create-okcms']) {
       expect(ranges[name]).toBe(appRangeFor(APP_VERSIONS[name]!));
     }
     // partial-publish tolerance: a map captured when plugin-runtime was
@@ -450,10 +459,10 @@ describe('scaffoldProject', () => {
 
   it('resolveAppRanges: pacote ausente do registry E do map → "*"', async () => {
     const ranges = await resolveAppRanges(async () => null);
-    // APP_PACKAGES + cms are always in the map, so "*" is only reachable via
-    // a direct resolveLatest contract — assert the fallback contract itself.
+    // APP_PACKAGES + create-okcms are always in the map, so "*" is only
+    // reachable via a direct resolveLatest contract — assert the fallback.
     const { APP_VERSIONS } = await import('./generated/app-versions.js');
-    for (const name of APP_PACKAGES) {
+    for (const name of [...APP_PACKAGES, 'create-okcms']) {
       expect(APP_VERSIONS[name]).toBeDefined();
       expect(ranges[name]).not.toBe('*');
     }
@@ -472,6 +481,7 @@ describe('scaffoldProject', () => {
       '@oktis-works/core': '../../../packages/core/package.json',
       '@oktis-works/plugin-runtime': '../../../packages/plugin-runtime/package.json',
       '@oktis-works/cms': '../../../packages/cli/package.json',
+      'create-okcms': '../../../packages/create-okcms/package.json',
     };
     for (const [name, relative] of Object.entries(manifestPaths)) {
       const manifest = JSON.parse(readFileSync(resolve(here, relative), 'utf-8')) as {

@@ -23,6 +23,9 @@ const TARGETS = {
   '@oktis-works/core': 'packages/core',
   '@oktis-works/plugin-runtime': 'packages/plugin-runtime',
   '@oktis-works/cms': 'packages/cli',
+  // Unscoped wrapper that ships the `okcms` binary. Versioned independently
+  // from the product (1.x while @oktis-works/cms is 2.x).
+  'create-okcms': 'packages/create-okcms',
 };
 
 const versions = {};

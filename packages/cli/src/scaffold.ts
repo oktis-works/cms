@@ -212,8 +212,19 @@ export const APP_PACKAGES = [
   '@oktis-works/plugin-runtime',
 ] as const;
 
-/** devDependency: the CLI itself, pinned to a compatible local binary. */
-const CLI_PACKAGE = '@oktis-works/cms';
+/**
+ * devDependency: the unscoped CLI wrapper — the package that actually ships
+ * the `okcms` binary (`"bin": { "okcms": ... }`). It is versioned
+ * independently from the product (`create-okcms` is on 1.x while
+ * `@oktis-works/cms` is on 2.x), so its range MUST be anchored on its own
+ * published version.
+ *
+ * Anchoring it on the product version wrote `>=2.0.0 <3.0.0`, a range that
+ * does not exist on npm: `bun install` aborted with ETARGET, no
+ * `node_modules/.bin/okcms` was ever linked, and every scaffolded project
+ * failed with `okcms: command not found` on `bun run menu`.
+ */
+const CLI_WRAPPER_PACKAGE = 'create-okcms';
 
 /**
  * Resolves the install range for every scaffolded package INDEPENDENTLY:
@@ -226,7 +237,7 @@ const CLI_PACKAGE = '@oktis-works/cms';
 export async function resolveAppRanges(
   resolveLatest: (name: string) => Promise<string | null> = getLatestVersion
 ): Promise<Record<string, string>> {
-  const names = [...APP_PACKAGES, CLI_PACKAGE];
+  const names = [...APP_PACKAGES, CLI_WRAPPER_PACKAGE];
   const entries = await Promise.all(
     names.map(async (name) => {
       const latest = await resolveLatest(name);
@@ -380,8 +391,9 @@ export async function scaffoldProject(
         '@oktis-works/plugin-runtime': appRanges['@oktis-works/plugin-runtime'],
       },
       devDependencies: {
-        // CLI wrapper (binário `okcms`/`create-okcms`) — versão compatível com os apps instalados
-        'create-okcms': appRanges['@oktis-works/cms'],
+        // CLI wrapper (binário `okcms`/`create-okcms`) — anchored on the
+        // wrapper's OWN published version, never on the product version.
+        'create-okcms': appRanges[CLI_WRAPPER_PACKAGE],
       },
     };
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf-8');
