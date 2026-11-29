@@ -1,5 +1,14 @@
 # create-okcms
 
+## 1.0.6
+
+### Patch Changes
+
+- Bump create-okcms to 1.0.5 with scaffold fix for devDependency
+  
+  - Scaffold now generates projects with create-okcms as devDependency (not @oktis-works/cms)
+  - The okcms binary comes from create-okcms package
+
 ## 1.0.4
 
 ### Patch Changes
