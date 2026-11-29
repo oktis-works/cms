@@ -6,7 +6,6 @@ describe('JWTService', () => {
   beforeEach(async () => {
     const mod = await import('./index.js');
     jwtService = new mod.JWTService({
-      jwtSecret: process.env['JWT_TEST_SECRET'] || 'unit-test-only-secret-not-for-production',
       jwtExpiresIn: '1h',
       refreshTokenExpiresIn: '7d',
       bcryptRounds: 10,

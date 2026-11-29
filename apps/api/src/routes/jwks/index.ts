@@ -3,10 +3,10 @@
 import { Hono } from 'hono';
 import { authMiddleware } from '../../middleware/auth.js';
 import { requirePermission } from '../../middleware/auth.js';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { AuthService } from '@oktis-works/auth';
 
-const config = loadConfig();
+const config = getConfig();
 const authService = new AuthService(config.auth);
 
 const router = new Hono();

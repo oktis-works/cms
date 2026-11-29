@@ -21,7 +21,8 @@ import {
   type EnvField,
 } from './env-schema.js';
 import { Prompt, style, symbol, type PromptIO } from './prompt.js';
-import { assertHostOnly, generateSecret, looksLikeSecret, redact } from './guards.js';
+import { assertHostOnly, redact } from './guards.js';
+import { generateJwtKeysValue, isJwtKeysConfigured } from './jwt-keys.js';
 
 export interface ConfigWizardOptions {
   /** `KEY=VALUE` com múltiplas entradas separadas por `\n` (parser repetível). */
@@ -347,17 +348,18 @@ async function runSection(
   for (const field of fields) {
     const current = env.get(field.key) ?? '';
 
-    // JWT_SECRET fraco/ausente: oferece um gerado em vez de deixar escolha ruim
-    if (field.key === 'JWT_SECRET' && !looksLikeSecret(current)) {
+    // JWT_KEYS ausente/inválido: gera um par RS256 de verdade em vez de deixar
+    // o operador colar um JSON gigante (ou herdar um valor quebrado).
+    if (field.key === 'JWT_KEYS' && !isJwtKeysConfigured(current)) {
       const generate = await prompt.confirm(
-        'JWT_SECRET missing/placeholder — generate a strong one?',
+        'JWT_KEYS missing or invalid — generate a new RS256 key pair?',
         { defaultValue: true }
       );
       if (generate) {
-        const secret = generateSecret(32);
-        env.set(field.key, secret);
+        const value = generateJwtKeysValue();
+        env.set(field.key, value);
         changed.add(field.key);
-        prompt.success('JWT_SECRET generated (48 hex, 32 bytes)');
+        prompt.success('JWT_KEYS generated (RSA 2048, RS256)');
         continue;
       }
     }

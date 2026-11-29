@@ -13,7 +13,7 @@ import { getPluginAssets } from '@oktis-works/core';
 import { webAuthMiddleware } from '@oktis-works/core';
 import { CMS_VERSION, checkExtensionCompatibility, normalizeLogicalValues, validateThemeManifestRender } from '@oktis-works/validation';
 import { getConnection, createConnection, runWithTenantTransaction } from '@oktis-works/database';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { getHookRegistry } from '@oktis-works/plugin-runtime';
 import type { ThemePluginAsset, ThemePluginBlock, ThemePluginPattern } from '@oktis-works/theme-sdk';
 import {
@@ -258,7 +258,7 @@ async function main() {
   try {
     getConnection();
   } catch {
-    const config = loadConfig();
+    const config = getConfig();
     createConnection(config.database);
   }
 

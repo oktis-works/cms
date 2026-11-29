@@ -2,9 +2,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { setCookie, getCookie } from 'hono/cookie';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 
-const config = loadConfig();
+const config = getConfig();
 const { cookie: cookieCfg, csrf: csrfCfg } = config.auth;
 
 // None requer Secure (auto em produção); localhost HTTP aceita None sem Secure

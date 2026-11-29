@@ -1,5 +1,16 @@
 # @oktis-works/worker
 
+## 0.8.25
+
+### Patch Changes
+
+- Use the shared config instance on boot so the worker reads the same JWT_KEYS/config as the API process.
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/config@3.0.0
+  - @oktis-works/core@1.0.15
+  - @oktis-works/database@1.0.3
+
 ## 0.8.24
 
 ### Patch Changes

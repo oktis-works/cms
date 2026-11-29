@@ -28,7 +28,7 @@ okcms doctor
 npx @oktis-works/cms@latest init meu-site
 cd meu-site
 
-# 2. Configure environment (set DB_PASSWORD and JWT_SECRET)
+# 2. Configure environment (set DB_PASSWORD; JWT_KEYS is generated for you)
 $EDITOR .env
 
 # 3. Apply database migrations
@@ -93,7 +93,7 @@ automation behavior never changes.
 ```bash
 npx @oktis-works/cms@latest init meu-site  # or: bunx @oktis-works/cms@latest init meu-site
 cd meu-site
-$EDITOR .env                 # set DB_PASSWORD and JWT_SECRET
+$EDITOR .env                 # set DB_PASSWORD (JWT_KEYS is generated)
 bun run migrate              # applies migrations/
 bun run start                # api + admin + web + worker
 bun run doctor               # if anything fails
@@ -155,7 +155,8 @@ ports · theme · deploy`.
 ```bash
 okcms config                          # interactive wizard
 okcms config --list                   # keys with secrets masked
-okcms config --set PORT=4000 --set JWT_SECRET=$(openssl rand -hex 32)
+okcms config --set PORT=4000
+# JWT_KEYS is an RS256 key set: the guided flow generates it for you
 okcms config --section deploy -n      # programmatic, no TTY
 ```
 

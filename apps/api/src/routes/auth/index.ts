@@ -4,12 +4,12 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { setCookie, getCookie, deleteCookie } from 'hono/cookie';
 import { AuthService, AuthError } from '@oktis-works/auth';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { establishTenantContext } from '@oktis-works/core';
 import { getConnection } from '@oktis-works/database';
 import { getCsrfToken, setCsrfCookie } from '../../utils/csrf.js';
 
-const config = loadConfig();
+const config = getConfig();
 const authService = new AuthService(config.auth);
 const { cookie: cookieCfg } = config.auth;
 

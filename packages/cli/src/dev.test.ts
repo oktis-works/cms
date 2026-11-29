@@ -164,7 +164,7 @@ describe('runDev', () => {
     // .env criado com os required preenchidos (segredos gerados)
     const env = readFileSync(join(dir, '.env'), 'utf-8');
     expect(env).toMatch(/DB_PASSWORD=.+/);
-    expect(env).toMatch(/JWT_SECRET=.+/);
+    expect(env).toMatch(/JWT_KEYS=.+/);
     // lembra o ponto de colisão com o deploy
     expect(prompt.printed()).toContain('`okcms stop` first');
     prompt.close();
@@ -326,7 +326,7 @@ describe('runDev', () => {
     const hooks = fakeHooks();
     hooks.users = true;
     hooks.firstUser = { email: 'admin@test.com', password_hash: '$2b$10$abcdefghijklmnopqrstuvwxyz1234567890abcdefghijklmnopq' };
-    const prompt = ttyPrompt(['y']); // completar .env (falta JWT_SECRET)
+    const prompt = ttyPrompt(['y']); // completar .env (falta JWT_KEYS)
 
     const code = await runDev({
       cwd: dir,
@@ -342,7 +342,7 @@ describe('runDev', () => {
     const env = readFileSync(join(dir, '.env'), 'utf-8');
     expect(env).toContain('DB_PASSWORD=keepme');
     expect(env).toContain('PORT=4999');
-    expect(env).toMatch(/JWT_SECRET=.+/);
+    expect(env).toMatch(/JWT_KEYS=.+/);
     prompt.close();
   });
 
@@ -648,17 +648,17 @@ describe('fillMissingEnv', () => {
     // DATABASE_URL ativo → DB_PASSWORD NÃO existe (when)
     expect(filled).not.toContain('DB_PASSWORD');
     // required sempre presente
-    expect(filled).toContain('JWT_SECRET');
-    expect(env.get('JWT_SECRET')!.length).toBeGreaterThanOrEqual(16);
+    expect(filled).toContain('JWT_KEYS');
+    expect(JSON.parse(env.get('JWT_KEYS')!)).toHaveProperty('currentKid');
   });
 
   it('não repreenche required que já existem', () => {
-    const env = new EnvFile('DB_PASSWORD=x\nJWT_SECRET=y\n', null);
+    const env = new EnvFile('DB_PASSWORD=x\nJWT_KEYS=y\n', null);
     const filled = fillMissingEnv(env);
 
     expect(filled).not.toContain('DB_PASSWORD');
-    expect(filled).not.toContain('JWT_SECRET');
+    expect(filled).not.toContain('JWT_KEYS');
     expect(env.get('DB_PASSWORD')).toBe('x');
-    expect(env.get('JWT_SECRET')).toBe('y');
+    expect(env.get('JWT_KEYS')).toBe('y');
   });
 });

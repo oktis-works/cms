@@ -9,7 +9,7 @@ import { serve } from '@hono/node-server';
 import { bootstrap, getEventBus, registerEventAuditLog, getRegisteredPluginRoutes, initRedisClient } from '@oktis-works/core';
 import { pluginRateLimitMiddleware } from './middleware/rate-limit.js';
 import { CMS_VERSION } from '@oktis-works/validation';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { traceMiddleware } from './middleware/trace.js';
 import { rateLimitMiddleware, loginRateLimitMiddleware } from './middleware/rate-limit.js';
 import { csrfMiddleware } from './middleware/csrf.js';
@@ -123,7 +123,7 @@ export function mountPluginRoutes(app: import('hono').Hono): void {
 async function main() {
   // Initialize application
   const lifecycle = await bootstrap();
-  const _config = loadConfig();
+  const _config = getConfig();
 
   // Establish default tenant context for platform-level initialization
   const { resolveTenantId } = await import('@oktis-works/database');
@@ -150,7 +150,7 @@ async function main() {
   app.use('*', cors({
     origin: (origin: string) => {
       // Allow admin origins with credentials (cookies HttpOnly)
-      const config = loadConfig();
+      const config = getConfig();
       const allowed = config.app.corsOrigins.map((o: string) => o.trim()).filter(Boolean);
       return allowed.includes(origin) ? origin : '';
     },

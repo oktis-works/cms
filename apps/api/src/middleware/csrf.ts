@@ -2,9 +2,9 @@
 
 import type { Context, Next } from 'hono';
 import { randomUUID } from 'node:crypto';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 
-const config = loadConfig();
+const config = getConfig();
 const { csrf: csrfCfg } = config.auth;
 
 const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

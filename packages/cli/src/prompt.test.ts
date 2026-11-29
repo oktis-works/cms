@@ -241,7 +241,7 @@ describe('Prompt.secret (máscara)', () => {
   it('em TTY lê sem ecoar o valor e imprime * por caractere', async () => {
     const io = ttyIO(['minha-senha-secreta\r']);
     const prompt = new Prompt(io);
-    const value = await prompt.secret('JWT_SECRET');
+    const value = await prompt.secret('JWT_KEYS');
 
     expect(value).toBe('minha-senha-secreta');
     expect(io.out()).toContain('*');

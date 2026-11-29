@@ -1,12 +1,21 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { loadConfig } from './index.js';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { generateJwtKeys, getConfig, loadConfig, parseJwtKeys, resetConfig } from './index.js';
 
 describe('Config', () => {
   beforeEach(() => {
     process.env['DATABASE_URL'] = 'postgresql://test:test@localhost:5432/test';
     process.env['REDIS_HOST'] = 'localhost';
     process.env['REDIS_PORT'] = '6379';
-    process.env['JWT_SECRET'] = 'test-secret-key';
+    // Empty (not deleted): a local .env must not repopulate the key set.
+    process.env['JWT_KEYS'] = '';
+  });
+
+  afterEach(() => {
+    delete process.env['NODE_ENV'];
+    resetConfig();
   });
 
   it('should load config from environment variables', () => {
@@ -14,7 +23,59 @@ describe('Config', () => {
     expect(config).toBeDefined();
     expect(config.database).toBeDefined();
     expect(config.redis.host).toBe('localhost');
-    expect(config.auth.jwtSecret).toBe('test-secret-key');
+    // Without JWT_KEYS the config exposes no keys; the JWT service generates an
+    // ephemeral dev pair exactly once per shared config instance.
+    expect(config.auth.jwtKeys).toBeUndefined();
+  });
+
+  it('parses a generated JWT_KEYS key set', () => {
+    const keys = generateJwtKeys();
+    process.env['JWT_KEYS'] = JSON.stringify(keys);
+    const config = loadConfig();
+    expect(config.auth.jwtKeys?.currentKid).toBe(keys.currentKid);
+    expect(parseJwtKeys(JSON.stringify(keys))).toEqual(keys);
+  });
+
+  it('loads a quoted/escaped JWT_KEYS from the project .env', () => {
+    const previousCwd = process.cwd();
+    const dir = mkdtempSync(join(tmpdir(), 'okcms-config-'));
+    const keys = generateJwtKeys();
+    // Same serialization EnvFile uses: quotes + escaped quotes for JSON.
+    const quoted = `"${JSON.stringify(keys).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+    writeFileSync(join(dir, '.env'), `JWT_KEYS=${quoted}\n`);
+    delete process.env['JWT_KEYS'];
+    process.chdir(dir);
+    try {
+      const config = loadConfig();
+      expect(config.auth.jwtKeys?.currentKid).toBe(keys.currentKid);
+    } finally {
+      process.chdir(previousCwd);
+      process.env['JWT_KEYS'] = '';
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects malformed JWT_KEYS loudly instead of generating silently', () => {
+    process.env['JWT_KEYS'] = 'not-json';
+    expect(() => loadConfig()).toThrow(/JWT_KEYS is not valid JSON/);
+
+    const keys = generateJwtKeys();
+    process.env['JWT_KEYS'] = JSON.stringify({ ...keys, currentKid: 'unknown-kid' });
+    expect(() => loadConfig()).toThrow(/currentKid does not exist/);
+  });
+
+  it('getConfig() is one shared instance, so every module uses the same RS256 keys', () => {
+    process.env['JWT_KEYS'] = JSON.stringify(generateJwtKeys());
+    const first = getConfig();
+    const second = getConfig();
+    expect(first).toBe(second);
+    expect(first.auth.jwtKeys).toBe(second.auth.jwtKeys);
+  });
+
+  it('production refuses to boot without JWT_KEYS', () => {
+    process.env['NODE_ENV'] = 'production';
+    process.env['JWT_KEYS'] = '';
+    expect(() => loadConfig()).toThrow(/JWT_KEYS must be set in production/);
   });
 
   it('should have default values', () => {

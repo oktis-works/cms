@@ -1,5 +1,16 @@
 # @oktis-works/auth
 
+## 1.0.1
+
+### Patch Changes
+
+- Load the RS256 key set exactly once per service instance (shared promise), so concurrent first requests cannot generate different dev key pairs.
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/config@3.0.0
+  - @oktis-works/core@1.0.15
+  - @oktis-works/database@1.0.3
+
 ## 1.0.0
 
 ### Major Changes

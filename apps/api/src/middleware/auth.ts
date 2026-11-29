@@ -3,11 +3,14 @@
 import type { Context, Next } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { AuthService } from '@oktis-works/auth';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { runWithTenantTransaction } from '@oktis-works/database';
 import { runWithTenantContext } from '@oktis-works/core';
 
-const config = loadConfig();
+// One shared config instance per process: signing and verification must use the
+// same RS256 key set (separate loadConfig() calls used to generate different
+// dev keys, which made every protected route answer 401 after login).
+const config = getConfig();
 const authService = new AuthService(config.auth);
 
 export const authMiddleware = async (c: Context, next: Next) => {

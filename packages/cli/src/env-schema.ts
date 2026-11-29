@@ -11,6 +11,7 @@
 
 import { parseDatabaseUrl } from './doctor.js';
 import { RATE_LIMIT_DEFAULTS } from '@oktis-works/config';
+import { validateJwtKeysValue } from './jwt-keys.js';
 
 export type EnvType =
   | 'string'
@@ -302,10 +303,10 @@ export const ENV_FIELDS: EnvField[] = [
 
   // -- Autenticação ---------------------------------------------------------
   {
-    key: 'JWT_SECRET',
+    key: 'JWT_KEYS',
     section: 'auth',
-    label: 'JWT_SECRET',
-    description: 'Token signing secret — min 16 characters',
+    label: 'JWT_KEYS',
+    description: 'RS256 key set (JSON: currentKid + keys) — generated automatically',
     type: 'secret',
     required: true,
     essential: true,
@@ -596,9 +597,7 @@ export function validateField(field: EnvField, value: string): string | null {
       return null;
     }
     case 'secret': {
-      if (field.key === 'JWT_SECRET' && trimmed.length < 16) {
-        return 'JWT_SECRET must be at least 16 characters';
-      }
+      if (field.key === 'JWT_KEYS') return validateJwtKeysValue(trimmed);
       return null;
     }
     default:

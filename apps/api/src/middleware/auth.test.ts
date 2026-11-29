@@ -7,7 +7,10 @@ const { verifyToken, runWithTenantTransaction, runWithTenantContext } = vi.hoist
 }));
 
 vi.mock('@oktis-works/auth', () => ({ AuthService: class { verifyToken = verifyToken; } }));
-vi.mock('@oktis-works/config', () => ({ loadConfig: () => ({ auth: {} }) }));
+vi.mock('@oktis-works/config', () => ({
+  loadConfig: () => ({ auth: {} }),
+  getConfig: () => ({ auth: {} }),
+}));
 vi.mock('@oktis-works/database', () => ({ runWithTenantTransaction }));
 vi.mock('@oktis-works/core', () => ({ runWithTenantContext }));
 vi.mock('hono/cookie', () => ({ getCookie: () => undefined }));

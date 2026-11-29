@@ -271,7 +271,7 @@ os 6 passos acima na mão. Prefira o comando da CLI.
 
 ### Checklist (ambos os caminhos)
 
-- [ ] \`NODE_ENV=production\` e \`JWT_SECRET\` forte e único
+- [ ] \`NODE_ENV=production\` e \`JWT_KEYS\` (par RS256) gerado e mantido estável
 - [ ] \`.env\` fora do versionamento; credenciais nunca em \`okcms.config.json\`
 - [ ] Proxy reverso com TLS (nginx/caddy) na frente de api/admin/web
 - [ ] Versões fixas no \`package.json\` do projeto (nada de \`@latest\` em deploy)
@@ -578,7 +578,7 @@ the 6 steps above to do by hand. Prefer the CLI command.
 
 ### Checklist (both paths)
 
-- [ ] \`NODE_ENV=production\` and a strong, unique \`JWT_SECRET\`
+- [ ] \`NODE_ENV=production\` and a \`JWT_KEYS\` RS256 key pair kept stable across deploys
 - [ ] \`.env\` out of version control; credentials never in \`okcms.config.json\`
 - [ ] TLS reverse proxy (nginx/caddy) in front of api/admin/web
 - [ ] Pinned versions in the project \`package.json\` (no \`@latest\` in a deploy)

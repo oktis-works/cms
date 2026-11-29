@@ -3,12 +3,12 @@
 import type { Context, Next, MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { AuthService } from '@oktis-works/auth';
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { runWithTenantTransaction } from '@oktis-works/database';
 import { runWithUserContext } from './context.js';
 import type { WebAuthMiddlewareOptions, UserContext } from './types.js';
 
-const config = loadConfig();
+const config = getConfig();
 const authService = new AuthService(config.auth);
 
 interface WebAuthVariables {

@@ -1,5 +1,19 @@
 # @oktis-works/core
 
+## 1.0.15
+
+### Patch Changes
+
+- Use the shared config instance (`getConfig`) in bootstrap, Redis, plugin loading, queue producer and web-auth middleware, so every module verifies JWTs with the same RS256 keys instead of generating a separate dev key pair.
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/auth@1.0.1
+  - @oktis-works/config@3.0.0
+  - @oktis-works/validation@1.0.8
+  - @oktis-works/database@1.0.3
+  - @oktis-works/theme-runtime@1.0.9
+
 ## 1.0.14
 
 ### Patch Changes

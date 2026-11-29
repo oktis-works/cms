@@ -1,6 +1,6 @@
 // @oktis-works/core - Application Bootstrap
 
-import { loadConfig } from '@oktis-works/config';
+import { getConfig } from '@oktis-works/config';
 import { ApplicationLifecycle } from '../lifecycle/index.js';
 import { establishTenantContext } from '../tenant/context.js';
 import { syncEnabledPlugins } from '../plugin/load.js';
@@ -16,7 +16,7 @@ export async function bootstrap(_options: BootstrapOptions = {}): Promise<Applic
   // WordPress-style: força UTC no runtime ANTES de qualquer operação de data
   okForceUtcRuntime();
 
-  const config = loadConfig();
+  const config = getConfig();
   const lifecycle = new ApplicationLifecycle(config);
 
   await lifecycle.start();

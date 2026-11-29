@@ -119,13 +119,26 @@ export class JWTService {
   private config: AuthConfig;
   private keyCache: Map<string, JwtKey> = new Map();
   private keysLoaded = false;
+  private loadPromise: Promise<void> | null = null;
 
   constructor(config: AuthConfig) {
     this.config = config;
   }
 
+  /**
+   * Loads (or generates) the RS256 keys exactly once per instance. The shared
+   * promise prevents two concurrent requests from generating different dev
+   * key pairs before `keysLoaded` flips.
+   */
   private async ensureKeysLoaded(): Promise<void> {
     if (this.keysLoaded) return;
+    if (!this.loadPromise) {
+      this.loadPromise = this.loadKeys();
+    }
+    await this.loadPromise;
+  }
+
+  private async loadKeys(): Promise<void> {
     if (!this.config.jwtKeys) {
       // Dev/test fallback: generate an ephemeral in-memory key pair so JWT signing
       // works without pre-provisioned keys. Production deployments must set JWT_KEYS.

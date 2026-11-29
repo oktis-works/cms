@@ -6,7 +6,7 @@
 
 import { Queue } from 'bullmq';
 import Redis from 'ioredis';
-import { loadConfig, type RedisConfig } from '@oktis-works/config';
+import { getConfig, type RedisConfig } from '@oktis-works/config';
 
 /** Job types produzidos pelo núcleo (consumidos pelo worker). */
 export type JobType =
@@ -75,7 +75,7 @@ export class QueueProducer {
     if (this.connection) return this.connection;
 
     try {
-      const config = loadConfig();
+      const config = getConfig();
       const redisCfg = config.redis;
 
       if (redisCfg.enabled === false || redisCfg.host === 'disabled') {

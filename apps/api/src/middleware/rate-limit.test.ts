@@ -10,7 +10,7 @@
 //   · buckets expirados são varridos do Map.
 
 import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
-import { createHmac } from 'node:crypto';
+import { createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';
 
 vi.mock('@oktis-works/core', () => ({
   establishTenantContext: vi.fn(async () => undefined),
@@ -30,26 +30,49 @@ import {
   isExemptPath,
 } from './rate-limit.js';
 
-// Segredo determinístico para assinar access tokens nos testes (o default de
-// loadConfig() quando JWT_SECRET não está definido no ambiente).
-const SECRET = 'test-secret';
-process.env['JWT_SECRET'] = SECRET;
+// RS256 key set shared with the API under test: the limiter must verify tokens
+// exactly like the auth middleware (HS256 could never validate RS256).
+const KEY_PAIR = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: 'spki', format: 'der' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+});
+const PRIVATE_KEY = createPrivateKey({
+  key: KEY_PAIR.privateKey as Buffer,
+  format: 'der',
+  type: 'pkcs8',
+});
+const KID = 'test-kid';
+process.env['JWT_KEYS'] = JSON.stringify({
+  currentKid: KID,
+  keys: {
+    [KID]: {
+      privateKey: Buffer.from(KEY_PAIR.privateKey as Buffer).toString('base64url'),
+      publicKey: Buffer.from(KEY_PAIR.publicKey as Buffer).toString('base64url'),
+      createdAt: Date.now(),
+    },
+  },
+  rotationDays: 90,
+  gracePeriodDays: 30,
+});
 
 function b64url(value: unknown): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url');
 }
 
-/** Monta um access token HS256 assinado com o mesmo algoritmo do AuthService. */
-function accessToken(sub: string, overrides: { exp?: number; secret?: string } = {}): string {
-  const header = b64url({ alg: 'HS256', typ: 'JWT' });
+/** Monta um access token RS256 assinado como o AuthService assina. */
+function accessToken(
+  sub: string,
+  overrides: { exp?: number; key?: typeof PRIVATE_KEY; kid?: string } = {}
+): string {
+  const header = b64url({ alg: 'RS256', typ: 'JWT', kid: overrides.kid ?? KID });
   const payload = b64url({
     sub,
     exp: overrides.exp ?? Math.floor(Date.now() / 1000) + 3600,
   });
-  const signature = createHmac('sha256', overrides.secret ?? SECRET)
-    .update(`${header}.${payload}`)
-    .digest('base64url');
-  return `${header}.${payload}.${signature}`;
+  const data = `${header}.${payload}`;
+  const signature = sign('sha256', Buffer.from(data), overrides.key ?? PRIVATE_KEY).toString('base64url');
+  return `${data}.${signature}`;
 }
 
 function buildApp(max: number, options: Record<string, number> = {}) {
@@ -232,7 +255,13 @@ describe('rateLimitMiddleware', () => {
 
   it('token forjado ou expirado cai no balde anônimo', async () => {
     const app = buildApp(1, { authMax: 5 });
-    const forged = { Cookie: `access_token=${accessToken('user-a', { secret: 'wrong' })}`, 'X-Forwarded-For': '10.0.0.1' };
+    const rogue = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: { type: 'spki', format: 'der' },
+      privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+    });
+    const rogueKey = createPrivateKey({ key: rogue.privateKey as Buffer, format: 'der', type: 'pkcs8' });
+    const forged = { Cookie: `access_token=${accessToken('user-a', { key: rogueKey })}`, 'X-Forwarded-For': '10.0.0.1' };
     const expired = { Cookie: `access_token=${accessToken('user-a', { exp: Math.floor(Date.now() / 1000) - 10 })}`, 'X-Forwarded-For': '10.0.0.1' };
 
     expect((await app.request('/api/v1/things', { headers: forged })).status).toBe(200);

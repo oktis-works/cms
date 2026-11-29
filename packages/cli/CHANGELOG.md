@@ -1,5 +1,25 @@
 # @oktis-works/cms
 
+## 2.1.0
+
+### Minor Changes
+
+- Provision JWT_KEYS instead of JWT_SECRET everywhere: `okcms init` writes an RS256 key pair into the new `.env`, `okcms dev` and the guided `okcms config`/`.env` flows generate one when missing or invalid, and docs/checklists reference JWT_KEYS.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/auth@1.0.1
+  - @oktis-works/config@3.0.0
+  - @oktis-works/core@1.0.15
+  - @oktis-works/validation@1.0.8
+  - @oktis-works/database@1.0.3
+  - @oktis-works/theme-builder@1.0.11
+  - @oktis-works/theme-runtime@1.0.9
+
 ## 2.0.7
 
 ### Patch Changes

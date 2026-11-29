@@ -1,5 +1,11 @@
 # @oktis-works/validation
 
+## 1.0.8
+
+### Patch Changes
+
+- Carry the new CMS_VERSION matching the product release.
+
 ## 1.0.7
 
 ### Patch Changes

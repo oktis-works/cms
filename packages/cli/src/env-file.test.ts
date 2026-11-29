@@ -19,7 +19,7 @@ DB_PASSWORD=postgres
 DATABASE_URL=postgresql://postgres:secret@localhost:5432/okcms
 
 # Auth
-JWT_SECRET="change-me-in-production"
+JWT_KEYS="placeholder-value"
 `;
 
 let dir: string;
@@ -45,7 +45,7 @@ describe('parseEnv / round-trip', () => {
       'DB_HOST',
       'DB_PASSWORD',
       'DATABASE_URL',
-      'JWT_SECRET',
+      'JWT_KEYS',
     ]);
     expect(env.has('COMENTARIO')).toBe(false);
   });
@@ -60,7 +60,7 @@ describe('parseEnv / round-trip', () => {
   });
 
   it('strips outer quotes when reading', () => {
-    expect(parseEnv(SAMPLE).get('JWT_SECRET')).toBe('change-me-in-production');
+    expect(parseEnv(SAMPLE).get('JWT_KEYS')).toBe('placeholder-value');
   });
 
   it('keeps URL `#` fragments and `#` inside quotes', () => {
@@ -111,8 +111,8 @@ describe('EnvFile.set', () => {
   });
 
   it('removes the line without erasing neighbor comments', () => {
-    const env = parseEnv('# Auth\nJWT_SECRET=x\n# fim\n');
-    expect(env.delete('JWT_SECRET')).toBe(true);
+    const env = parseEnv('# Auth\nJWT_KEYS=x\n# fim\n');
+    expect(env.delete('JWT_KEYS')).toBe(true);
     expect(env.toString()).toBe('# Auth\n# fim\n');
     expect(env.delete('INEXISTENTE')).toBe(false);
   });
@@ -219,14 +219,14 @@ describe('syncProcessEnv / projectProcessEnv', () => {
   });
 
   it('projectProcessEnv: devolve cópia com o arquivo por cima, sem mutar o processo', () => {
-    writeFileSync(join(dir, '.env'), 'DB_PASSWORD=okcms777\nJWT_SECRET=\n');
+    writeFileSync(join(dir, '.env'), 'DB_PASSWORD=okcms777\nJWT_KEYS=\n');
     process.env['DB_PASSWORD'] = '';
 
     const merged = projectProcessEnv(dir);
 
     expect(merged['DB_PASSWORD']).toBe('okcms777');
     // arquivo vazio não toca nada: exportação do shell continua valendo
-    expect(merged['JWT_SECRET']).toBe(process.env['JWT_SECRET']);
+    expect(merged['JWT_KEYS']).toBe(process.env['JWT_KEYS']);
     expect(process.env['DB_PASSWORD']).toBe('');
   });
 

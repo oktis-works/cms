@@ -162,10 +162,10 @@ describe('redact', () => {
   });
 
   it('mascara atribuição KEY=value sensível', () => {
-    const out = redact('JWT_SECRET=super-secreto-1234567890\nDB_PASSWORD=hunter2');
+    const out = redact('JWT_KEYS=super-secreto-1234567890\nDB_PASSWORD=hunter2');
     expect(out).not.toContain('super-secreto-1234567890');
     expect(out).not.toContain('hunter2');
-    expect(out).toContain('JWT_SECRET=');
+    expect(out).toContain('JWT_KEYS=');
   });
 
   it('não toca em chave comum (log permanece útil)', () => {
@@ -201,7 +201,7 @@ describe('generateSecret', () => {
     expect(generateSecret(32)).not.toBe(generateSecret(32));
   });
 
-  it('serve de JWT_SECRET forte', () => {
+  it('serve como segredo opaco forte', () => {
     expect(looksLikeSecret(generateSecret(32))).toBe(true);
   });
 });

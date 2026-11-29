@@ -1,6 +1,6 @@
 {
   "name": "@oktis-works/core",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "private": false,
   "type": "module",
   "main": "./dist/index.js",
@@ -35,7 +35,7 @@
     "semver": "7"
   },
   "peerDependencies": {
-    "@oktis-works/auth": "^1.0.0"
+    "@oktis-works/auth": "^1.0.1"
   },
   "devDependencies": {
     "typescript": "5.7.3"

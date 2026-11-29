@@ -31,7 +31,7 @@ import {
   type EnvField,
 } from './env-schema.js';
 import { EnvFile, loadEnvFile, syncProcessEnv } from './env-file.js';
-import { generateSecret, looksLikeSecret } from './guards.js';
+import { generateJwtKeysValue, isJwtKeysConfigured } from './jwt-keys.js';
 import { maskValue } from './config-wizard.js';
 import { style, symbol, type Prompt } from './prompt.js';
 import type { Catalog } from './wizard-i18n.js';
@@ -326,15 +326,16 @@ async function askFieldWithNavigation(
 
   const current = env.get(field.key) ?? '';
 
-  // JWT_SECRET fraco/ausente: oferece um gerado (mesma ajuda do config wizard)
-  if (field.key === 'JWT_SECRET' && !looksLikeSecret(current)) {
+  // JWT_KEYS ausente/inválido: oferece gerar um par RS256 real (mesma ajuda
+  // do config wizard). O valor é um JSON — digitar à mão é inviável.
+  if (field.key === 'JWT_KEYS' && !isJwtKeysConfigured(current)) {
     const generate = await prompt.confirm(catalog.envJwtGenerate, { defaultValue: true });
     if (generate) {
-      const secret = generateSecret(32);
-      env.set(field.key, secret);
+      const value = generateJwtKeysValue();
+      env.set(field.key, value);
       changed.add(field.key);
       prompt.success(catalog.envGenerated);
-      return { type: 'value', value: secret };
+      return { type: 'value', value };
     }
     // se recusou gerar, cai no prompt normal abaixo
   }
