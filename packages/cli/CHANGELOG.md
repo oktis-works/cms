@@ -1,5 +1,36 @@
 # @oktis-works/cms
 
+## 2.0.5
+
+### Patch Changes
+
+- Add explicit seed command and remove auto demo content seeding
+  
+  - db-prepare.ts: removed automatic seedDemoContent call from prepareDb (demo content now only via explicit `okcms seed --demo --email`)
+  - commands.ts: added new `seed` command with --demo and --email options
+  - Prevents unwanted admin@local user creation; user must explicitly seed demo content
+- fdcba39: Fix docker container name duplication in applyDockerProjectSuffix
+  
+  - The regex for 'name:' replacement was matching inside container_name fields
+  - Added multiline (^$) anchors to only match project-level name: and -p at line start
+  - Prevents double-suffix like okcms-portfolio-portfolio-postgres
+- Updated dependencies
+  - @oktis-works/database@1.0.2
+  - @oktis-works/core@1.0.13
+
+## 2.0.4
+
+### Patch Changes
+
+- 125d358: Allow unscoped package names in publish-readiness tests so the `create-okcms`
+  wrapper can be published without the `@oktis-works/` scope
+- 6f8e2ff: Add theme compatibility CI validator and sync default theme to v2.0.0
+  
+  - Sync themes/default/theme.json compatibility to ^2.0.0 (was ^1.0.0)
+  - Add scripts/check-theme-compatibility.mjs validator
+  - Add check:theme-compat script and CI job step
+  - Prevents "Theme synchronization failed: theme requires OkCMS ^1.0.0, but current version is 2.0.2"
+
 ## 2.0.3
 
 ### Patch Changes

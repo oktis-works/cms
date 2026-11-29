@@ -1,5 +1,15 @@
 # create-okcms
 
+## 1.0.4
+
+### Patch Changes
+
+- 7c0f9fb: Update create-okcms CLI wrapper package
+- 05e3cb7: Fix infinite recursion in create-okcms wrapper by resolving @oktis-works/cms via import.meta.resolve
+- Updated dependencies [125d358]
+- Updated dependencies [6f8e2ff]
+  - @oktis-works/cms@2.0.4
+
 ## 1.0.3
 
 ### Patch Changes

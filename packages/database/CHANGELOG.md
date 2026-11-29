@@ -1,5 +1,16 @@
 # @oktis-works/database
 
+## 1.0.2
+
+### Patch Changes
+
+- Remove admin@local fallback user from seedDemoContent; require explicit author
+  
+  - seed.ts: seedDemoContent no longer creates fallback admin@local user; requires existing user in tenant or explicit authorId option
+  - Added authorId option to seedDemoContent signature
+  - Updated tests to mock author lookup
+  - Prevents automatic creation of dummy admin@local user
+
 ## 1.0.1
 
 ### Patch Changes

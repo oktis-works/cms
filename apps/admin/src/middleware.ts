@@ -81,7 +81,7 @@ async function fetchSsrSession(apiUrl: string, accessToken: string): Promise<{ u
   let user: SsrUser | null = null;
   let ok = false;
   try {
-    const res = await fetch(`${apiUrl}/api/v1/auth/me`, {
+    const res = await fetch(joinApiUrl(apiUrl, '/api/v1/auth/me'), {
       credentials: 'include',
       headers: { Cookie: `access_token=${accessToken}` },
     });
@@ -101,6 +101,8 @@ async function fetchSsrSession(apiUrl: string, accessToken: string): Promise<{ u
   sessionCache.set(accessToken, { user, ok, expiresAt: now + SESSION_CACHE_TTL_MS });
   return { user, ok };
 }
+
+import { joinApiUrl } from './lib/api-url.js';
 
 /** Base absoluta da API para os fetches de servidor (proxy relativo vira alvo real). */
 function resolveServerApiUrl(): string {

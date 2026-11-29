@@ -37,20 +37,23 @@ export function dockerProjectSuffix(projectName: string): string {
 export function applyDockerProjectSuffix(composeText: string, projectName: string): string {
   const suffix = dockerProjectSuffix(projectName);
   const s = `-${suffix}`;
-  // Substituir nomes conhecidos (mais longos primeiro para evitar match parcial)
-  const replacements: [string, string][] = [
-    ['okcms-postgres-data', `okcms${s}-postgres-data`],
-    ['okcms-redis-data', `okcms${s}-redis-data`],
-    ['okcms-postgres', `okcms${s}-postgres`],
-    ['okcms-redis', `okcms${s}-redis`],
-    ['okcms-proxy', `okcms${s}-proxy`],
-    ['okcms-net', `okcms${s}-net`],
-    ['name: okcms', `name: okcms${s}`],
-    ['-p okcms ', `-p okcms${s} `],
+  // Single-pass regex to avoid double-replacement of substrings.
+  // Use multiline mode (^/$) for line-specific patterns to avoid matching inside container_name.
+  const patterns: [RegExp, string][] = [
+    [/okcms-postgres-data\b/g, `okcms${s}-postgres-data`],
+    [/okcms-redis-data\b/g, `okcms${s}-redis-data`],
+    [/okcms-postgres\b/g, `okcms${s}-postgres`],
+    [/okcms-redis\b/g, `okcms${s}-redis`],
+    [/okcms-proxy\b/g, `okcms${s}-proxy`],
+    [/okcms-net\b/g, `okcms${s}-net`],
+    // Match only the project-level 'name:' at line start (not inside container_name)
+    [/^name:\s*okcms\b/gm, `name: okcms${s}`],
+    // Match '-p okcms ' only at line start (docker compose command in comments)
+    [/^-p\s+okcms\s+/gm, `-p okcms${s} `],
   ];
   let result = composeText;
-  for (const [from, to] of replacements) {
-    result = result.split(from).join(to);
+  for (const [re, to] of patterns) {
+    result = result.replace(re, to);
   }
   return result;
 }
