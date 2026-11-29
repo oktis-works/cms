@@ -370,7 +370,7 @@ describe('scaffoldProject', () => {
     ]) {
       expect(pkg.dependencies[name]).toBe(appRangeFor(APP_VERSIONS[name]!));
     }
-    expect(pkg.devDependencies?.['@oktis-works/cms']).toBe(appRangeFor(APP_VERSIONS['@oktis-works/cms']!));
+    expect(pkg.devDependencies?.['create-okcms']).toBe(appRangeFor(APP_VERSIONS['@oktis-works/cms']!));
     // range nunca é ^versão-exata da âncora — a janela cobre minors vizinhos
     for (const [name, anchor] of Object.entries(APP_VERSIONS)) {
       const section = name === '@oktis-works/cms' ? pkg.devDependencies! : pkg.dependencies;

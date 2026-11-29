@@ -380,9 +380,8 @@ export async function scaffoldProject(
         '@oktis-works/plugin-runtime': appRanges['@oktis-works/plugin-runtime'],
       },
       devDependencies: {
-        // CLI disponível como binário local: `okcms ...` usa a versão local compatível
-        // com os apps instalados (sem buscar outra no registry).
-        '@oktis-works/cms': appRanges['@oktis-works/cms'],
+        // CLI wrapper (binário `okcms`/`create-okcms`) — versão compatível com os apps instalados
+        'create-okcms': appRanges['@oktis-works/cms'],
       },
     };
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf-8');
@@ -655,7 +654,7 @@ export function validateScaffold(
         if (typeof packageJson.scripts?.[script] !== 'string') errors.push(`missing package script ${script}`);
       }
       if (typeof packageJson.dependencies?.['@oktis-works/core'] !== 'string') errors.push('missing core dependency');
-      if (typeof packageJson.devDependencies?.['@oktis-works/cms'] !== 'string') errors.push('missing CLI devDependency');
+      if (typeof packageJson.devDependencies?.['create-okcms'] !== 'string') errors.push('missing CLI devDependency');
     }
   } catch {
     errors.push('package.json is not valid JSON');
