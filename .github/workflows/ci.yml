@@ -40,6 +40,8 @@ jobs:
         run: bun run check:api-drift
       - name: Check migration and CLI audit contracts
         run: bun run audit:contracts
+      - name: Check theme compatibility with product version
+        run: bun run check:theme-compat
       - name: Check provider compatibility matrix
         run: bun run check:provider-matrix
       - name: PostgreSQL acceptance matrix
