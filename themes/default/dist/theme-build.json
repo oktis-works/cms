@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "engine": "react",
+  "apiVersion": 2,
+  "buildId": "sha256:f179e17a26ae01b201dbd48955a7103f778cea13f4c5850a089473454ae8ddb5",
+  "builtAt": "2026-11-29T01:47:43.669Z",
+  "entry": "dist/.versions/sha256_f179e17a26ae01b201dbd48955a7103f778cea13f4c5850a089473454ae8ddb5/server/entry.js",
+  "templates": [
+    "404",
+    "home",
+    "index",
+    "single",
+    "page",
+    "archive"
+  ],
+  "client": {
+    "main": "dist/.versions/sha256_f179e17a26ae01b201dbd48955a7103f778cea13f4c5850a089473454ae8ddb5/client/entry.js"
+  },
+  "styles": [
+    "dist/.versions/sha256_f179e17a26ae01b201dbd48955a7103f778cea13f4c5850a089473454ae8ddb5/theme.css"
+  ],
+  "hydration": "islands"
+}

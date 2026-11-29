@@ -1268,12 +1268,13 @@ Run 'okcms wp import --help' or 'okcms wp validate --help' for subcommand option
     name: 'seed',
     description: 'Seed system data; use --demo for explicit demo content creation',
     options: [
-      { name: 'demo', alias: 'd', description: 'Also create demo content (may replace existing demo records)', required: false },
-      { name: 'yes', alias: 'y', description: 'Confirm demo seeding without an interactive prompt', required: false },
+      { name: 'demo', alias: 'd', description: 'Also create demo content (may replace existing demo records)', required: false, type: 'boolean' },
+      { name: 'yes', alias: 'y', description: 'Confirm demo seeding without an interactive prompt', required: false, type: 'boolean' },
+      { name: 'email', alias: 'e', description: 'Email of the author to use for demo content (must exist in tenant)', required: false },
     ],
     handler: async (_args, options) => {
       await initDb();
-      const { ensureCoreSchema, resolveTenantId, seedCoreData, seedDemoContent, seedActivateDefaultTheme, runWithTenantTransaction } = await import('@oktis-works/database');
+      const { ensureCoreSchema, resolveTenantId, seedCoreData, seedDemoContent, seedActivateDefaultTheme, runWithTenantTransaction, getConnection } = await import('@oktis-works/database');
       const applied = await ensureCoreSchema();
       if (applied) {
         console.log('✓ core schema applied (database initialized)');
@@ -1297,7 +1298,20 @@ Run 'okcms wp import --help' or 'okcms wp validate --help' for subcommand option
             return;
           }
         }
-        const demo = await seedDemoContent();
+        let authorId: string | undefined;
+        if (options['email']) {
+          const sql = getConnection();
+          const result = await sql.unsafe(
+            `SELECT id FROM users WHERE email = $1 LIMIT 1`,
+            [options['email']]
+          );
+          if (result.length === 0) {
+            console.error(`User not found: ${options['email']}`);
+            process.exit(1);
+          }
+          authorId = String(result[0]?.['id'] ?? '');
+        }
+        const demo = await seedDemoContent(undefined, { authorId });
         const total = demo.pages + demo.posts + demo.menus + demo.readingSettings;
         if (total > 0) {
           console.log(`✓ demo content: ${demo.pages} pages, ${demo.posts} posts, ${demo.menus} menus, ${demo.readingSettings} reading settings`);

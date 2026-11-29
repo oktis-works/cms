@@ -126,6 +126,9 @@ describe('seedDemoContent menus', () => {
     // so the theme's `menus.header` lookup found nothing and the header nav
     // rendered without links.
     selectResults['SELECT id FROM tenants'] = [{ id: 't-menu' }];
+    // Mock a user existing in the tenant for seedDemoContent author lookup
+    const authorQuery = 'SELECT id FROM users WHERE id IN (SELECT user_id FROM tenant_users WHERE tenant_id';
+    selectResults[authorQuery] = [{ id: 'u1' }];
     selectResults['INSERT INTO users'] = [{ id: 'u1' }];
     selectResults['INSERT INTO tenant_users'] = [];
     selectResults['INSERT INTO content'] = [{ id: 'c1' }];

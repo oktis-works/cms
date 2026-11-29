@@ -95,7 +95,7 @@ describe('default theme assets (generated parity)', () => {
     const manifest = JSON.parse(DEFAULT_THEME_FILES['theme.json'] ?? '');
     expect(manifest.name).toBe('default');
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(manifest.compatibility.okcms).toBe('^1.0.0');
+    expect(manifest.compatibility.okcms).toBe('^2.0.0');
     for (const layout of manifest.provides.layouts) {
       expect(DEFAULT_THEME_FILES[`${layout}.tsx`], layout).toBeDefined();
     }

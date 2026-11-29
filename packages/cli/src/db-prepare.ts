@@ -57,11 +57,8 @@ export async function prepareDb(
         if (fieldGroups.fieldGroups > 0 || fieldGroups.fieldDefinitions > 0) {
           console.log(`✓ field groups: ${fieldGroups.fieldGroups} groups, ${fieldGroups.fieldDefinitions} definitions created`);
         }
-        const demo = await seedDemoContent();
-        const total = demo.pages + demo.posts + demo.menus + demo.readingSettings;
-        if (total > 0) {
-          console.log(`✓ demo content: ${demo.pages} pages, ${demo.posts} posts, ${demo.menus} menus, ${demo.readingSettings} reading settings`);
-        }
+        // Demo content (pages, posts, menus) is NOT seeded automatically.
+        // Run `okcms seed` explicitly to create demo content.
       }
       await themeService.syncFromDirectory(tenantId);
       await seedActivateDefaultTheme(tenantId);
