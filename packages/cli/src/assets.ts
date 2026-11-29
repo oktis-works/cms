@@ -732,7 +732,7 @@ server {
     proxy_set_header Connection \$connection_upgrade;
     proxy_read_timeout 120s;
     # Cookies from API must be passed through to browser
-    proxy_hide_header Set-Cookie;
+    # proxy_hide_header Set-Cookie;  # REMOVED: was blocking auth cookies from reaching browser
     proxy_set_header Cookie \$http_cookie;
   }
 
@@ -768,7 +768,7 @@ server {
     proxy_set_header Connection \$connection_upgrade;
     proxy_read_timeout 120s;
     # Cookies from API must be passed through to browser
-    proxy_hide_header Set-Cookie;
+    # proxy_hide_header Set-Cookie;  # REMOVED: was blocking auth cookies from reaching browser
     proxy_set_header Cookie \$http_cookie;
   }
 
