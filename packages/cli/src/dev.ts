@@ -414,6 +414,13 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
   let startedDb = false;
   let startedRedis = false;
 
+  const dbHost = record['DB_HOST'] ?? 'localhost';
+  const dbPort = Number(record['DB_PORT'] || record['DB_HOST_PORT'] || 5432);
+  const dbName = record['DB_NAME'] ?? 'okcms';
+  const dbUser = record['DB_USER'] ?? 'postgres';
+  const dbPassword = record['DB_PASSWORD'] ?? '';
+  const dbUrl = envRecord['DATABASE_URL']?.trim() ?? undefined;
+
   if (opts.noInfra !== true) {
     const composeFile = join(cwd, COMPOSE_INFRA_FILE);
     if (dockerAvailable(runner) && composeAvailable(runner).ok && existsSync(composeFile)) {
@@ -439,6 +446,13 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
       }
       env.save();
       syncProcessEnv(env);
+
+      // Pergunta individualmente para o banco
+      const goDb = !interactive ||
+        (await prompt.confirm(`Start the ${engine} database container?`, { defaultValue: true }));
+      // Pergunta individualmente para o Redis
+      const goRedis = !interactive ||
+        (await prompt.confirm('Start the Redis container?', { defaultValue: true }));
 
       if (goDb || goRedis) {
         prompt.write('\nStarting infrastructure...\n');
