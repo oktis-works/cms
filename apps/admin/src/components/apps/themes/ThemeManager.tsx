@@ -97,6 +97,17 @@ export function ThemeManager() {
     }
   };
 
+  const getBuildStatusLabel = (status: string) => {
+    switch (status) {
+      case 'ok': return t('themes.buildStatus.ok');
+      case 'missing': return t('themes.buildStatus.missing');
+      case 'invalid': return t('themes.buildStatus.invalid');
+      case 'incompatible': return t('themes.buildStatus.incompatible');
+      case 'stale': return t('themes.buildStatus.stale');
+      default: return status;
+    }
+  };
+
   const getStatusClass = (status: string) => {
     switch (status) {
       case 'ACTIVE': return 'status-active';
@@ -175,22 +186,34 @@ export function ThemeManager() {
                   </div>
 
                   <div class="theme-actions">
-                    <button
-                      class={`btn ${toggling() === theme.id ? 'btn-loading' : ''}`}
-                      onClick={() => handleToggle(theme)}
-                      disabled={toggling() !== null}
-                    >
-                      {theme.status === 'ACTIVE'
-                        ? t('themes.deactivate')
+                  <button
+                    class={`btn ${toggling() === theme.id ? 'btn-loading' : ''}`}
+                    onClick={() => handleToggle(theme)}
+                    disabled={toggling() !== null || (theme.build?.status && theme.build.status !== 'ok' && theme.status !== 'ACTIVE')}
+                  >
+                    {theme.status === 'ACTIVE'
+                      ? t('themes.deactivate')
+                      : theme.build?.status && theme.build.status !== 'ok'
+                        ? `${t('themes.build')}: ${getBuildStatusLabel(theme.build.status)}`
                         : t('themes.activate')}
-                    </button>
+                  </button>
+                  <Show
+                    when={theme.build?.status !== 'ok' && theme.status !== 'ACTIVE'}
+                  >
                     <a
-                      class="btn btn-secondary"
-                      href={`/customize${theme.status === 'ACTIVE' ? '' : `?theme=${encodeURIComponent(theme.id)}`}`}
+                      class="btn btn-secondary btn-sm"
+                      href={`/theme:build?name=${encodeURIComponent(theme.name)}`}
                     >
-                      {t('themes.customize')}
+                      {t('themes.build')}
                     </a>
-                  </div>
+                  </Show>
+                  <a
+                    class="btn btn-secondary"
+                    href={`/customize${theme.status === 'ACTIVE' ? '' : `?theme=${encodeURIComponent(theme.id)}`}`}
+                  >
+                    {t('themes.customize')}
+                  </a>
+                </div>
                 </div>
               );
             }}

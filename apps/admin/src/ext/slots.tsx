@@ -5,9 +5,6 @@ import { For, Show, Switch, Match, createSignal, onMount, type JSX } from 'solid
 import { Dynamic } from 'solid-js/web';
 import type { AdminExtensionsState } from '@oktis-works/plugin-sdk';
 
-const PLUGIN_ROOT = '../../../plugins';
-const pluginModules = import.meta.glob('../../../plugins/**/*.{ts,tsx,js,jsx}', { eager: false }) as Record<string, () => Promise<Record<string, unknown>>>;
-
 /**
  * Resolve o componentId declarado num caminho de import dinâmico (alias Vite
  * `@/plugins/` aponta para a raiz dos plugins; o componente vive em
@@ -16,32 +13,46 @@ const pluginModules = import.meta.glob('../../../plugins/**/*.{ts,tsx,js,jsx}', 
  *   - `plugin:admin/components/X.tsx`  → `@/plugins/plugin/admin/components/X.tsx`
  *   - `@/plugins/...` (caminho completo) → usado como está
  *   - `plugin` explícito tem prioridade sobre o prefixo do componentId.
+ *
+ * Em monorepo dev (apps/admin), o alias `@/plugins` resolve para `../../../plugins`.
+ * Em projeto scaffoldado, o vite.config.ts do projeto define `@/plugins` → `./plugins`.
+ * Esta função retorna o caminho **com o alias** para uso em import() dinâmico.
  */
 export function resolvePluginComponentPath(componentId: string, plugin?: string): string {
   if (!componentId || componentId.includes('..') || componentId.includes('://') || componentId.startsWith('/')) {
     throw new Error(`Invalid plugin component reference: ${componentId}`);
   }
-  if (componentId.startsWith('@/plugins/')) return `${PLUGIN_ROOT}/${componentId.slice('@/plugins/'.length)}`;
+  // Já usa alias @/plugins → mantém como está
+  if (componentId.startsWith('@/plugins/')) return componentId;
   const separator = componentId.indexOf(':');
   if (separator === -1) {
     const owner = plugin ?? '';
     if (!/^[a-z0-9][a-z0-9._-]*$/i.test(owner)) throw new Error(`Invalid plugin name: ${owner}`);
     const relative = componentId.replace(/^\/+/, '');
-    return owner ? `${PLUGIN_ROOT}/${owner}/${relative}` : componentId;
+    return owner ? `@/plugins/${owner}/${relative}` : componentId;
   }
   const owner = plugin ?? componentId.slice(0, separator);
   if (!/^[a-z0-9][a-z0-9._-]*$/i.test(owner)) throw new Error(`Invalid plugin name: ${owner}`);
   const rest = componentId.slice(separator + 1);
-  if (rest.startsWith('@/plugins/')) return `${PLUGIN_ROOT}/${rest.slice('@/plugins/'.length)}`;
-  if (rest.includes('/')) return `${PLUGIN_ROOT}/${owner}/${rest.replace(/^\/+/, '')}`;
-  return `${PLUGIN_ROOT}/${owner}/admin/components/${rest}.tsx`;
+  if (rest.startsWith('@/plugins/')) return rest;
+  if (rest.includes('/')) return `@/plugins/${owner}/${rest.replace(/^\/+/, '')}`;
+  return `@/plugins/${owner}/admin/components/${rest}.tsx`;
 }
 
+/**
+ * Carrega um componente de plugin via import dinâmico (runtime).
+ * Funciona tanto em monorepo dev (alias @/plugins → ../../../plugins)
+ * quanto em projeto scaffoldado (alias @/plugins → ./plugins via vite.config.ts).
+ * O import() dinâmico é resolvido pelo Vite/Runtime com o alias configurado.
+ */
 export async function loadPluginComponent(componentId: string, plugin?: string): Promise<Record<string, unknown>> {
   const path = resolvePluginComponentPath(componentId, plugin);
-  const loader = pluginModules[path];
-  if (!loader) throw new Error(`Plugin component is not included in the admin build: ${componentId}`);
-  return loader();
+  try {
+    const module = await import(/* @vite-ignore */ path);
+    return module;
+  } catch (error) {
+    throw new Error(`Failed to load plugin component "${componentId}" from "${path}": ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 /**

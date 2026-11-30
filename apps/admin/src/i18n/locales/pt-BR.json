@@ -1050,7 +1050,15 @@
     "deactivateBlocked": "É necessário manter pelo menos um tema ativo.",
     "installError": "Não foi possível instalar o tema.",
     "reload": "Sincronizar",
-    "empty": "Nenhum tema instalado."
+    "empty": "Nenhum tema instalado.",
+    "build": "Build",
+    "buildStatus": {
+      "ok": "OK",
+      "missing": "Faltando",
+      "invalid": "Inválido",
+      "incompatible": "Incompatível",
+      "stale": "Desatualizado"
+    }
   },
   "notFound": {
     "title": "Página não encontrada",

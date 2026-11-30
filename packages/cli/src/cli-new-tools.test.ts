@@ -1,7 +1,7 @@
 // @oktis-works/cms - doctor, scaffolds de extensão e build
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, appendFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -9,6 +9,7 @@ import { runDoctorChecks, parseDatabaseUrl, checkTcp, type CheckResult } from '.
 import { scaffoldPlugin, scaffoldTheme } from './extension-scaffold.js';
 import { runProjectBuild, isWorkspaceProject } from './build.js';
 import { CMS_VERSION } from '@oktis-works/validation';
+import { generateJwtKeysValue } from './jwt-keys.js';
 import type { RunResult, Runner } from './docker.js';
 
 let dir: string;
@@ -225,6 +226,8 @@ describe('runDoctorChecks', () => {
 
   it('lane ativa + proxy no ar → tudo verde', async () => {
     seedEnvAndConfig();
+    // JWT_KEYS válido para o check jwt-keys do doctor
+    appendFileSync(join(dir, '.env'), `JWT_KEYS=${generateJwtKeysValue()}\n`);
     mkdirSync(join(dir, '.deploy'), { recursive: true });
     writeFileSync(
       join(dir, '.deploy/state.json'),

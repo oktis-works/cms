@@ -94,6 +94,34 @@ never provide the command on its own.
 * **Repairing an existing broken project:** `bun add -D create-okcms` (resolves the current
   `1.x` with the `okcms` bin) — `okcms init` never rewrites an existing `package.json`.
 
+## 2.9 — Scaffolded project: vite.config.ts alias and CI range validation
+
+* **vite.config.ts generation:** `okcms init` writes a `vite.config.ts` at the project root
+  with `resolve.alias['@/plugins'] = path.resolve(__dirname, './plugins')`. This enables
+  plugin admin components (`@/plugins/meu-plugin/admin/components/*.tsx`) to resolve in the
+  scaffolded project's admin build, not just in the monorepo.
+* **`apps/admin/src/ext/slots.tsx`:** `loadPluginComponent()` now uses dynamic `import(path)`
+  with the alias path (e.g. `@/plugins/meijer-field/admin/components/MermaidField.tsx`) instead
+  of `import.meta.glob` fixed to `../../../plugins`. The alias resolves per-project via
+  vite.config.ts (scaffolded) or astro.config.mjs (monorepo dev).
+* **CI range validation gate:** `scripts/validate-app-ranges.mjs <project-dir>` checks that
+  every `@oktis-works/*` and `create-okcms` dependency range in the project's `package.json`
+  satisfies the version published on npm. Run in CI on scaffolded projects to catch ETARGET
+  regressions (e.g. the v2.0.6 `create-okcms >=2.0.0 <3.0.0` incident). Does NOT block local
+  `okcms init`.
+
+## 2.10 — JWT_KEYS validation (deploy gate + boot warning)
+
+* **API boot (apps/api/src/index.ts):** At startup, validates `JWT_KEYS` is a parseable RS256
+  key set via `@oktis-works/config` `isJwtKeysConfigured()`. In production (`NODE_ENV=production`)
+  the API exits with FATAL if invalid; in development it logs a warning and continues.
+* **okcms deploy gate (packages/cli/src/deploy.ts):** Before any deploy target (blue/green,
+  simple, pm2), checks `.env` exists and `JWT_KEYS` is valid. Refuses to deploy if missing
+  or invalid. Operator must generate keys with `okcms dev` or set manually.
+* **okcms doctor (packages/cli/src/doctor.ts):** Added `jwt-keys` check — validates
+  `JWT_KEYS` parses as RS256, required.
+
+
 ## 3. GitHub & CI/CD Pipeline Workflow
 Before preparing or recommending a push to GitHub, evaluate if the updates trigger the CI/CD and Publish workflows.
 

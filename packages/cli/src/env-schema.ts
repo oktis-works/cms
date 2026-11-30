@@ -535,6 +535,23 @@ export const ENV_FIELDS: EnvField[] = [
     default: 'admin.localhost',
     example: 'admin.meusite.com',
   },
+  {
+    key: 'AUTH_COOKIE_DOMAIN',
+    section: 'auth',
+    label: 'AUTH_COOKIE_DOMAIN',
+    description: 'Cookie domain for auth cross-port sharing (dev: localhost; prod: .seudominio.com)',
+    type: 'string',
+    default: 'localhost',
+    example: '.seudominio.com',
+  },
+  {
+    key: 'ADMIN_API_PROXY_TARGET',
+    section: 'app',
+    label: 'ADMIN_API_PROXY_TARGET',
+    description: 'Target URL for Admin API proxy in dev mode (http://localhost:3000)',
+    type: 'url',
+    example: 'http://localhost:3000',
+  },
 ];
 
 // ---------------------------------------------------------------------------

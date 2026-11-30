@@ -1,5 +1,21 @@
 # @oktis-works/cms
 
+## 2.2.0
+
+### Minor Changes
+
+- Generate vite.config.ts with @/plugins alias in scaffolded projects so plugin admin components resolve. Generate .env.example from ENV_FIELDS catalog as single source of truth. Add AUTH_COOKIE_DOMAIN and ADMIN_API_PROXY_TARGET to env schema. Add CI range validation gate (scripts/validate-app-ranges.mjs). Add theme build watcher to okcms start.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/config@3.1.0
+  - @oktis-works/validation@1.0.9
+  - @oktis-works/core@1.0.16
+  - @oktis-works/theme-builder@1.0.12
+  - @oktis-works/theme-runtime@1.0.10
+
 ## 2.1.0
 
 ### Minor Changes
