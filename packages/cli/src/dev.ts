@@ -414,9 +414,39 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
   let startedDb = false;
   let startedRedis = false;
 
+  const dbHost = record['DB_HOST'] ?? 'localhost';
+  const dbPort = Number(record['DB_PORT'] || record['DB_HOST_PORT'] || 5432);
+  const dbName = record['DB_NAME'] ?? 'okcms';
+  const dbUser = record['DB_USER'] ?? 'postgres';
+  const dbPassword = record['DB_PASSWORD'] ?? '';
+  const dbUrl = envRecord['DATABASE_URL']?.trim() ?? undefined;
+
   if (opts.noInfra !== true) {
     const composeFile = join(cwd, COMPOSE_INFRA_FILE);
     if (dockerAvailable(runner) && composeAvailable(runner).ok && existsSync(composeFile)) {
+      // Verificar e reservar portas disponíveis antes de subir o compose
+      const dbPort = Number(record['DB_PORT'] || record['DB_HOST_PORT'] || 5432);
+      const redisPort = Number(record['REDIS_PORT'] || 6379);
+      const availableDbPort = await findAvailablePort(dbPort, runner);
+      const availableRedisPort = await findAvailablePort(redisPort, runner);
+      if (availableDbPort !== dbPort) {
+        prompt.warn(`Porta ${dbPort} ocupada, usando ${availableDbPort} para PostgreSQL`);
+        env.set('DB_PORT', availableDbPort.toString());
+        if (!dbUrl) {
+          // Atualizar DATABASE_URL se não estiver definido
+          if (!databaseUrl) {
+            env.set('DATABASE_URL', `postgresql://${dbUser}:${record['DB_PASSWORD']}@${dbHost}:${availableDbPort}/${dbName}`);
+          }
+        }
+        prompt.info(`DB_PORT atualizado para ${availableDbPort}`);
+      }
+      if (availableRedisPort !== redisPort) {
+        prompt.warn(`Porta ${redisPort} ocupada, usando ${availableRedisPort} para Redis`);
+        env.set('REDIS_PORT', availableRedisPort.toString());
+      }
+      env.save();
+      syncProcessEnv(env);
+
       // Pergunta individualmente para o banco
       const goDb = !interactive ||
         (await prompt.confirm(`Start the ${engine} database container?`, { defaultValue: true }));
@@ -678,4 +708,32 @@ export function fillMissingEnv(env: EnvFile, opts: { force?: boolean } = {}): st
 
   for (const key of filled) env.set(key, record[key]!);
   return filled;
+}
+
+/**
+ * Verifica se uma porta está disponível e, se não, tenta a próxima porta disponível.
+ * Tenta até maxAttempts portas diferentes antes de desistir.
+ */
+async function findAvailablePort(startPort: number, runner: Runner): Promise<number> {
+  for (let port = startPort; port < startPort + 100; port++) {
+    const isAvailable = await isPortAvailable(port, runner);
+    if (isAvailable) return port;
+  }
+  // Se nenhuma porta estiver disponível, retornar a porta original e deixar o docker falhar com erro claro
+  return startPort;
+}
+
+/**
+ * Verifica se uma porta está disponível tentando fazer uma conexão TCP.
+ * Se a conexão for recusada, a porta está disponível.
+ */
+async function isPortAvailable(port: number, runner: Runner): Promise<boolean> {
+  // Tentar conectar na porta - se recusar, está disponível
+  try {
+    const result = runner('docker', ['run', '--rm', '--net=host', 'alpine:3.18', 'nc', '-z', 'localhost', port.toString()], { timeoutMs: 2000 });
+    // Se o nc falhar (código != 0), a porta está disponível
+    return !result.ok;
+  } catch {
+    return true; // Se não conseguir rodar o container, assumir que está disponível
+  }
 }

@@ -25,17 +25,22 @@ export function resolveExtensionDirectory(kind: ExtensionKind, cwd = process.cwd
 
   if (configured) return resolve(cwd, configured);
 
-  const configPath = resolve(cwd, 'okcms.config.json');
+  // OKCMS_PROJECT_DIR permite que o web (rodando como processo separado)
+  // encontre o okcms.config.json mesmo quando o process.cwd() não é o
+  // diretório do projeto.
+  const projectDir = process.env['OKCMS_PROJECT_DIR'] ?? cwd;
+
+  const configPath = resolve(projectDir, 'okcms.config.json');
   if (existsSync(configPath)) {
     try {
       const config = JSON.parse(readFileSync(configPath, 'utf8')) as Record<string, unknown>;
       const value = config[kind === 'plugin' ? 'pluginsDir' : 'themesDir'];
-      if (typeof value === 'string' && value.trim()) return resolve(cwd, value);
+      if (typeof value === 'string' && value.trim()) return resolve(projectDir, value);
     } catch {
       // O carregamento da aplicação valida o config; a descoberta não deve
       // impedir a API de subir por causa de um arquivo opcional inválido.
     }
   }
 
-  return resolve(cwd, fallback);
+  return resolve(projectDir, fallback);
 }
