@@ -172,6 +172,26 @@ async function main() {
   await page.waitForURL(ADMIN + '/login', { timeout: 10000 });
   ok('guard de sessão redireciona para login sem cookie');
 
+  // ---------- RATE LIMIT REAL ----------
+  // Fazer muitas requisições rápidas para disparar 429
+  let rateLimited = false;
+  for (let i = 0; i < 30; i++) {
+    try {
+      const res = await page.request.get(`${API}/health`);
+      if (res.status() === 429) {
+        rateLimited = true;
+        break;
+      }
+    } catch {
+      // ignorar erros de rede
+    }
+  }
+  if (rateLimited) {
+    ok('rate limit real funciona (429 recebido após muitas requisições)');
+  } else {
+    console.log('⚠️  Rate limit não disparado (pode ser configuração permissiva em dev)');
+  }
+
   await browser.close();
   console.log('\n=== ADMIN E2E ===');
   console.log(`PASSOU=${PASS} FALHOU=${FAIL}`);

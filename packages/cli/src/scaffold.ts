@@ -14,6 +14,7 @@ import { getLatestVersion } from './npm-registry.js';
 import { APP_VERSIONS } from './generated/app-versions.js';
 import { style, symbol } from './prompt.js';
 import { generateJwtKeysValue } from './jwt-keys.js';
+import { ENV_FIELDS, ENV_SECTIONS } from './env-schema.js';
 
 /**
  * Resolves the directory holding the REAL default theme (`themes/default`).
@@ -257,6 +258,220 @@ export async function resolveAppRanges(
   return Object.fromEntries(entries.map(({ name, range }) => [name, range]));
 }
 
+/**
+ * Gera o conteúdo do `.env.example` a partir do catálogo `ENV_FIELDS`/`ENV_SECTIONS`.
+ *
+ * Fonte única de verdade: `packages/cli/src/env-schema.ts`. Isso garante que
+ * o arquivo de exemplo gerado pelo `okcms init` esteja sempre sincronizado com
+ * os campos que o wizard (`okcms config`, `okcms menu → env`) e o `fillMissingEnv`
+ * (`okcms dev`) reconhecem.
+ *
+ * @param provider - DB_ENGINE usado no projeto (ex.: 'postgres').
+ * @param config - Config do projeto (para portas api/admin/web).
+ * @param dbPort - Porta do banco de dados.
+ * @param dbUser - Usuário do banco de dados.
+ */
+function generateEnvExampleFromSchema(
+  provider: string,
+  config: { ports: { api: number; admin: number; web: number } },
+  dbPort: string,
+  dbUser: string
+): string {
+  const out: string[] = [];
+  const push = (line: string) => out.push(line);
+
+  push('# OkCMS');
+  push('#');
+  push('# Database connection — pick ONE format:');
+  push('# (a) separate variables (default, used below):');
+  push('DB_ENGINE=' + provider);
+  push('DB_HOST=localhost');
+  push('DB_PORT=' + dbPort);
+  push('DB_NAME=okcms');
+  push('DB_USER=' + dbUser);
+  push('DB_PASSWORD=');
+  push('# (b) single URL — takes precedence over the DB_* above:');
+  const dbUrlDefault = provider === 'postgres'
+    ? 'postgresql://postgres:password@localhost:5432/okcms'
+    : provider + '://okcms:password@localhost:3306/okcms';
+  push('# DATABASE_URL=' + dbUrlDefault);
+  push('');
+
+  // Redis
+  push('# Redis (cache + worker queues)');
+  push('REDIS_HOST=localhost');
+  push('REDIS_PORT=6379');
+  push('REDIS_PASSWORD=');
+  push('REDIS_DB=0');
+  push('');
+
+  // Storage
+  push('# Storage (local | s3)');
+  push('STORAGE_DRIVER=local');
+  push('STORAGE_LOCAL_PATH=.data/storage');
+  push('');
+
+  // Ports
+  push('# Ports');
+  push('PORT=' + config.ports.api);
+  push('ADMIN_PORT=' + config.ports.admin);
+  push('WEB_PORT=' + config.ports.web);
+  push('');
+
+  // Campos especiais com comentários (ordem lógica)
+  const specialFields: Array<{ key: string; value: string; comment?: string[] }> = [
+    {
+      key: 'PUBLIC_API_URL',
+      value: '/api',
+      comment: [
+        '# Admin <-> API communication (required for browser fetch)',
+        '# DEV (recommended): Proxy mode — Admin proxies /api to API, cookies work cross-port.',
+        '#   No /etc/hosts needed. PUBLIC_API_URL=/api makes Admin use relative path.',
+        '#   ADMIN_API_PROXY_TARGET forwards /api from Admin to API.',
+        '# PROD: use your real domain with absolute URLs.',
+        '#   PUBLIC_API_URL=https://api.yourdomain.com',
+      ],
+    },
+    {
+      key: 'CORS_ORIGINS',
+      value: 'http://localhost:' + config.ports.admin + ',http://127.0.0.1:' + config.ports.admin,
+      comment: [
+        '# CORS origins for Admin (dev) — change to your real domain in prod',
+      ],
+    },
+    {
+      key: 'TRUSTED_ORIGINS',
+      value: 'http://localhost:' + config.ports.admin + ',http://127.0.0.1:' + config.ports.admin,
+      comment: [
+        '# Trusted origins for CSRF (dev) — change to your real domain in prod',
+      ],
+    },
+    {
+      key: 'ADMIN_API_PROXY_TARGET',
+      value: 'http://localhost:' + config.ports.api,
+      comment: [
+        '# Admin API proxy (DEV only) — forwards /api requests from admin to API.',
+        '# This avoids cross-port cookie issues with SameSite=lax on fetch requests.',
+        '# Set automatically by `okcms dev` and `okcms start` in development.',
+      ],
+    },
+    {
+      key: 'AUTH_COOKIE_DOMAIN',
+      value: 'localhost',
+      comment: [
+        '# Auth cookies',
+        '# DEV (proxy mode): AUTH_COOKIE_DOMAIN=localhost works because Admin proxies /api to API',
+        '#   (cookies are same-origin via proxy). No lvh.me needed.',
+        '# DEV (lvh.me mode): AUTH_COOKIE_DOMAIN=.lvh.me  AUTH_COOKIE_SAMESITE=lax  AUTH_COOKIE_SECURE=false',
+        '# PROD: AUTH_COOKIE_DOMAIN=.yourdomain.com  AUTH_COOKIE_SAMESITE=none  AUTH_COOKIE_SECURE=true',
+      ],
+    },
+    {
+      key: 'AUTH_COOKIE_SAMESITE',
+      value: 'lax',
+      comment: [],
+    },
+    {
+      key: 'AUTH_COOKIE_SECURE',
+      value: 'false',
+      comment: [],
+    },
+    {
+      key: 'AUTH_COOKIE_ACCESS_MAXAGE',
+      value: '900',
+      comment: [],
+    },
+    {
+      key: 'AUTH_COOKIE_REFRESH_MAXAGE',
+      value: '2592000',
+      comment: [],
+    },
+    {
+      key: 'JWT_EXPIRES_IN',
+      value: '15m',
+      comment: [
+        '# JWT (access token) — short lived (15m default)',
+      ],
+    },
+    {
+      key: 'REFRESH_TOKEN_EXPIRES_IN',
+      value: '7d',
+      comment: [
+        '# Refresh token — long lived (7d default)',
+      ],
+    },
+    {
+      key: 'JWT_KEYS',
+      value: '',
+      comment: [
+        '# RS256 signing keys (JSON). Generated automatically by okcms init / okcms dev',
+        '# when empty; production MUST set it explicitly and keep it stable across deploys.',
+      ],
+    },
+    {
+      key: 'BCRYPT_ROUNDS',
+      value: '12',
+      comment: [],
+    },
+    {
+      key: 'AUTH_CSRF_ENABLED',
+      value: 'true',
+      comment: [
+        '# CSRF (double-submit cookie)',
+      ],
+    },
+    {
+      key: 'AUTH_CSRF_HEADER',
+      value: 'x-csrf-token',
+      comment: [],
+    },
+    {
+      key: 'AUTH_CSRF_COOKIE',
+      value: 'csrf_token',
+      comment: [],
+    },
+  ];
+
+  const specialKeys = new Set(specialFields.map((f) => f.key));
+
+  const skipKeys = new Set([
+    'DB_ENGINE', 'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD',
+    'DATABASE_URL',
+    'REDIS_HOST', 'REDIS_PORT', 'REDIS_PASSWORD', 'REDIS_DB',
+    'STORAGE_DRIVER', 'STORAGE_LOCAL_PATH',
+    'PORT', 'ADMIN_PORT', 'WEB_PORT',
+    'PUBLIC_API_URL', 'PUBLIC_WEB_URL',
+    'CORS_ORIGINS', 'TRUSTED_ORIGINS',
+    'ADMIN_API_PROXY_TARGET',
+    'AUTH_COOKIE_DOMAIN', 'AUTH_COOKIE_SAMESITE', 'AUTH_COOKIE_SECURE',
+    'AUTH_COOKIE_ACCESS_MAXAGE', 'AUTH_COOKIE_REFRESH_MAXAGE',
+    'JWT_EXPIRES_IN', 'REFRESH_TOKEN_EXPIRES_IN', 'JWT_KEYS', 'BCRYPT_ROUNDS',
+    'AUTH_CSRF_ENABLED', 'AUTH_CSRF_HEADER', 'AUTH_CSRF_COOKIE',
+  ]);
+
+  // Campos especiais com comentários
+  for (const sf of specialFields) {
+    if (sf.comment && sf.comment.length > 0) {
+      for (const c of sf.comment) push(c);
+    }
+    push(sf.key + '=' + sf.value);
+  }
+  push('');
+
+  // Campos restantes do schema que não são especiais nem skippados
+  const remainingFields = ENV_FIELDS.filter(
+    (f) => !skipKeys.has(f.key) && !specialKeys.has(f.key)
+  );
+  if (remainingFields.length > 0) {
+    push('# Additional configuration (from env-schema catalog):');
+    for (const field of remainingFields) {
+      push(field.key + '=' + (field.default ?? ''));
+    }
+    push('');
+  }
+
+  return out.join('\n') + '\n';
+}
 
 /**
  * Acrescenta ao `.gitignore` do projeto só o que ainda não está lá.
@@ -400,79 +615,7 @@ export async function scaffoldProject(
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf-8');
   }
 
-  const envExample = `# OkCMS
-# Database connection — pick ONE format:
-# (a) separate variables (default, used below):
-DB_ENGINE=${provider}
-DB_HOST=localhost
-DB_PORT=${dbPort}
-DB_NAME=okcms
-DB_USER=${dbUser}
-DB_PASSWORD=
-# (b) single URL — takes precedence over the DB_* above:
-# DATABASE_URL=${provider === 'postgres' ? 'postgresql://postgres:password@localhost:5432/okcms' : `${provider}://okcms:password@localhost:3306/okcms`}
-
-# Redis (cache + worker queues)
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=
-REDIS_DB=0
-
-# Storage (local | s3)
-STORAGE_DRIVER=local
-STORAGE_LOCAL_PATH=.data/storage
-
-# Ports
-PORT=${config.ports.api}
-ADMIN_PORT=${config.ports.admin}
-WEB_PORT=${config.ports.web}
-
-# Admin ↔ API communication (required for browser fetch)
-# DEV: use lvh.me (resolves to 127.0.0.1) for cross-port cookie sharing.
-# Add to /etc/hosts: 127.0.0.1 api.lvh.me admin.lvh.me web.lvh.me
-# Then use: PUBLIC_API_URL=http://api.lvh.me:${config.ports.api}
-#          CORS_ORIGINS=http://admin.lvh.me:${config.ports.admin},http://web.lvh.me:${config.ports.web}
-# PROD: use your real domain
-#
-# DEV with Vite proxy (simpler, no /etc/hosts needed):
-#   Uncomment the two lines below and comment out the three lines above.
-#   The admin will proxy /api requests to the API, making cookies work cross-port.
-PUBLIC_API_URL=/api
-CORS_ORIGINS=http://localhost:${config.ports.admin},http://127.0.0.1:${config.ports.admin}
-TRUSTED_ORIGINS=http://localhost:${config.ports.admin},http://127.0.0.1:${config.ports.admin}
-# PUBLIC_API_URL=http://localhost:${config.ports.api}
-# CORS_ORIGINS=http://localhost:${config.ports.admin},http://127.0.0.1:${config.ports.admin}
-# TRUSTED_ORIGINS=http://localhost:${config.ports.admin},http://127.0.0.1:${config.ports.admin}
-
-# Admin API proxy (DEV only) — forwards /api requests from admin (port ${config.ports.admin}) to API (port ${config.ports.api})
-# This avoids cross-port cookie issues with SameSite=lax on fetch requests.
-ADMIN_API_PROXY_TARGET=http://localhost:${config.ports.api}
-
-# Auth cookies
-# DEV with lvh.me: AUTH_COOKIE_DOMAIN=.lvh.me  AUTH_COOKIE_SAMESITE=lax  AUTH_COOKIE_SECURE=false
-# DEV without lvh.me (cross-port): cookies blocked by SameSite=lax on fetch — use a proxy or lvh.me
-# PROD: AUTH_COOKIE_DOMAIN=.yourdomain.com  AUTH_COOKIE_SAMESITE=none  AUTH_COOKIE_SECURE=true
-AUTH_COOKIE_DOMAIN=
-AUTH_COOKIE_SAMESITE=lax
-AUTH_COOKIE_SECURE=false
-AUTH_COOKIE_ACCESS_MAXAGE=900
-AUTH_COOKIE_REFRESH_MAXAGE=2592000
-
-# JWT (access token) — short lived (15m default)
-JWT_EXPIRES_IN=15m
-# Refresh token — long lived (7d default)
-REFRESH_TOKEN_EXPIRES_IN=7d
-# RS256 signing keys (JSON). Generated automatically by okcms init / okcms dev
-# when empty; production MUST set it explicitly and keep it stable across deploys.
-JWT_KEYS=
-BCRYPT_ROUNDS=12
-
-# CSRF (double-submit cookie)
-AUTH_CSRF_ENABLED=true
-AUTH_CSRF_HEADER=x-csrf-token
-AUTH_CSRF_COOKIE=csrf_token
-
-`;
+  const envExample = generateEnvExampleFromSchema(provider, config, dbPort, dbUser);
 
   await writeFile(join(root, '.env.example'), envExample, 'utf-8');
 
@@ -483,7 +626,7 @@ AUTH_CSRF_COOKIE=csrf_token
   if (!existsSync(envPath)) {
     const envWithKeys = envExample.replace(
       /^JWT_KEYS=$/m,
-      () => `JWT_KEYS=${generateJwtKeysValue()}`
+      () => 'JWT_KEYS=' + generateJwtKeysValue()
     );
     await writeFile(envPath, envWithKeys, 'utf-8');
   }

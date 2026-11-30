@@ -1063,7 +1063,15 @@
     "deactivateBlocked": "At least one theme must remain active.",
     "installError": "Could not install the theme.",
     "reload": "Reload",
-    "empty": "No themes installed."
+    "empty": "No themes installed.",
+    "build": "Build",
+    "buildStatus": {
+      "ok": "OK",
+      "missing": "Missing",
+      "invalid": "Invalid",
+      "incompatible": "Incompatible",
+      "stale": "Stale"
+    }
   },
   "notFound": {
     "title": "Page not found",

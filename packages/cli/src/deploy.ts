@@ -13,6 +13,9 @@
 // layered build is what you want, and there is no previous lane to clean up.
 // Those options live in `okcms redeploy` (and `okcms update --mode deploy`).
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { Prompt } from './prompt.js';
 import { defaultRunner, type Runner } from './docker.js';
 import { deployBlueGreen } from './bluegreen.js';
@@ -20,6 +23,8 @@ import { deploySimple } from './simple.js';
 import { deployPm2 } from './pm2.js';
 import { resolveTarget, saveTarget, type DeployTarget } from './deploy-target.js';
 import { assertHostOnly, type ContainerProbe } from './guards.js';
+import { loadEnvFile } from './env-file.js';
+import { isJwtKeysConfigured } from './jwt-keys.js';
 
 export type { DeployTarget } from './deploy-target.js';
 
@@ -49,6 +54,51 @@ export async function runDeploy(opts: DeployOptions = {}): Promise<number> {
     console.error(guard.message);
     if (ownsPrompt) prompt.close();
     return 1;
+  }
+
+  // ---- 0. JWT_KEYS validation (deploy gate) ---------------------------------
+  // JWT_KEYS must be a valid RS256 key pair in production deploy. Without it,
+  // auth tokens cannot be signed/verified — fail fast instead of deploying a
+  // broken API.
+  const envPath = join(cwd, '.env');
+  if (existsSync(envPath)) {
+    const envRecord = loadEnvFile(envPath).toRecord();
+    if (!isJwtKeysConfigured(envRecord['JWT_KEYS'])) {
+      console.error(`[deploy] FATAL: JWT_KEYS is missing or invalid in ${envPath}`);
+      console.error(`  Generate an RS256 key pair with \`okcms dev\` or set JWT_KEYS manually.`);
+      if (ownsPrompt) prompt.close();
+      return 1;
+    }
+  } else {
+    console.error(`[deploy] FATAL: .env not found at ${envPath}`);
+    console.error(`  Run \`okcms init\` first to generate the project environment.`);
+    if (ownsPrompt) prompt.close();
+    return 1;
+  }
+
+  // ---- 0.5. SameSite/Secure cookie validation (prod deploy gate) -----------
+  // SameSite=None requires Secure=true (browser enforces). SameSite=Lax works
+  // only when Admin proxies /api to API (same-origin). If deploying to prod
+  // with separate domains (api. + admin.) and SameSite=Lax without proxy,
+  // auth cookies will not be sent and login will fail.
+  if (existsSync(envPath)) {
+    const envRecord = loadEnvFile(envPath).toRecord();
+    const nodeEnv = envRecord['NODE_ENV'] ?? 'development';
+    const sameSite = envRecord['AUTH_COOKIE_SAMESITE'] ?? 'lax';
+    const secure = envRecord['AUTH_COOKIE_SECURE'] ?? 'false';
+
+    if (nodeEnv === 'production') {
+      if (sameSite === 'none' && secure !== 'true') {
+        console.error(`[deploy] FATAL: AUTH_COOKIE_SAMESITE=none requires AUTH_COOKIE_SECURE=true in production.`);
+        console.error(`  Set AUTH_COOKIE_SECURE=true in ${envPath} or use SameSite=lax with Admin API proxy.`);
+        if (ownsPrompt) prompt.close();
+        return 1;
+      }
+      if (sameSite === 'lax' && secure !== 'true') {
+        console.warn(`[deploy] WARNING: AUTH_COOKIE_SAMESITE=lax with AUTH_COOKIE_SECURE=false in production.`);
+        console.warn(`  Auth cookies may not be sent over HTTPS. Consider AUTH_COOKIE_SECURE=true.`);
+      }
+    }
   }
 
   try {

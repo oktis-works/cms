@@ -5,6 +5,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { loadEnvFile } from './env-file.js';
 import { loadProjectConfig } from './project-config.js';
 import { clearPids, recordPid } from './runtime-state.js';
+import { startProjectThemeWatchers } from './theme-dev.js';
 
 const children: ChildProcess[] = [];
 
@@ -43,6 +44,19 @@ export async function startProject(options: Record<string, string> = {}): Promis
   loadProjectEnv();
   const config = loadProjectConfig();
 
+  // Inicia watchers de tema React/Solid (rebuild automático em dev).
+  // Só roda em modo desenvolvimento; produção não assiste fontes.
+  let stopThemeWatchers: (() => void) | undefined;
+  if (process.env['NODE_ENV'] !== 'production') {
+    try {
+      const cleanup = await startProjectThemeWatchers({ cwd: process.cwd(), log: (msg) => console.log(`[theme:dev] ${msg}`) });
+      if (typeof cleanup === 'function') stopThemeWatchers = cleanup;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`[start] theme watchers disabled: ${message}`);
+    }
+  }
+
   const anyFlag =
     options['api'] !== undefined ||
     options['admin'] !== undefined ||
@@ -68,13 +82,24 @@ export async function startProject(options: Record<string, string> = {}): Promis
     spawnApp('api', 'bunx', ['@oktis-works/api'], { PORT: String(config.ports.api), ...mediaEnv });
 
     if (includeAdmin) {
-      // Empty PUBLIC_API_URL must not make the Admin call itself on :3011.
-      // This also keeps `okcms start` consistent across WSL, Linux and Windows.
-      const apiUrl = process.env['PUBLIC_API_URL']?.trim()
-        || `http://localhost:${config.ports.api}`;
+      // Force proxy mode in dev: PUBLIC_API_URL=/api + ADMIN_API_PROXY_TARGET
+      // This makes cookies work cross-port (admin:3011 → api:3000) without lvh.me.
+      // The Admin middleware (apps/admin/src/middleware.ts) activates proxy when
+      // ADMIN_API_PROXY_TARGET is set. The Vite dev proxy (astro.config.mjs) also
+      // uses this var. In production, the operator should set absolute URLs.
+      const isDev = process.env['NODE_ENV'] !== 'production';
+      const apiUrl = isDev ? '/api' : (process.env['PUBLIC_API_URL']?.trim() || `http://localhost:${config.ports.api}`);
       const webUrl = process.env['PUBLIC_WEB_URL']?.trim()
         || `http://localhost:${config.ports.web}`;
-      spawnApp('admin', 'bunx', ['@oktis-works/admin'], { PORT: String(config.ports.admin), PUBLIC_API_URL: apiUrl, PUBLIC_WEB_URL: webUrl });
+      const adminEnv: Record<string, string> = {
+        PORT: String(config.ports.admin),
+        PUBLIC_API_URL: apiUrl,
+        PUBLIC_WEB_URL: webUrl,
+      };
+      if (isDev) {
+        adminEnv['ADMIN_API_PROXY_TARGET'] = `http://localhost:${config.ports.api}`;
+      }
+      spawnApp('admin', 'bunx', ['@oktis-works/admin'], adminEnv);
     }
 
     if (includeWeb) {
@@ -89,6 +114,7 @@ export async function startProject(options: Record<string, string> = {}): Promis
   }
 
   const shutdown = (): void => {
+    stopThemeWatchers?.();
     for (const child of children) {
       child.kill('SIGTERM');
     }

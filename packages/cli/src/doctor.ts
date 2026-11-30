@@ -6,6 +6,8 @@ import { connect } from 'node:net';
 
 import type { Runner } from './docker.js';
 import { parseDatabaseUrl as parseSharedDatabaseUrl, resolveDatabaseConfig } from './database-config.js';
+import { isJwtKeysConfigured } from './jwt-keys.js';
+import { loadEnvFile } from './env-file.js';
 
 export interface CheckResult {
   name: string;
@@ -77,6 +79,18 @@ export async function runDoctorChecks(
   const envPath = join(cwd, '.env');
   const hasEnv = existsSync(envPath);
   results.push({ name: '.env', ok: hasEnv, detail: envPath, required: true });
+
+  // JWT_KEYS validation (diagnostic only — deploy is the hard gate)
+  if (hasEnv) {
+    const envRecord = loadEnvFile(envPath).toRecord();
+    const jwtKeysValid = isJwtKeysConfigured(envRecord['JWT_KEYS']);
+    results.push({
+      name: 'jwt-keys',
+      ok: jwtKeysValid,
+      detail: jwtKeysValid ? 'valid RS256 key pair' : 'missing or invalid — run `okcms dev` to generate or set manually',
+      required: false,
+    });
+  }
 
   const database = resolveDatabaseConfig(cwd);
   const parsedUrl = database.parsed;

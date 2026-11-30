@@ -443,6 +443,18 @@ export function parseJwtKeys(raw: string): JwtKeySet {
   };
 }
 
+/** True when the value parses as a usable RS256 key set. */
+export function isJwtKeysConfigured(value: string | undefined): boolean {
+  const trimmed = value?.trim();
+  if (!trimmed) return false;
+  try {
+    parseJwtKeys(trimmed);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function loadJwtKeys(): AuthConfig['jwtKeys'] {
   const stored = process.env['JWT_KEYS']?.trim();
   // No JWT_KEYS: the JWT service generates an ephemeral dev-only pair once per

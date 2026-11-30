@@ -383,19 +383,15 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
   // valor da .env da raiz.
   syncProcessEnv(env);
 
-  // ---- 1.5. Segredos automáticos (JWT_KEYS e AUTH_COOKIE_DOMAIN) ------
+  // ---- 1.5. Segredos automáticos (JWT_KEYS) ------
+  // AUTH_COOKIE_DOMAIN não é mais setado para .lvh.me: o dev usa proxy mode
+  // (PUBLIC_API_URL=/api + ADMIN_API_PROXY_TARGET) que faz cookies funcionarem
+  // same-origin (admin:3011 → api:3000 via proxy). Em produção, o operador deve
+  // configurar AUTH_COOKIE_DOMAIN=.seudominio.com no .env.
   const envRecord = env.toRecord();
   if (!isJwtKeysConfigured(envRecord['JWT_KEYS'])) {
     env.set('JWT_KEYS', generateJwtKeysValue());
     prompt.info(`JWT_KEYS gerado automaticamente (chaves RS256 persistidas no .env)`);
-  }
-
-  const cookieDomain = envRecord['AUTH_COOKIE_DOMAIN']?.trim();
-  if (!cookieDomain) {
-    // Dev: use .lvh.me so cookies work across ports (admin:3011, api:3000)
-    // lvh.me resolves to 127.0.0.1 and allows cookie sharing across subdomains/ports
-    env.set('AUTH_COOKIE_DOMAIN', '.lvh.me');
-    prompt.info(`AUTH_COOKIE_DOMAIN definido como '.lvh.me' para funcionar em dev cross-port`);
   }
   env.save();
 

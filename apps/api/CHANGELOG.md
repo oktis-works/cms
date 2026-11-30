@@ -1,5 +1,16 @@
 # @oktis-works/api
 
+## 1.0.7
+
+### Patch Changes
+
+- Validate JWT_KEYS at API boot: FATAL exit in production if missing or invalid RS256 key pair, WARNING in development. Prevents silent auth failure when JWT_KEYS is absent.
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/config@3.1.0
+  - @oktis-works/validation@1.0.9
+  - @oktis-works/core@1.0.16
+
 ## 1.0.6
 
 ### Patch Changes

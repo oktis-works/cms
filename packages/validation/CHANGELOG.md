@@ -1,5 +1,11 @@
 # @oktis-works/validation
 
+## 1.0.9
+
+### Patch Changes
+
+- Sync CMS_VERSION constant to product version 2.2.0. The validation package is the carrier of CMS_VERSION for all consumers.
+
 ## 1.0.8
 
 ### Patch Changes

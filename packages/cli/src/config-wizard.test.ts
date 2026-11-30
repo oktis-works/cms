@@ -365,7 +365,7 @@ describe('runConfigWizard interactive', () => {
   it('does not save when the operator refuses the confirmation', async () => {
     writeEnv();
 
-    const lines = ['1', '', '', '8080', '', '', '', '', '', '', '', '', '', '', 'n', 'n'];
+    const lines = ['1', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'n', 'n'];
     const code = await runConfigWizard({ cwd: dir, io: fakeIO(lines) });
 
     expect(code).toBe(0);

@@ -41,8 +41,23 @@ okcms doctor
 npx @oktis-works/cms@latest init meu-site
 cd meu-site
 
-# 2. Configure o ambiente (ajuste DB_PASSWORD; JWT_KEYS é gerado automaticamente)
+# 2. Configure o ambiente (ajuste .env — DB_PASSWORD, AUTH_COOKIE_DOMAIN, etc.)
+
 $EDITOR .env
+
+# JWT_KEYS é gerado pelo `okcms init`/`okcms dev` quando vazio.
+# Em produção você DEVE definir JWT_KEYS explicitamente e mantê-lo estável entre deploys.
+# `okcms doctor` valida JWT_KEYS; `okcms deploy` recusa deploy sem ele.
+
+# Admin ↔ API comunicação (DEV recomendado: modo proxy)
+# PUBLIC_API_URL=/api  → Admin faz proxy /api para a API, cookies funcionam cross-port
+# ADMIN_API_PROXY_TARGET=http://localhost:3000  → definido automaticamente pelo okcms dev/start
+# Não é necessário /etc/hosts nem lvh.me para dev.
+
+# DEV com lvh.me (alternativa): cookies cross-port via domínio compartilhado.
+#   Adicione ao /etc/hosts: 127.0.0.1 api.lvh.me admin.lvh.me web.lvh.me
+#   PUBLIC_API_URL=http://api.lvh.me:3000
+#   AUTH_COOKIE_DOMAIN=.lvh.me
 
 # 3. Aplique migrações do banco
 bun run migrate

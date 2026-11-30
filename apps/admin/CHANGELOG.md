@@ -1,5 +1,16 @@
 # @oktis-works/admin
 
+## 1.1.0
+
+### Minor Changes
+
+- Add build status UI feedback to ThemeManager: disable Activate button when theme build is missing/invalid/stale and show a Build button. Add Vite alias support for plugin components (@/plugins). Fix Admin API proxy for standalone builds (PUBLIC_API_URL=/api + ADMIN_API_PROXY_TARGET).
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.9
+
 ## 1.0.5
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @oktis-works/config
 
+## 3.1.0
+
+### Minor Changes
+
+- Export isJwtKeysConfigured() helper for validating RS256 JWT_KEYS payload. Used by API boot, CLI deploy gate, and doctor check.
+
 ## 3.0.0
 
 ### Major Changes
