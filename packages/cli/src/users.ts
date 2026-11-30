@@ -31,7 +31,7 @@ export async function createUserAccount(input: CreateUserInput): Promise<void> {
   }
 
   await initDb();
-  const { ensureCoreSchema, resolveTenantId, seedDefaultRoles, getConnection } = await import(
+  const { ensureCoreSchema, resolveTenantId, seedDefaultRoles, getConnection, closeConnection } = await import(
     '@oktis-works/database'
   );
   const { hashPassword, normalizeEmail } = await import('@oktis-works/auth');
@@ -75,6 +75,7 @@ export async function createUserAccount(input: CreateUserInput): Promise<void> {
      DO UPDATE SET role_id = EXCLUDED.role_id, status = 'ACTIVE'`,
     [tenantId, userId, roles[0]!['id'] as string]
   );
+  await closeConnection();
 }
 
 /** Existe algum usuário no banco? (para o `dev` decidir criar o admin) */
