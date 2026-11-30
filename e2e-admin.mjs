@@ -1,15 +1,14 @@
 import { chromium } from 'playwright-core';
 
-const CHROME = process.env['CHROME_PATH'] ?? '/home/judah/.cache/ms-playwright/chromium-1228/chrome-linux64/chrome';
-const API = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:3010';
-const ADMIN = process.env['E2E_ADMIN_URL'] ?? 'http://127.0.0.1:3011';
+const API = process.env['E2E_API_URL'] ?? 'http://localhost:3000';
+const ADMIN = process.env['E2E_ADMIN_URL'] ?? 'http://localhost:3011';
 let PASS = 0, FAIL = 0;
 const ok = m => { PASS++; console.log('✅', m); };
 const fail = m => { FAIL++; console.log('❌', m); };
 const expect = (a, e, m) => a === e ? ok(m) : fail(`${m} (esperado=${e} obtido=${a})`);
 
 async function main() {
-  const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+  const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext();
   // Locale explícito: sem o cookie, o SSR/cliente cai no idioma do navegador
   // (Playwright nasce em en-US) e os seletores pt-BR do script não casam.

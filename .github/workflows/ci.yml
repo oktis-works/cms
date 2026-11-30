@@ -119,6 +119,8 @@ jobs:
           echo "NODE_ENV=development" >> .env
       - name: Prepare database (schema + seed)
         run: bunx @oktis-works/cms db:migrate || true
+      - name: Create admin user for E2E
+        run: bunx @oktis-works/cms user:create --email admin@e2e.test --name "Admin E2E" --password senha12345 --role SUPER_ADMIN || true
       - name: Start API, Admin, Web
         run: |
           bunx @oktis-works/api &
