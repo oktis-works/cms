@@ -152,11 +152,12 @@ jobs:
       - name: Start API, Admin, Web
         run: |
           # Load .env so apps find JWT_KEYS and other vars (cwd is app dir,
-          # not repo root). set -a auto-exports all vars, including values
-          # with spaces/special chars (like JWT_KEYS JSON).
-          set -a
-          . .env
-          set +a
+          # not repo root). Use a read loop instead of `set -a; . .env` to
+          # correctly handle values with quotes/spaces (like JWT_KEYS JSON).
+          while IFS='=' read -r key value; do
+            [ -z "$key" ] || [[ "$key" == \#* ]] && continue
+            export "$key"="$value"
+          done < .env
           bun run --cwd apps/api start &
           API_PID=$!
           bun run --cwd apps/admin preview &
