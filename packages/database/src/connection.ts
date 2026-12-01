@@ -29,6 +29,8 @@ let _replicaSql: RepoSql | null = null;
 let _driver: 'postgres' = 'postgres';
 let _connectionKey = '';
 const requestConnection = new AsyncLocalStorage<RepoSql>();
+/** Tenant/user already applied to the transaction stored in requestConnection. */
+const transactionContext = new WeakMap<RepoSql, { tenantId: string; userId?: string }>();
 
 export function sqlId(name: string): string {
   return name.replace(/[^a-zA-Z0-9_]/g, '');
@@ -169,11 +171,40 @@ export async function runWithTenantTransaction<T>(
   fn: () => Promise<T>,
   userId?: string
 ): Promise<T> {
+  // A transaction is already active for this async chain (for example the web
+  // tenant middleware wrapping the request and the web auth middleware wrapping
+  // it again). postgres.js hands the callback a `sql` object that has no
+  // `.begin`, so opening a second transaction here throws
+  // "getConnection().begin is not a function". Reuse the active transaction and
+  // only apply the settings it does not have yet. Never silently switch tenant:
+  // a mismatch is a programming error that would break RLS isolation.
+  const active = requestConnection.getStore();
+  if (active) {
+    const applied = transactionContext.get(active);
+    if (applied && applied.tenantId !== tenantId) {
+      throw new Error(
+        `Cannot start tenant transaction for "${tenantId}" inside tenant "${applied.tenantId}".`
+      );
+    }
+    if (!applied) {
+      await active.unsafe("SELECT set_config('app.current_tenant_id', $1, true)", [tenantId]);
+      if (userId) {
+        await active.unsafe("SELECT set_config('app.current_user_id', $1, true)", [userId]);
+      }
+      transactionContext.set(active, { tenantId, userId });
+    } else if (userId && applied.userId !== userId) {
+      await active.unsafe("SELECT set_config('app.current_user_id', $1, true)", [userId]);
+      applied.userId = userId;
+    }
+    return fn();
+  }
+
   return getConnection().begin(async (transaction) => {
     await transaction.unsafe("SELECT set_config('app.current_tenant_id', $1, true)", [tenantId]);
     if (userId) {
       await transaction.unsafe("SELECT set_config('app.current_user_id', $1, true)", [userId]);
     }
+    transactionContext.set(transaction, { tenantId, userId });
     return requestConnection.run(transaction, fn);
   });
 }

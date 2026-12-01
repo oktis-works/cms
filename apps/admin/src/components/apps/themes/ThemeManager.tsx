@@ -1,6 +1,7 @@
 import { For, Show, createSignal, onCleanup, onMount } from 'solid-js';
 import { useTranslation } from '../../../i18n';
 import { apiClient, ThemeInfo } from '../../../lib/api';
+import { resolveWebAppBaseUrl } from '../../../lib/web-url';
 
 export function ThemeManager() {
   const { t } = useTranslation();
@@ -84,8 +85,10 @@ export function ThemeManager() {
   function previewUrl(theme: ThemeInfo): string | null {
     const raw = theme.manifest?.preview ?? theme.manifest?.screenshots?.[0];
     if (!raw || typeof raw !== 'string') return null;
-    if (/^(https?:)?\/\//.test(raw) || raw.startsWith('/')) return raw;
-    return `/themes/${encodeURIComponent(theme.name)}/${raw}`;
+    if (/^(https?:)?\/\//.test(raw)) return raw;
+    // Theme files are served by the web app, not by the Admin origin.
+    const path = raw.startsWith('/') ? raw : `/themes/${encodeURIComponent(theme.name)}/${raw}`;
+    return `${resolveWebAppBaseUrl()}${path}`;
   }
 
   const getStatusLabel = (status: string) => {
@@ -200,12 +203,9 @@ export function ThemeManager() {
                   <Show
                     when={theme.build?.status !== 'ok' && theme.status !== 'ACTIVE'}
                   >
-                    <a
-                      class="btn btn-secondary btn-sm"
-                      href={`/theme:build?name=${encodeURIComponent(theme.name)}`}
-                    >
-                      {t('themes.build')}
-                    </a>
+                    <code class="theme-build-command">
+                      okcms theme:build --name {theme.name}
+                    </code>
                   </Show>
                   <a
                     class="btn btn-secondary"
@@ -361,7 +361,16 @@ export function ThemeManager() {
           margin-top: 0.5rem;
           display: flex;
           flex-wrap: wrap;
+          align-items: center;
           gap: 0.5rem;
+        }
+        .theme-build-command {
+          font-size: 0.75rem;
+          padding: 0.375rem 0.5rem;
+          border-radius: var(--radius-sm);
+          background: var(--color-bg-tertiary);
+          color: var(--color-text);
+          white-space: nowrap;
         }
         .btn-loading {
           opacity: 0.6;

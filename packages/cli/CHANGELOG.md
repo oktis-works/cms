@@ -1,5 +1,23 @@
 # @oktis-works/cms
 
+## 2.2.2
+
+### Patch Changes
+
+- Publish the CLI as 2.2.2, the next available product release version, together with the database transaction and Admin CSP fixes.
+
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/database@1.0.4
+  - @oktis-works/validation@1.0.10
+  - @oktis-works/core@1.0.17
+  - @oktis-works/theme-builder@1.0.13
+  - @oktis-works/theme-runtime@1.0.11
+
 ## 2.2.0
 
 ### Minor Changes
