@@ -171,6 +171,9 @@ jobs:
           # Export JWT_KEYS from separate file to avoid shell quoting issues
           # with double quotes inside the JSON value.
           export JWT_KEYS="$(cat .env.jwt_keys)"
+          # Remove JWT_KEYS line from .env before sourcing (double quotes in
+          # JSON break shell parsing).
+          sed -i '/^JWT_KEYS=/d' .env
           set -a
           . .env
           set +a
