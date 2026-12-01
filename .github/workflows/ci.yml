@@ -234,6 +234,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
       - name: Build all packages
+        env:
+          ADMIN_API_PROXY_TARGET: http://localhost:3000
         run: bun run build
       - name: Typecheck
         run: bun run typecheck
