@@ -56,10 +56,14 @@ const packages = [
   'cli',
   // Level 7: Wrapper published as unscoped "create-okcms" (no internal deps at build time)
   'create-okcms',
+  // Apps (built last, depend on all packages above)
+  'apps/api',
+  'apps/admin',
+  'apps/web',
 ];
 
 async function buildPackage(pkg) {
-  const pkgPath = path.join(__dirname, '..', 'packages', pkg);
+  const pkgPath = path.join(__dirname, '..', pkg);
   if (!fs.existsSync(path.join(pkgPath, 'package.json'))) {
     console.log(`⚠️  Skipping ${pkg} - package.json not found`);
     return;
