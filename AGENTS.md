@@ -121,6 +121,28 @@ never provide the command on its own.
 * **okcms doctor (packages/cli/src/doctor.ts):** Added `jwt-keys` check — validates
   `JWT_KEYS` parses as RS256, required.
 
+## 2.11 — Product release registry (RELEASES.md) — mandatory
+
+* **Source of truth for taken product versions:** `RELEASES.md` at the repo root records every
+  product version (root `package.json` / `CMS_VERSION`), its status and the package versions
+  published with it. The root product is private and never appears on npm, so this file — not
+  the registry — tells whether a product version is already taken.
+* **Next version comes from the registry:** read `RELEASES.md` first and choose the highest
+  recorded product version plus the required bump (patch for fixes, minor for features, major
+  for breaking). Never reuse a product version listed there, even when its status is
+  `prepared` or the release was aborted — move to the next patch.
+* **npm cannot answer this:** `npm view <package>@<version>` only checks package versions
+  (`@oktis-works/cms`, `@oktis-works/validation`, ...), which are independent from the product
+  version — a 404 does not prove the product version is free. Incident: product `2.2.1` was
+  already consumed while `@oktis-works/cms@2.2.1` was unpublished; the release had to move to
+  `2.2.2`.
+* **Update it in every release:** the release PR must add or update its row (version, date,
+  status, package versions, notes) in the same commit as the version bump. After the publish
+  workflow, set the status to `published` and record the published
+  `@oktis-works/validation` version.
+* **Verification:** `RELEASES.md` must contain an entry for the root `package.json` version
+  before pushing the release branch. `prepare-publish.mjs` and the changelog/changeset check
+  do not validate this file, so this check is the agent's responsibility.
 
 ## 3. GitHub & CI/CD Pipeline Workflow
 Before preparing or recommending a push to GitHub, evaluate if the updates trigger the CI/CD and Publish workflows.
@@ -166,14 +188,15 @@ Este é o fluxo padrão de release:
 ### Release checklist (execute in this exact order)
 1. Ensure a changeset exists for every changed package (`.changeset/*.md`), **including `@oktis-works/validation` whenever `CMS_VERSION` changes** (which is every product bump).
 2. Consume changesets: `bun run version-packages` (bumps package versions, writes each package `CHANGELOG.md` entry, syncs `CMS_VERSION` and regenerates app versions). The changeset files are removed by this step — never re-add a changeset for a bump already consumed.
-3. Bump the product version in root `package.json` (Patch for fixes, Minor for features, Major for breaking).
+3. Bump the product version in root `package.json` (Patch for fixes, Minor for features, Major for breaking). Choose it from `RELEASES.md` (§2.11) — never reuse a recorded version and never derive it from npm.
 4. Re-sync anchors: `bun run sync-version --write` (then `bun run sync-version` to validate).
-5. Verify the npm carrier: `packages/validation/package.json` version is **higher** than `npm view @oktis-works/validation version`, and `packages/validation/CHANGELOG.md` has an entry for that new version. If the version is not ahead of npm, the published `CMS_VERSION` will lag and the release must not proceed.
-6. Run `bun run build`, `bun run test:run`, `bun run lint` and `bun run typecheck` (the same CI gates).
-7. Commit with a conventional commit message (English), e.g. `chore(release): v0.16.2`.
-8. Push the release branch: `git push origin release/vX.Y.Z`.
-9. Merge the PR to `main` — the publish fires automatically via `publish-on-merge.yml` → `publish.yml` (npm publish).
-10. Watch the main CI run; when green, npm publish runs automatically. After it finishes, confirm `npm view @oktis-works/validation version` matches the bumped version and the published `dist/compatibility.js` exports `CMS_VERSION` equal to the root product version. If it does not, cut another validation patch release immediately — never reuse a published version.
+5. Record the release in `RELEASES.md`: add/update the row for the product version with date, status `prepared`, package versions and notes. Commit it together with the bump.
+6. Verify the npm carrier: `packages/validation/package.json` version is **higher** than `npm view @oktis-works/validation version`, and `packages/validation/CHANGELOG.md` has an entry for that new version. If the version is not ahead of npm, the published `CMS_VERSION` will lag and the release must not proceed.
+7. Run `bun run build`, `bun run test:run`, `bun run lint` and `bun run typecheck` (the same CI gates).
+8. Commit with a conventional commit message (English), e.g. `chore(release): v0.16.2`.
+9. Push the release branch: `git push origin release/vX.Y.Z`.
+10. Merge the PR to `main` — the publish fires automatically via `publish-on-merge.yml` → `publish.yml` (npm publish).
+11. Watch the main CI run; when green, npm publish runs automatically. After it finishes, confirm `npm view @oktis-works/validation version` matches the bumped version and the published `dist/compatibility.js` exports `CMS_VERSION` equal to the root product version. Then set the `RELEASES.md` row status to `published` with the published validation version. If the carrier lags, cut another validation patch release immediately — never reuse a published version.
 
 ## 4. Custom Field Types via Plugins
 When implementing custom field types via plugins, follow these rules:
