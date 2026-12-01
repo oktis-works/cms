@@ -111,6 +111,11 @@ jobs:
           echo "=== Playwright ===" && npx playwright --version 2>/dev/null || true
           echo "=== Browsers ===" && ls ~/.cache/ms-playwright/ 2>/dev/null || true
           echo "=== Projeto ===" && ls -la
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: /tmp/playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json', '**/package.json') }}
       - name: Instalar Playwright (best effort)
         run: |
           npx playwright install chromium --with-deps 2>&1 || \
@@ -118,11 +123,6 @@ jobs:
           echo "⚠️  Playwright install falhou — E2E pode não funcionar em headless"
         env:
           PLAYWRIGHT_BROWSERS_PATH: /tmp/playwright
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: /tmp/playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json', '**/package.json') }}
       - name: Setup .env for E2E
         run: |
           cp .env.example .env
