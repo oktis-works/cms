@@ -156,6 +156,9 @@ jobs:
           # correctly handle values with quotes/spaces (like JWT_KEYS JSON).
           while IFS='=' read -r key value; do
             [ -z "$key" ] || [[ "$key" == \#* ]] && continue
+            # Strip surrounding single quotes (added to protect shell parsing)
+            value="${value#\'}"
+            value="${value%\'}"
             export "$key"="$value"
           done < .env
           bun run --cwd apps/api start &
