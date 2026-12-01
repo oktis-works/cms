@@ -97,7 +97,7 @@ let changedPackages = [];
 const baseRef = resolveBaseRef();
 
 try {
-  const diffOutput = execSync(`git diff --name-only ${baseRef}...HEAD`, {
+  const diffOutput = execSync(`git diff --name-only ${baseRef}..HEAD`, {
     cwd: ROOT,
     encoding: 'utf8',
   }).trim();
