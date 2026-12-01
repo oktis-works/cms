@@ -145,8 +145,11 @@ jobs:
       - name: Start API, Admin, Web
         run: |
           # Load .env so apps find JWT_KEYS and other vars (cwd is app dir,
-          # not repo root)
-          export $(grep -v '^#' .env | grep -v '^$' | xargs)
+          # not repo root). set -a auto-exports all vars, including values
+          # with spaces/special chars (like JWT_KEYS JSON).
+          set -a
+          . .env
+          set +a
           bun run --cwd apps/api start &
           API_PID=$!
           bun run --cwd apps/admin preview &
