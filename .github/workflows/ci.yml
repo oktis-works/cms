@@ -118,10 +118,11 @@ jobs:
           echo "⚠️  Playwright install falhou — E2E pode não funcionar em headless"
         env:
           PLAYWRIGHT_BROWSERS_PATH: /tmp/playwright
-        cache:
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: /tmp/playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json', '**/package.json') }}
-          paths:
-            - /tmp/playwright
       - name: Setup .env for E2E
         run: |
           cp .env.example .env
