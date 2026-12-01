@@ -45,7 +45,11 @@ jobs:
       - name: Check Admin locale parity
         run: bun run check:i18n
       - name: Check provider compatibility matrix
-        run: bun run check:provider-matrix
+        run: |
+          set -a
+          . .env
+          set +a
+          bun run check:provider-matrix
       - name: PostgreSQL acceptance matrix
         run: bun run test:postgres
         env:
