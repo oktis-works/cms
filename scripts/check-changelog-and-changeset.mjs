@@ -158,10 +158,10 @@ function currentVersionOf(pkgJsonPath) {
   }
 }
 
-/** Version of the package on `main`; null when the ref is unavailable. */
-function versionOnMain(pkgJsonPath) {
+/** Version of the package on the base ref; null when the ref is unavailable. */
+function versionOnMain(pkgJsonPath, baseRef) {
   try {
-    const raw = execSync(`git show main:${pkgJsonPath}`, {
+    const raw = execSync(`git show ${baseRef}:${pkgJsonPath}`, {
       cwd: ROOT,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -205,7 +205,7 @@ for (const pkgName of changedPackages) {
     : pkgName;
 
   const pkgVersion = currentVersion(pkgJsonPath);
-  const baseVersion = versionOnMain(pkgJsonRelPath);
+  const baseVersion = versionOnMain(pkgJsonRelPath, baseRef);
   // A version already bumped relative to main means version-packages ran and
   // consumed the changeset (release branch): the bump + CHANGELOG are the record.
   const consumedBump = baseVersion !== null && baseVersion !== pkgVersion;
