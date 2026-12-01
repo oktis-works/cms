@@ -39,6 +39,7 @@ import { execSync } from 'node:child_process';
 const ROOT = join(import.meta.dirname, '..');
 const CHANGESET_DIR = join(ROOT, '.changeset');
 const PACKAGES_DIR = join(ROOT, 'packages');
+const APPS_DIR = join(ROOT, 'apps');
 
 const errors = [];
 
@@ -50,13 +51,53 @@ function currentVersion(pkgJsonPath) {
   }
 }
 
+/**
+ * Resolve the base ref to diff against. In CI, checkout fetches only the merge
+ * ref (fetch-depth: 1), so there is no local `main`. We try `origin/<base>`
+ * then `<base>`, fetching when needed. Fails closed when nothing resolves.
+ */
+function resolveBaseRef() {
+  const base = process.env.GITHUB_BASE_REF || 'main';
+  const candidates = [`origin/${base}`, base];
+  for (const ref of candidates) {
+    try {
+      // Ensure the ref exists locally; fetch it from origin when missing.
+      try {
+        execSync(`git rev-parse --verify --quiet ${ref}`, {
+          cwd: ROOT,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        });
+      } catch {
+        execSync(`git fetch origin ${base} --depth=1`, {
+          cwd: ROOT,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        });
+      }
+      execSync(`git rev-parse --verify ${ref}`, {
+        cwd: ROOT,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+      console.log(`Using base ref ${ref} for changelog/changeset check.`);
+      return ref;
+    } catch {
+      // Try next candidate.
+    }
+  }
+  console.error(
+    `::error::Cannot resolve base ref "${base}". Fetch it (e.g. actions/checkout with fetch-depth > 0) so the gate can run fail-closed.`,
+  );
+  process.exit(1);
+}
+
 // ---------------------------------------------------------------------------
-// 1. Discover changed packages (diff vs main)
+// 1. Discover changed packages (diff vs resolved base)
 // ---------------------------------------------------------------------------
 let changedPackages = [];
 
+const baseRef = resolveBaseRef();
+
 try {
-  const diffOutput = execSync('git diff --name-only main...HEAD', {
+  const diffOutput = execSync(`git diff --name-only ${baseRef}...HEAD`, {
     cwd: ROOT,
     encoding: 'utf8',
   }).trim();
@@ -66,18 +107,24 @@ try {
     const packageSet = new Set();
 
     for (const file of changedFiles) {
-      // packages/<nome>/anything -> package = <nome>
-      const match = file.match(/^packages\/([^\/]+)\//);
+      // packages/<nome>/anything  OR  apps/<nome>/anything -> package dir = <nome>
+      const match = file.match(/^(?:packages|apps)\/([^\/]+)\//);
       if (match) {
         packageSet.add(match[1]);
       }
     }
     changedPackages = [...packageSet];
   }
-} catch {
-  // If main does not exist or diff fails, consider all packages with
-  // package.json as candidates (conservative mode).
-  console.warn('Could not diff with main — checking all packages.');
+} catch (error) {
+  console.error(`::error::Diff against ${baseRef} failed: ${error instanceof Error ? error.message : String(error)}`);
+  process.exit(1);
+}
+
+if (changedPackages.length === 0) {
+  console.log(
+    'CHANGELOG + Changeset enforcement approved: 0 package(s) changed (diff against base is empty — no source changes).',
+  );
+  process.exit(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -128,10 +175,21 @@ function versionOnMain(pkgJsonPath) {
 // ---------------------------------------------------------------------------
 // 3. For each changed package, verify changeset AND CHANGELOG
 // ---------------------------------------------------------------------------
+/** Resolve the on-disk directory for a changed package name (packages/* or apps/*). */
+function resolvePkgDir(pkgName) {
+  const candidates = [join(PACKAGES_DIR, pkgName), join(APPS_DIR, pkgName)];
+  for (const dir of candidates) {
+    if (existsSync(join(dir, 'package.json'))) return dir;
+  }
+  return null;
+}
+
 for (const pkgName of changedPackages) {
-  const pkgDir = join(PACKAGES_DIR, pkgName);
+  const pkgDir = resolvePkgDir(pkgName);
+  if (!pkgDir) continue;
   const pkgJsonPath = join(pkgDir, 'package.json');
   const changelogPath = join(pkgDir, 'CHANGELOG.md');
+  const pkgJsonRelPath = pkgJsonPath.slice(ROOT.length + 1); // e.g. packages/validation/package.json
 
   if (!existsSync(pkgJsonPath)) continue;
 
@@ -147,7 +205,7 @@ for (const pkgName of changedPackages) {
     : pkgName;
 
   const pkgVersion = currentVersion(pkgJsonPath);
-  const baseVersion = versionOnMain(`packages/${pkgName}/package.json`);
+  const baseVersion = versionOnMain(pkgJsonRelPath);
   // A version already bumped relative to main means version-packages ran and
   // consumed the changeset (release branch): the bump + CHANGELOG are the record.
   const consumedBump = baseVersion !== null && baseVersion !== pkgVersion;
@@ -165,11 +223,12 @@ Without a pending changeset or a consumed bump, the package is not published.`,
 
   // --- Verification 2: CHANGELOG.md exists and has entry for current version ---
   if (!existsSync(changelogPath)) {
+    const relativePkgDir = pkgDir.slice(ROOT.length + 1);
     errors.push({
       package: shortName,
       rule: 'missing-changelog',
       message: `Package "${shortName}" has no CHANGELOG.md.
-Create packages/${pkgName}/CHANGELOG.md with an entry for the current version (e.g. \`## ${currentVersion(pkgJsonPath)}\` + description of the change).
+Create ${relativePkgDir}/CHANGELOG.md with an entry for the current version (e.g. \`## ${currentVersion(pkgJsonPath)}\` + description of the change).
 The CHANGELOG is documentation for the consumer — it is not generated automatically by the changeset.`,
     });
   } else {

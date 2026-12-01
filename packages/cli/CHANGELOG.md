@@ -1,5 +1,30 @@
 # @oktis-works/cms
 
+## 2.2.5
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.12
+  - @oktis-works/core@1.0.20
+  - @oktis-works/theme-builder@1.0.15
+  - @oktis-works/theme-runtime@1.0.13
+
+## 2.2.4
+
+### Patch Changes
+
+- Require absolute public origins in production deploy.
+  
+  `okcms deploy` now refuses to start in production when `PUBLIC_WEB_URL` or
+  `PUBLIC_API_URL` are missing or not absolute `http(s)` URLs. `okcms doctor`
+  marks `public-web-url` as required in production (informational in
+  development). Reuses the single cryptographic JWT validation from
+  `@oktis-works/config`.
+- Updated dependencies
+  - @oktis-works/config@3.1.1
+  - @oktis-works/core@1.0.19
+
 ## 2.2.3
 
 ### Patch Changes

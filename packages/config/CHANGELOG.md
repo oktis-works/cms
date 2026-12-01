@@ -1,5 +1,18 @@
 # @oktis-works/config
 
+## 3.1.1
+
+### Patch Changes
+
+- Cryptographically validate JWT_KEYS at parse time.
+  
+  `parseJwtKeys` now decodes each key from base64url DER, builds the private
+  and public keys with `node:crypto` (`createPrivateKey`/`createPublicKey`),
+  asserts RSA with modulusLength >= 2048, and proves the pair matches via a
+  sign/verify probe. Random base64, truncated DER, mismatched pairs, and
+  RSA-1024 keys are rejected. A usable key set is cached per raw string so
+  API boot / doctor / deploy do not re-derive RSA keys on every call.
+
 ## 3.1.0
 
 ### Minor Changes

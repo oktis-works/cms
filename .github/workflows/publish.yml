@@ -56,7 +56,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.14
+          bun-version: 1.4.4
 
       - uses: actions/setup-node@v7
         with:
@@ -110,9 +110,10 @@ jobs:
             sleep 3
           done
 
-      - name: Verificação final (esperado vs latest)
+      - name: Verificação final (esperado vs registry)
         run: |
           set -euo pipefail
+          mismatches=()
           for dir in . packages/*; do
             [ "$dir" = "." ] && pkg_path="package.json" || pkg_path="$dir/package.json"
             [ -f "$pkg_path" ] || continue
@@ -120,13 +121,25 @@ jobs:
             version=$(node -p "require('./$pkg_path').version")
             private=$(node -p "require('./$pkg_path').private === true")
             [ "$private" = "true" ] && continue
-            latest=$(npm view "$name" version 2>/dev/null || echo '?')
-            if [ "$latest" = "$version" ]; then
+            # Compare the exact version, not `latest` (latest may be ahead for
+            # reasons unrelated to this release). Retry 3x for registry propagation.
+            found=""
+            for attempt in 1 2 3; do
+              found=$(npm view "$name@$version" version 2>/dev/null || true)
+              [ -n "$found" ] && break
+              sleep $((attempt * 10))
+            done
+            if [ "$found" = "$version" ]; then
               echo "✓ $name@$version"
             else
-              echo "⚠️  $name: esperado $version, latest no registry = $latest"
+              echo "✗ $name: esperado $version, registry retornou '${found:-<ausente>'}"
+              mismatches+=("$name@$version (registry: ${found:-<ausente>})")
             fi
           done
+          if [ ${#mismatches[@]} -gt 0 ]; then
+            echo "::error::Publish verification failed for: ${mismatches[*]}"
+            exit 1
+          fi
 
   # Job 2: Publica apps (após renovaçāo de token OIDC via job boundary)
   publish-apps:
@@ -161,7 +174,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.14
+          bun-version: 1.4.4
 
       - uses: actions/setup-node@v7
         with:
@@ -211,9 +224,10 @@ jobs:
             sleep 3
           done
 
-      - name: Verificação final (esperado vs latest)
+      - name: Verificação final (esperado vs registry)
         run: |
           set -euo pipefail
+          mismatches=()
           for dir in apps/*; do
             [ -d "$dir" ] || continue
             pkg_path="$dir/package.json"
@@ -222,10 +236,20 @@ jobs:
             version=$(node -p "require('./$pkg_path').version")
             private=$(node -p "require('./$pkg_path').private === true")
             [ "$private" = "true" ] && continue
-            latest=$(npm view "$name" version 2>/dev/null || echo '?')
-            if [ "$latest" = "$version" ]; then
+            found=""
+            for attempt in 1 2 3; do
+              found=$(npm view "$name@$version" version 2>/dev/null || true)
+              [ -n "$found" ] && break
+              sleep $((attempt * 10))
+            done
+            if [ "$found" = "$version" ]; then
               echo "✓ $name@$version"
             else
-              echo "⚠️  $name: esperado $version, latest no registry = $latest"
+              echo "✗ $name: esperado $version, registry retornou '${found:-<ausente>}'"
+              mismatches+=("$name@$version (registry: ${found:-<ausente>})")
             fi
           done
+          if [ ${#mismatches[@]} -gt 0 ]; then
+            echo "::error::Publish verification failed for: ${mismatches[*]}"
+            exit 1
+          fi

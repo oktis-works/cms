@@ -94,8 +94,10 @@ export async function runDoctorChecks(
     // Theme previews and screenshots are loaded by the browser from the web
     // origin. Without an absolute PUBLIC_WEB_URL the Admin resolves them
     // against its own origin and every theme asset returns 404.
+    // Mandatory in production (AGENTS §2.9); informational in development.
     const publicWebUrl = (envRecord['PUBLIC_WEB_URL'] ?? '').trim();
     const absoluteWebUrl = /^https?:\/\/[^/]+/i.test(publicWebUrl);
+    const nodeEnv = (envRecord['NODE_ENV'] ?? 'development');
     results.push({
       name: 'public-web-url',
       ok: absoluteWebUrl,
@@ -104,7 +106,7 @@ export async function runDoctorChecks(
         : absoluteWebUrl
           ? publicWebUrl
           : `${publicWebUrl} is not an absolute http(s) URL — theme previews need an origin reachable from the browser`,
-      required: false,
+      required: nodeEnv === 'production',
     });
   }
 

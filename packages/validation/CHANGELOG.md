@@ -1,5 +1,15 @@
 # @oktis-works/validation
 
+## 1.0.12
+
+### Patch Changes
+
+- Sync CMS_VERSION constant to product version 2.2.4.
+  
+  The `CMS_VERSION` constant exported by `dist/compatibility.js` must match
+  the root product version. This patch bumps the validation package and
+  updates `compatibility.ts` so the published anchor stays in sync.
+
 ## 1.0.11
 
 ### Patch Changes

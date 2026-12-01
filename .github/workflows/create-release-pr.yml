@@ -21,20 +21,52 @@ jobs:
         id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
 
-      # `gh pr create --label` aborts the whole call when the label is
-      # missing, and the `|| true` below would hide the failure: no PR at
-      # all. Create the label up front so the PR always opens.
+      # Resolve the token used to create the PR. `github.token` attributes the
+      # pull_request event to github-actions[bot], which holds the CI run as
+      # `action_required` (RC-1). A dedicated RELEASE_PR_TOKEN (App/PAT with
+      # Contents read + Pull requests write) makes the run start immediately.
+      - name: Resolve PR token
+        id: token
+        env:
+          HAS_TOKEN: ${{ secrets.RELEASE_PR_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::warning::RELEASE_PR_TOKEN is not set; the PR will be created as github-actions[bot] and its CI run will require manual approval (degraded mode)."
+          fi
+
+      # `gh pr create --label` aborts the whole call when the label is missing.
+      # Create the label up front so the PR always opens. `|| true` is kept
+      # here only because label creation is idempotent (RC-5).
       - name: Ensure release label exists
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh label create release --color 5319e7 --description "Release pull request" || true
 
-      # Idempotent and fail-loud: `|| true` used to hide the GitHub
-      # "Actions is not permitted to create pull requests" error, so the job
-      # reported success while no PR existed. A dedicated token
-      # (RELEASE_PR_TOKEN) bypasses that repository setting; without it the
-      # workflow now fails instead of pretending the PR was opened.
-      - name: Create PR to main (idempotent, fails loudly)
+      # Guard: refuse to open a PR when there is nothing to release (RC-2).
+      - name: "Guard: require a real diff vs main"
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          if git diff --quiet FETCH_HEAD...HEAD; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::release/** push contains no changes vs main; no PR created."
+            exit 0
+          fi
+          version=$(node -p "require('./package.json').version")
+          if grep -q "^## ${version}$" packages/cli/CHANGELOG.md; then
+            echo "::error::packages/cli/CHANGELOG.md already has a '## ${version}' entry; bump the product version first."
+            exit 1
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+      # Create PR to main (idempotent, fails loudly). Fails when the token
+      # cannot create PRs instead of silently reporting success (RC-1).
+      - name: Create PR to main
+        id: create-pr
+        if: steps.guard.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
         run: |
@@ -42,6 +74,8 @@ jobs:
           existing=$(gh pr list --head "${{ github.ref_name }}" --base main --state open --json number -q '.[0].number')
           if [ -n "$existing" ]; then
             echo "PR #$existing already open for ${{ github.ref_name }}"
+            echo "pr_number=$existing" >> "$GITHUB_OUTPUT"
+            echo "pr_url=https://github.com/${{ github.repository }}/pull/$existing" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           gh pr create \
@@ -50,4 +84,12 @@ jobs:
             --title "chore(release): v${{ steps.version.outputs.version }} — release branch ${{ github.ref_name }}" \
             --body "Auto-created release PR for v${{ steps.version.outputs.version }}. Merge PR into main to trigger the automated publish via publish-on-merge.yml." \
             --label release
-          gh pr view "${{ github.ref_name }}" --json number -q '"created PR #\(.number)"'
+          number=$(gh pr view "${{ github.ref_name }}" --json number -q '.number')
+          echo "pr_number=$number" >> "$GITHUB_OUTPUT"
+          echo "pr_url=https://github.com/${{ github.repository }}/pull/$number" >> "$GITHUB_OUTPUT"
+          echo "::notice::Created release PR #${number}: ${{ github.event.repository.html_url }}/pull/${number}"
+          echo "pr_url=https://github.com/${{ github.repository }}/pull/${number}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Print PR summary
+        if: steps.create-pr.outputs.pr_url != ''
+        run: echo "Release PR ${{ steps.create-pr.outputs.pr_url }}"

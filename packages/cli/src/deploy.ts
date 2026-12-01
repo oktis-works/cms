@@ -101,6 +101,34 @@ export async function runDeploy(opts: DeployOptions = {}): Promise<number> {
     }
   }
 
+  // ---- 0.6. Public origin preflight (prod deploy gate) ----------------------
+  // In production the Admin needs an absolute PUBLIC_WEB_URL (theme previews,
+  // screenshots) and PUBLIC_API_URL (browser fetch to the API). Refuse to deploy
+  // when they are missing or not absolute http(s) URLs (P1-5).
+  if (existsSync(envPath)) {
+    const envRecord = loadEnvFile(envPath).toRecord();
+    const nodeEnv = envRecord['NODE_ENV'] ?? 'development';
+    if (nodeEnv === 'production') {
+      const publicWebUrl = (envRecord['PUBLIC_WEB_URL'] ?? '').trim();
+      const publicApiUrl = (envRecord['PUBLIC_API_URL'] ?? '').trim();
+      const absolute = /^https?:\/\/[^/]+/i;
+      let originError = '';
+      if (!publicWebUrl || !absolute.test(publicWebUrl)) {
+        originError += `PUBLIC_WEB_URL must be an absolute http(s) URL in production (got "${publicWebUrl}").\n`;
+      }
+      if (!publicApiUrl || !absolute.test(publicApiUrl)) {
+        originError += `PUBLIC_API_URL must be an absolute http(s) URL in production (got "${publicApiUrl}").\n`;
+      }
+      if (originError) {
+        console.error('[deploy] FATAL: missing or non-absolute public origin(s) in production:');
+        console.error(originError.trim());
+        console.error('  Set PUBLIC_WEB_URL and PUBLIC_API_URL to your production domain(s) in ' + envPath);
+        if (ownsPrompt) prompt.close();
+        return 1;
+      }
+    }
+  }
+
   try {
     // ---- 1. target --------------------------------------------------------
     let target: DeployTarget;

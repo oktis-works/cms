@@ -1,6 +1,9 @@
 dist/
+**/dist/**
 node_modules/
 .astro/
+**/.astro/**
 coverage/
 *.d.ts
 packages/cli/src/scaffold.test.js
+themes/**/dist/

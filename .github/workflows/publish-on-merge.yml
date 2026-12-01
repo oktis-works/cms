@@ -26,7 +26,34 @@ jobs:
         id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
 
+      # Gate: only run the publish chain when a package version actually
+      # advanced. Merging docs/chores/workflow fixes must not trigger npm
+      # publishes (RC-3). Compare each package.json against HEAD~1 (the commit
+      # before the squash/rebase merge).
+      - name: Check if any package version advanced
+        id: version-check
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          changed=$(git diff --name-only HEAD~1 HEAD -- '**/package.json' 2>/dev/null | grep -v '^packages/cli/src/generated/' || true)
+          if [ -z "$changed" ]; then
+            echo "advance=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No package.json changed vs HEAD~1; publish skipped."
+            exit 0
+          fi
+          advance=false
+          for f in $changed; do
+            old=$(git show HEAD~1:"$f" 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).version)}catch{console.log('')}})") || echo ''
+            new=$(node -e "console.log(require('./$f').version)" 2>/dev/null || echo '')
+            if [ "$old" != "$new" ] && [ -n "$new" ]; then
+              echo "Version advanced: $f ($old -> $new)"
+              advance=true
+            fi
+          done
+          echo "advance=$advance" >> "$GITHUB_OUTPUT"
+
       - name: Trigger publish workflow
+        if: steps.version-check.outputs.advance == 'true'
         uses: peter-evans/repository-dispatch@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
