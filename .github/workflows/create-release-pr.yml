@@ -58,8 +58,13 @@ jobs:
             exit 0
           fi
           version=$(node -p "require('./package.json').version")
-          if grep -q "^## ${version}$" packages/cli/CHANGELOG.md; then
-            echo "::error::packages/cli/CHANGELOG.md already has a '## ${version}' entry; bump the product version first."
+          # RC-2: refuse to reuse a product version that is already published
+          # to npm. Check the registry (not just the local CHANGELOG), because
+          # a legitimate release branch will have the version in its CHANGELOG
+          # (written by version-packages) but not yet published.
+          published=$(npm view @oktis-works/cms version 2>/dev/null || true)
+          if [ "$published" = "$version" ]; then
+            echo "::error::Product version ${version} is already published on npm (@oktis-works/cms@${version}); bump the product version first."
             exit 1
           fi
           echo "release=true" >> "$GITHUB_OUTPUT"
