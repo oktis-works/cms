@@ -1,10 +1,13 @@
 {
   "name": "@oktis-works/cms",
-  "version": "2.2.5",
+  "version": "2.2.7",
   "private": false,
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "okcms": "./dist/index.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -12,8 +15,8 @@
     }
   },
   "scripts": {
-    "build": "node scripts/generate-versions.mjs && node scripts/generate-theme-assets.mjs && tsc && node scripts/copy-migrations.mjs && node scripts/copy-theme-assets.mjs && node scripts/copy-plugin-assets.mjs",
-    "prepack": "node scripts/generate-versions.mjs && node scripts/generate-theme-assets.mjs && tsc && node scripts/copy-migrations.mjs && node scripts/copy-theme-assets.mjs && node scripts/copy-plugin-assets.mjs",
+    "build": "node scripts/generate-versions.mjs && node scripts/generate-theme-assets.mjs && tsc && node scripts/copy-migrations.mjs && node scripts/copy-theme-assets.mjs && node scripts/copy-plugin-assets.mjs && chmod +x dist/index.js",
+    "prepack": "node scripts/generate-versions.mjs && node scripts/generate-theme-assets.mjs && tsc && node scripts/copy-migrations.mjs && node scripts/copy-theme-assets.mjs && node scripts/copy-plugin-assets.mjs && chmod +x dist/index.js",
     "clean": "rm -rf dist migrations tsconfig.tsbuildinfo dist/themes",
     "wp:import": "node --loader ts-node/esm src/wp-migrate/index.ts import",
     "wp:validate": "node --loader ts-node/esm src/wp-migrate/index.ts validate"

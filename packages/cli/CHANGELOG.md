@@ -1,5 +1,27 @@
 # @oktis-works/cms
 
+## 2.2.7
+
+### Patch Changes
+
+- Ensure `dist/index.js` is executable in the CLI build.
+  
+  Added `chmod +x dist/index.js` to the `build` and `prepack` scripts of
+  `@oktis-works/cms` so the `okcms` bin entry point is executable after
+  installation. Without this, `bunx @oktis-works/cms db:migrate` (and other
+  CLI commands) fail with "is not executable" in CI.
+
+## 2.2.6
+
+### Patch Changes
+
+- Add `okcms` bin entry to package.json.
+  
+  The `@oktis-works/cms` package had no `bin` field, so `bunx @oktis-works/cms`
+  could not resolve an executable (e.g. `bunx @oktis-works/cms db:migrate`).
+  Added `"okcms": "./dist/index.js"` so the CLI entry point is exposed as the
+  `okcms` binary when the package is installed.
+
 ## 2.2.5
 
 ### Patch Changes

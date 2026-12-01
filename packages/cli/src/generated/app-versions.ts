@@ -9,6 +9,6 @@ export const APP_VERSIONS: Record<string, string> = {
   '@oktis-works/worker': '0.8.25',
   '@oktis-works/core': '1.0.20',
   '@oktis-works/plugin-runtime': '0.8.6',
-  '@oktis-works/cms': '2.2.5',
+  '@oktis-works/cms': '2.2.7',
   'create-okcms': '1.0.7',
 };
