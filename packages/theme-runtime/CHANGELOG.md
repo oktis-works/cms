@@ -1,5 +1,13 @@
 # @oktis-works/theme-runtime
 
+## 1.0.12
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.11
+  - @oktis-works/theme-sdk@1.0.12
+
 ## 1.0.11
 
 ### Patch Changes

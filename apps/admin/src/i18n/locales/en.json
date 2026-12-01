@@ -703,7 +703,7 @@
       "timezoneDescription": "A timezone string in IANA format (e.g. America/Sao_Paulo). GMT offset is an alternative in hours.",
       "gmtOffsetDescription": "GMT offset in hours (e.g. -3 for UTC-3). Alternative to IANA timezone string.",
       "loading": "Loading…",
-      "hubPages": "Listing Pages (Hubs)",
+      "hubPagesLabel": "Listing Pages (Hubs)",
       "hubPages": {
         "empty": "No listing pages configured yet.",
         "type": "Content Type",

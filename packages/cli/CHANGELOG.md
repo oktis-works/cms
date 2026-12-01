@@ -1,5 +1,18 @@
 # @oktis-works/cms
 
+## 2.2.3
+
+### Patch Changes
+
+- Configure `PUBLIC_WEB_URL` in scaffolded projects and diagnose it in `okcms doctor`
+  
+  The generated `.env` skipped `PUBLIC_WEB_URL`, so a fresh project had no web origin for theme previews. It is now written with a working development default and documented in `.env.example`; `okcms doctor` reports a missing or non-absolute value because the browser would resolve previews against the Admin origin.
+- Updated dependencies
+  - @oktis-works/validation@1.0.11
+  - @oktis-works/core@1.0.18
+  - @oktis-works/theme-builder@1.0.14
+  - @oktis-works/theme-runtime@1.0.12
+
 ## 2.2.2
 
 ### Patch Changes

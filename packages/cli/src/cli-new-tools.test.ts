@@ -153,7 +153,9 @@ describe('runDoctorChecks', () => {
   // --- deploy blue/green ---------------------------------------------------
 
   const seedEnvAndConfig = (): void => {
-    writeFileSync(join(dir, '.env'), 'DB_HOST=localhost\n');
+    // PUBLIC_WEB_URL is part of a healthy environment: without it the Admin
+    // resolves theme previews against its own origin (404).
+    writeFileSync(join(dir, '.env'), 'DB_HOST=localhost\nPUBLIC_WEB_URL=http://localhost:3001\n');
     writeFileSync(join(dir, 'okcms.config.json'), '{}');
   };
 
@@ -222,6 +224,22 @@ describe('runDoctorChecks', () => {
     expect(byName['proxy']!.ok).toBe(false);
     expect(byName['proxy']!.detail).toContain('okcms-proxy stopped');
     expect(byName['proxy']!.required).toBe(false);
+  });
+
+  it('PUBLIC_WEB_URL relativo é sinalizado como preview quebrado', async () => {
+    writeFileSync(join(dir, '.env'), 'DB_HOST=localhost\nPUBLIC_WEB_URL=/site\n');
+    writeFileSync(join(dir, 'okcms.config.json'), '{}');
+
+    const results = await runDoctorChecks({
+      tcpProbe: async () => false,
+      runner: noDocker(),
+      env: { nodeVersion: 'v22.23.0', cwd: dir },
+    });
+
+    const byName = Object.fromEntries(results.map((r) => [r.name, r])) as Record<string, CheckResult>;
+    expect(byName['public-web-url']!.ok).toBe(false);
+    expect(byName['public-web-url']!.required).toBe(false);
+    expect(byName['public-web-url']!.detail).toContain('absolute http(s)');
   });
 
   it('lane ativa + proxy no ar → tudo verde', async () => {

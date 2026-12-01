@@ -1,5 +1,15 @@
 # @oktis-works/admin
 
+## 1.1.2
+
+### Patch Changes
+
+- Resolve the theme preview base URL at runtime and build the CSP from the configured origins
+  
+  The Admin is published as a prebuilt package, so `import.meta.env.PUBLIC_WEB_URL` was inlined as empty and the preview resolved to the Admin origin (theme assets 404). BaseLayout now emits `<meta name="okcms-web-url">` from the SSR process environment and the client resolves it at runtime. The Content-Security-Policy is generated per request from `PUBLIC_API_URL` and `PUBLIC_WEB_URL`, allowing theme screenshots (`img-src`) and direct API calls (`connect-src`) on their real origins while keeping `script-src` hash-only.
+- Updated dependencies
+  - @oktis-works/validation@1.0.11
+
 ## 1.1.1
 
 ### Patch Changes

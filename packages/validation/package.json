@@ -1,6 +1,6 @@
 {
   "name": "@oktis-works/validation",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Pure field validation library — UI-safe, sem dependência de banco",
   "type": "module",
   "main": "./dist/index.js",

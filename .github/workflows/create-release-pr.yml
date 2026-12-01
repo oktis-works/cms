@@ -29,13 +29,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh label create release --color 5319e7 --description "Release pull request" || true
 
-      - name: Create PR to main
+      # Idempotent and fail-loud: `|| true` used to hide the GitHub
+      # "Actions is not permitted to create pull requests" error, so the job
+      # reported success while no PR existed. A dedicated token
+      # (RELEASE_PR_TOKEN) bypasses that repository setting; without it the
+      # workflow now fails instead of pretending the PR was opened.
+      - name: Create PR to main (idempotent, fails loudly)
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
         run: |
+          set -euo pipefail
+          existing=$(gh pr list --head "${{ github.ref_name }}" --base main --state open --json number -q '.[0].number')
+          if [ -n "$existing" ]; then
+            echo "PR #$existing already open for ${{ github.ref_name }}"
+            exit 0
+          fi
           gh pr create \
             --base main \
             --head "${{ github.ref_name }}" \
             --title "chore(release): v${{ steps.version.outputs.version }} — release branch ${{ github.ref_name }}" \
-            --body "Auto-created release PR for v${{ steps.version.outputs.version }}. Merge this PR into main to trigger the automated publish via publish-on-merge.yml." \
-            --label release || true
+            --body "Auto-created release PR for v${{ steps.version.outputs.version }}. Merge PR into main to trigger the automated publish via publish-on-merge.yml." \
+            --label release
+          gh pr view "${{ github.ref_name }}" --json number -q '"created PR #\(.number)"'

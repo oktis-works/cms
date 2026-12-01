@@ -1,5 +1,13 @@
 # @oktis-works/validation
 
+## 1.0.11
+
+### Patch Changes
+
+- Sync `CMS_VERSION` with product 2.2.3
+  
+  Every product bump changes the `CMS_VERSION` constant that this package publishes, so the anchor has to ship with the same release (see AGENTS.md §2). No other behaviour changes.
+
 ## 1.0.10
 
 ### Patch Changes
