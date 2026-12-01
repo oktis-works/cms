@@ -144,6 +144,9 @@ jobs:
         run: bunx @oktis-works/cms user:create --email admin@e2e.test --name "Admin E2E" --password senha12345 --role SUPER_ADMIN
       - name: Start API, Admin, Web
         run: |
+          # Load .env so apps find JWT_KEYS and other vars (cwd is app dir,
+          # not repo root)
+          export $(grep -v '^#' .env | grep -v '^$' | xargs)
           bun run --cwd apps/api start &
           API_PID=$!
           bun run --cwd apps/admin preview &
