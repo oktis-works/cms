@@ -1,5 +1,11 @@
 # @oktis-works/validation
 
+## 1.0.10
+
+### Patch Changes
+
+- Carry the `CMS_VERSION` of the 2.2.1 product release. This package is the only published carrier of the constant, so the product bump requires a patch release ahead of the version already on npm.
+
 ## 1.0.9
 
 ### Patch Changes

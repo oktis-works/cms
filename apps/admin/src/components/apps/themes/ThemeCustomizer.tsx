@@ -10,32 +10,9 @@ import { useTranslation } from '../../../i18n';
 import { apiClient, type ThemeInfo, type ThemeSettingField } from '../../../lib/api';
 import { FieldRendererFactory, type CustomFieldConfig } from '../../shared/FieldRendererFactory';
 import { isFieldVisible } from '../../content/FieldRenderer';
+import { resolveWebAppBaseUrl } from '../../../lib/web-url';
 
 const PREVIEW_DEBOUNCE_MS = 800;
-
-/** Resolve a URL base do web app (site público) para o preview do tema. */
-function resolveWebAppBaseUrl(): string {
-  const envUrl = import.meta.env.PUBLIC_WEB_URL?.trim();
-  if (envUrl) return envUrl.replace(/\/$/, '');
-
-  // Fallback: derivar da PUBLIC_API_URL trocando a porta (ex.: :3000 → :3001)
-  const apiUrl = import.meta.env.PUBLIC_API_URL?.trim();
-  if (apiUrl) {
-    const portMatch = apiUrl.match(/:(\d+)(?=\/|$)/);
-    if (portMatch) {
-      const apiPort = Number(portMatch[1]);
-      const webPort = apiPort === 3000 ? 3001 : apiPort + 1;
-      return apiUrl.replace(`:${apiPort}`, `:${webPort}`);
-    }
-  }
-
-  // Desenvolvimento local: admin em 3011, web em 3001
-  if (import.meta.env.DEV) return 'http://localhost:3001';
-
-  // Sem informação: usa a origem atual (último recurso)
-  if (typeof location !== 'undefined') return location.origin;
-  return '';
-}
 
 function defaultForField(field: ThemeSettingField): unknown {
   if (field.default !== undefined) return field.default;

@@ -1,5 +1,13 @@
 # @oktis-works/admin
 
+## 1.1.1
+
+### Patch Changes
+
+- Fix the Admin CSP blocking Astro's inline island bootstrap scripts (pages stuck on their loading state and the language dropdown not opening): the response CSP now includes the SHA-256 hashes of the inline scripts emitted for that page. Theme screens also resolve preview assets against the public web app instead of the Admin origin, and the broken `/theme:build` link was replaced by the actual CLI command.
+- Updated dependencies
+  - @oktis-works/validation@1.0.10
+
 ## 1.1.0
 
 ### Minor Changes

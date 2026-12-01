@@ -3,6 +3,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE, isRTLLocale } from './i18n/config';
 import { getTranslationsForLocale } from './i18n';
 import { proxyApiRequest } from './lib/api-proxy';
+import { cspWithInlineScriptHashes } from './lib/csp-inline-scripts';
 
 const previewWebOrigin = (() => {
   const raw = import.meta.env.PUBLIC_WEB_URL?.trim();
@@ -11,10 +12,28 @@ const previewWebOrigin = (() => {
 })();
 const ADMIN_CSP = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self' ${previewWebOrigin}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`;
 
-function addCspHeaders(response: Response): Response {
+async function addCspHeaders(response: Response): Promise<Response> {
   const newHeaders = new Headers(response.headers);
-  newHeaders.set('Content-Security-Policy', ADMIN_CSP);
-  return new Response(response.body, {
+  let csp = ADMIN_CSP;
+
+  // Astro renders each `client:*` island bootstrap as an inline <script>.
+  // Hash the scripts actually present in this response so the strict policy
+  // (no 'unsafe-inline') still allows hydration.
+  const contentType = newHeaders.get('content-type') ?? '';
+  if (response.status === 200 && contentType.includes('text/html') && response.body) {
+    const html = await response.text();
+    csp = cspWithInlineScriptHashes(ADMIN_CSP, html);
+    newHeaders.set('Content-Security-Policy', csp);
+    newHeaders.delete('content-length');
+    return new Response(html, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: newHeaders,
+    });
+  }
+
+  newHeaders.set('Content-Security-Policy', csp);
+  return new Response(response.status === 204 || response.status === 304 ? null : response.body, {
     status: response.status,
     statusText: response.statusText,
     headers: newHeaders,
@@ -243,5 +262,5 @@ console.warn('[i18n middleware] fallback ativo:', e instanceof Error ? e.message
   }
 
   const response = await next();
-  return addCspHeaders(response);
+  return await addCspHeaders(response);
 });

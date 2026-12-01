@@ -1,5 +1,11 @@
 # @oktis-works/database
 
+## 1.0.4
+
+### Patch Changes
+
+- Fix nested tenant transactions. `runWithTenantTransaction` now reuses the transaction already stored in the async context instead of calling `.begin()` on the transaction object returned by postgres.js (which has no `begin`), fixing `getConnection().begin is not a function` in the web tenant + web auth middleware chain. It also refuses to switch tenant inside an active tenant transaction so RLS context can never be silently replaced.
+
 ## 1.0.3
 
 ### Patch Changes
