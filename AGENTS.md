@@ -121,28 +121,25 @@ never provide the command on its own.
 * **okcms doctor (packages/cli/src/doctor.ts):** Added `jwt-keys` check — validates
   `JWT_KEYS` parses as RS256, required.
 
-## 2.11 — Product release registry (RELEASES.md) — mandatory
+## 2.11 — Product version history comes from the CHANGELOG — mandatory
 
-* **Source of truth for taken product versions:** `RELEASES.md` at the repo root records every
-  product version (root `package.json` / `CMS_VERSION`), its status and the package versions
-  published with it. The root product is private and never appears on npm, so this file — not
-  the registry — tells whether a product version is already taken.
-* **Next version comes from the registry:** read `RELEASES.md` first and choose the highest
-  recorded product version plus the required bump (patch for fixes, minor for features, major
-  for breaking). Never reuse a product version listed there, even when its status is
-  `prepared` or the release was aborted — move to the next patch.
+* **The current product version is the root `package.json` version** (private `okcms`), mirrored
+  to `CMS_VERSION` and the README title. There is no separate release-registry file.
+* **History lives in `packages/cli/CHANGELOG.md`:** the CLI package is released in lockstep with
+  the product (its version equals the product version, e.g. `2.2.3`), so every product release
+  has a `## X.Y.Z` entry there. Read the top of that file before choosing the next version and
+  never reuse a version that already has an entry — even if that release was aborted. Incident:
+  `2.2.1` already existed, so the following release had to be `2.2.2`.
+* **The changelog entry IS the release record:** `bun run version-packages` turns the changeset
+  body into the `## X.Y.Z` section. Do not maintain a parallel table of versions; if a release
+  needs context (packages shipped, incident, rollback), put it in the changeset body so it lands
+  in the changelog.
 * **npm cannot answer this:** `npm view <package>@<version>` only checks package versions
   (`@oktis-works/cms`, `@oktis-works/validation`, ...), which are independent from the product
-  version — a 404 does not prove the product version is free. Incident: product `2.2.1` was
-  already consumed while `@oktis-works/cms@2.2.1` was unpublished; the release had to move to
-  `2.2.2`.
-* **Update it in every release:** the release PR must add or update its row (version, date,
-  status, package versions, notes) in the same commit as the version bump. After the publish
-  workflow, set the status to `published` and record the published
-  `@oktis-works/validation` version.
-* **Verification:** `RELEASES.md` must contain an entry for the root `package.json` version
-  before pushing the release branch. `prepare-publish.mjs` and the changelog/changeset check
-  do not validate this file, so this check is the agent's responsibility.
+  version — a 404 does not prove the product version is free.
+* **Verification:** `packages/cli/CHANGELOG.md` must contain a `## <root package.json version>`
+  heading before pushing the release branch. `check-changelog-and-changeset` enforces the
+  per-package entry; the product-history check is the agent's responsibility.
 
 ## 3. GitHub & CI/CD Pipeline Workflow
 Before preparing or recommending a push to GitHub, evaluate if the updates trigger the CI/CD and Publish workflows.
@@ -188,15 +185,14 @@ Este é o fluxo padrão de release:
 ### Release checklist (execute in this exact order)
 1. Ensure a changeset exists for every changed package (`.changeset/*.md`), **including `@oktis-works/validation` whenever `CMS_VERSION` changes** (which is every product bump).
 2. Consume changesets: `bun run version-packages` (bumps package versions, writes each package `CHANGELOG.md` entry, syncs `CMS_VERSION` and regenerates app versions). The changeset files are removed by this step — never re-add a changeset for a bump already consumed.
-3. Bump the product version in root `package.json` (Patch for fixes, Minor for features, Major for breaking). Choose it from `RELEASES.md` (§2.11) — never reuse a recorded version and never derive it from npm.
+3. Bump the product version in root `package.json` (Patch for fixes, Minor for features, Major for breaking). Choose it from the top of `packages/cli/CHANGELOG.md` (§2.11) — never reuse a version that already has an entry and never derive it from npm.
 4. Re-sync anchors: `bun run sync-version --write` (then `bun run sync-version` to validate).
-5. Record the release in `RELEASES.md`: add/update the row for the product version with date, status `prepared`, package versions and notes. Commit it together with the bump.
-6. Verify the npm carrier: `packages/validation/package.json` version is **higher** than `npm view @oktis-works/validation version`, and `packages/validation/CHANGELOG.md` has an entry for that new version. If the version is not ahead of npm, the published `CMS_VERSION` will lag and the release must not proceed.
-7. Run `bun run build`, `bun run test:run`, `bun run lint` and `bun run typecheck` (the same CI gates).
-8. Commit with a conventional commit message (English), e.g. `chore(release): v0.16.2`.
-9. Push the release branch: `git push origin release/vX.Y.Z`.
-10. Merge the PR to `main` — the publish fires automatically via `publish-on-merge.yml` → `publish.yml` (npm publish).
-11. Watch the main CI run; when green, npm publish runs automatically. After it finishes, confirm `npm view @oktis-works/validation version` matches the bumped version and the published `dist/compatibility.js` exports `CMS_VERSION` equal to the root product version. Then set the `RELEASES.md` row status to `published` with the published validation version. If the carrier lags, cut another validation patch release immediately — never reuse a published version.
+5. Verify the npm carrier: `packages/validation/package.json` version is **higher** than `npm view @oktis-works/validation version`, and `packages/validation/CHANGELOG.md` has an entry for that new version. If the version is not ahead of npm, the published `CMS_VERSION` will lag and the release must not proceed.
+6. Run `bun run build`, `bun run test:run`, `bun run lint` and `bun run typecheck` (the same CI gates).
+7. Commit with a conventional commit message (English), e.g. `chore(release): v0.16.2`.
+8. Push the release branch: `git push origin release/vX.Y.Z`.
+9. Merge the PR to `main` — the publish fires automatically via `publish-on-merge.yml` → `publish.yml` (npm publish).
+10. Watch the main CI run; when green, npm publish runs automatically. After it finishes, confirm `npm view @oktis-works/validation version` matches the bumped version and the published `dist/compatibility.js` exports `CMS_VERSION` equal to the root product version. `packages/cli/CHANGELOG.md` must already carry the `## <version>` entry generated by `version-packages`. If the carrier lags, cut another validation patch release immediately — never reuse a published version.
 
 ## 4. Custom Field Types via Plugins
 When implementing custom field types via plugins, follow these rules:

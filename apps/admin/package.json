@@ -1,6 +1,6 @@
 {
   "name": "@oktis-works/admin",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "type": "module",
   "bin": {
     "okcms-admin": "./bin/admin.js"
@@ -24,7 +24,7 @@
     "@oktis-works/plugin-sdk": "^0.8.5",
     "@oktis-works/types": "^1.0.3",
     "@oktis-works/ui": "^0.6.6",
-    "@oktis-works/validation": "^1.0.10",
+    "@oktis-works/validation": "^1.0.11",
     "astro": "7.3.5",
     "comlink": "4.4.1",
     "lucide": "^1.52.0",

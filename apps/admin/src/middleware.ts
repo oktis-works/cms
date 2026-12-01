@@ -3,18 +3,13 @@ import { defineMiddleware } from 'astro:middleware';
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE, isRTLLocale } from './i18n/config';
 import { getTranslationsForLocale } from './i18n';
 import { proxyApiRequest } from './lib/api-proxy';
+import { buildAdminCsp } from './lib/csp';
 import { cspWithInlineScriptHashes } from './lib/csp-inline-scripts';
+import { runtimeApiUrl, runtimeWebUrl } from './lib/runtime-config';
 
-const previewWebOrigin = (() => {
-  const raw = import.meta.env.PUBLIC_WEB_URL?.trim();
-  if (!raw) return "'self'";
-  try { return new URL(raw).origin; } catch { return "'self'"; }
-})();
-const ADMIN_CSP = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self' ${previewWebOrigin}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`;
-
-async function addCspHeaders(response: Response): Promise<Response> {
+async function addCspHeaders(response: Response, baseCsp: string): Promise<Response> {
   const newHeaders = new Headers(response.headers);
-  let csp = ADMIN_CSP;
+  let csp = baseCsp;
 
   // Astro renders each `client:*` island bootstrap as an inline <script>.
   // Hash the scripts actually present in this response so the strict policy
@@ -22,7 +17,7 @@ async function addCspHeaders(response: Response): Promise<Response> {
   const contentType = newHeaders.get('content-type') ?? '';
   if (response.status === 200 && contentType.includes('text/html') && response.body) {
     const html = await response.text();
-    csp = cspWithInlineScriptHashes(ADMIN_CSP, html);
+    csp = cspWithInlineScriptHashes(baseCsp, html);
     newHeaders.set('Content-Security-Policy', csp);
     newHeaders.delete('content-length');
     return new Response(html, {
@@ -262,5 +257,12 @@ console.warn('[i18n middleware] fallback ativo:', e instanceof Error ? e.message
   }
 
   const response = await next();
-  return await addCspHeaders(response);
+  // Origins are resolved per request from the runtime env: the prebuilt Admin
+  // must honour the operator's PUBLIC_API_URL / PUBLIC_WEB_URL.
+  const csp = buildAdminCsp({
+    api: runtimeApiUrl(),
+    web: runtimeWebUrl(),
+    self: new URL(context.request.url).origin,
+  });
+  return await addCspHeaders(response, csp);
 });

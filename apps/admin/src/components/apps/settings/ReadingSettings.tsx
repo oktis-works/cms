@@ -186,7 +186,7 @@ export function ReadingSettings() {
 
               {/* Hub Pages (páginas de listagem para tipos de conteúdo) */}
               <div class="form-field">
-                <label>{t('settings.reading.hubPages')}</label>
+                <label>{t('settings.reading.hubPagesLabel')}</label>
                 <div class="hub-pages-manager">
                   <Show when={hubPages().length > 0} fallback={<p class="muted">{t('settings.reading.hubPages.empty')}</p>}>
                     <table class="hub-pages-table">

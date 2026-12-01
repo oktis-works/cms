@@ -333,6 +333,16 @@ function generateEnvExampleFromSchema(
       ],
     },
     {
+      key: 'PUBLIC_WEB_URL',
+      value: 'http://localhost:' + config.ports.web,
+      comment: [
+        '# Public site origin used by the Admin for theme previews (iframe + screenshots).',
+        '# The Admin is a prebuilt package: this value is injected at runtime, not at build.',
+        '# DEV: http://localhost:' + config.ports.web,
+        '# PROD: https://yourdomain.com (must be reachable from the browser)',
+      ],
+    },
+    {
       key: 'CORS_ORIGINS',
       value: 'http://localhost:' + config.ports.admin + ',http://127.0.0.1:' + config.ports.admin,
       comment: [

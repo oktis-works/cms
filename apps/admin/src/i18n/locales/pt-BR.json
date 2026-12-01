@@ -137,6 +137,8 @@
       },
       "layout": "Layout",
       "layoutAuto": "Automático (hierarquia do tema)",
+      "parent": "Pai",
+      "parentPlaceholder": "Selecione o pai (opcional)",
       "customFields": "Campos personalizados",
       "inspectTypes": "Inspecionar tipos disponíveis",
       "save": "Salvar",
@@ -700,7 +702,18 @@
       "gmtOffsetPlaceholder": "-3",
       "timezoneDescription": "O fuso horário em formato IANA (ex: America/Sao_Paulo). Deslocamento GMT é alternativa em horas.",
       "gmtOffsetDescription": "Deslocamento GMT em horas (ex: -3 para UTC-3). Alternativa à string de fuso IANA.",
-      "loading": "Carregando…"
+      "loading": "Carregando…",
+      "hubPagesLabel": "Páginas de listagem (Hubs)",
+      "hubPages": {
+        "empty": "Nenhuma página de listagem configurada ainda.",
+        "type": "Tipo de conteúdo",
+        "page": "Página",
+        "selectType": "— Selecione o tipo de conteúdo —",
+        "selectPage": "— Selecione a página —",
+        "add": "Adicionar página de listagem",
+        "remove": "Remover",
+        "description": "Cada página de listagem funciona como a URL base de um tipo de conteúdo (ex.: /blog/ para posts, /projetos/ para projetos). O slug da página vira a base da URL."
+      }
     },
     "seo": {
       "title": "SEO",

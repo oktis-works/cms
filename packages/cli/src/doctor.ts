@@ -90,6 +90,22 @@ export async function runDoctorChecks(
       detail: jwtKeysValid ? 'valid RS256 key pair' : 'missing or invalid — run `okcms dev` to generate or set manually',
       required: false,
     });
+
+    // Theme previews and screenshots are loaded by the browser from the web
+    // origin. Without an absolute PUBLIC_WEB_URL the Admin resolves them
+    // against its own origin and every theme asset returns 404.
+    const publicWebUrl = (envRecord['PUBLIC_WEB_URL'] ?? '').trim();
+    const absoluteWebUrl = /^https?:\/\/[^/]+/i.test(publicWebUrl);
+    results.push({
+      name: 'public-web-url',
+      ok: absoluteWebUrl,
+      detail: !publicWebUrl
+        ? 'not set — theme previews/screenshots point at the Admin origin (404)'
+        : absoluteWebUrl
+          ? publicWebUrl
+          : `${publicWebUrl} is not an absolute http(s) URL — theme previews need an origin reachable from the browser`,
+      required: false,
+    });
   }
 
   const database = resolveDatabaseConfig(cwd);
