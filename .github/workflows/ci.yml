@@ -162,7 +162,9 @@ jobs:
           export JWT_KEYS="$(cat .env.jwt_keys)"
           bunx @oktis-works/cms db:migrate
       - name: Create admin user for E2E
-        run: bunx @oktis-works/cms user:create --email admin@e2e.test --name "Admin E2E" --password senha12345 --role SUPER_ADMIN
+        run: |
+          export JWT_KEYS="$(cat .env.jwt_keys)"
+          bunx @oktis-works/cms user:create --email admin@e2e.test --name "Admin E2E" --password senha12345 --role SUPER_ADMIN
       - name: Start API, Admin, Web
         run: |
           # Load .env so apps find JWT_KEYS and other vars (cwd is app dir,
