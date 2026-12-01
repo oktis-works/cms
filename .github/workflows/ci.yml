@@ -167,9 +167,10 @@ jobs:
           bunx @oktis-works/cms user:create --email admin@e2e.test --name "Admin E2E" --password senha12345 --role SUPER_ADMIN
       - name: Start API, Admin, Web
         run: |
-          # Load .env so apps find JWT_KEYS and other vars (cwd is app dir,
-          # not repo root). set -a exports all vars, including values
-          # with spaces/special chars (like JWT_KEYS JSON).
+          # Load .env so apps find config (cwd is app dir, not repo root).
+          # Export JWT_KEYS from separate file to avoid shell quoting issues
+          # with double quotes inside the JSON value.
+          export JWT_KEYS="$(cat .env.jwt_keys)"
           set -a
           . .env
           set +a
