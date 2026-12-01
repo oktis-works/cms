@@ -167,16 +167,16 @@ jobs:
           bunx @oktis-works/cms user:create --email admin@e2e.test --name "Admin E2E" --password senha12345 --role SUPER_ADMIN
       - name: Start API, Admin, Web
         run: |
-          # Load .env so apps find config (cwd is app dir, not repo root).
-          # Export JWT_KEYS from separate file to avoid shell quoting issues
-          # with double quotes inside the JSON value.
+          # Export JWT_KEYS from separate file (avoids shell quoting issues
+          # with double quotes inside the JSON value).
           export JWT_KEYS="$(cat .env.jwt_keys)"
-          # Remove JWT_KEYS line from .env before sourcing (double quotes in
-          # JSON break shell parsing).
-          sed -i '/^JWT_KEYS=/d' .env
-          set -a
-          . .env
-          set +a
+          # Load other vars from .env line by line (skip JWT_KEYS line which
+          # has double quotes in JSON that break shell parsing).
+          while IFS='=' read -r key value; do
+            [ -z "$key" ] || [[ "$key" == \#* ]] && continue
+            [ "$key" = "JWT_KEYS" ] && continue
+            export "$key"="$value"
+          done < .env
           bun run --cwd apps/api start &
           API_PID=$!
           bun run --cwd apps/admin preview &
