@@ -3,15 +3,15 @@
 // by `bun run build`. Used as the offline fallback for `okcms init` ranges
 // when the npm registry cannot be reached.
 export const APP_VERSIONS: Record<string, string> = {
-  '@oktis-works/api': '1.0.13',
-  '@oktis-works/admin': '1.1.3',
-  '@oktis-works/web': '1.0.16',
-  '@oktis-works/worker': '0.8.25',
-  '@oktis-works/core': '1.0.22',
+  '@oktis-works/api': '1.0.14',
+  '@oktis-works/admin': '1.1.4',
+  '@oktis-works/web': '1.0.17',
+  '@oktis-works/worker': '0.8.26',
+  '@oktis-works/core': '1.0.23',
   '@oktis-works/plugin-runtime': '0.8.6',
-  '@oktis-works/theme-builder': '1.0.17',
-  '@oktis-works/theme-runtime': '1.0.15',
-  '@oktis-works/theme-sdk': '1.0.15',
-  '@oktis-works/cms': '2.2.10',
-  'create-okcms': '1.0.7',
+  '@oktis-works/theme-builder': '1.0.18',
+  '@oktis-works/theme-runtime': '1.0.16',
+  '@oktis-works/theme-sdk': '1.0.16',
+  '@oktis-works/cms': '2.3.0',
+  'create-okcms': '1.0.8',
 };

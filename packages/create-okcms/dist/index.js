@@ -27,7 +27,7 @@ const KNOWN_COMMANDS = new Set([
     'user:create', 'system:status', 'i18n:extract', 'media:migrate',
     'db:migrate', 'db:rollback', 'db:status', 'db:inventory', 'db:backup',
     'db:restore', 'plugin:create', 'plugin:install', 'plugin:list',
-    'plugin:manage', 'plugin:search', 'theme:build', 'theme:create',
+    'plugin:manage', 'plugin:search', 'plugin:build', 'theme:build', 'theme:create',
     'theme:dev', 'theme:list', 'theme:manage', 'theme:search',
 ]);
 /** Absolute path of the real CLI entry point (@oktis-works/cms). */
