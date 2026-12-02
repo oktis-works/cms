@@ -132,7 +132,7 @@ jobs:
             if [ "$found" = "$version" ]; then
               echo "✓ $name@$version"
             else
-              echo "✗ $name: esperado $version, registry retornou '${found:-<ausente>'}"
+              echo "✗ $name: esperado $version, registry retornou '${found:-<ausente>}'"
               mismatches+=("$name@$version (registry: ${found:-<ausente>})")
             fi
           done
