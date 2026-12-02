@@ -463,6 +463,29 @@ Run 'okcms wp import --help' or 'okcms wp validate --help' for subcommand option
     },
   },
   {
+    name: 'plugin:build',
+    description: 'Build a plugin admin bundle the published admin can load at runtime',
+    options: [
+      { name: 'name', alias: 'n', description: 'Plugin name (default: every plugin with admin components)', required: false },
+      { name: 'plugins-dir', alias: 'p', description: 'Plugins directory (default: ./plugins)', required: false },
+    ],
+    handler: async (_args, options) => {
+      const { join } = await import('node:path');
+      try {
+        const { buildPluginAdminBundles } = await import('./plugin-build.js');
+        const built = await buildPluginAdminBundles({
+          projectRoot: process.cwd(),
+          pluginsDir: options['plugins-dir'] ?? join(process.cwd(), 'plugins'),
+          name: options['name'],
+        });
+        if (built.length === 0) console.log('No plugin admin bundle was produced.');
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : String(error));
+        process.exit(1);
+      }
+    },
+  },
+  {
     name: 'theme:dev',
     description: 'Watch a React/Solid theme and rebuild its artifact on change (dev)',
     options: [
