@@ -223,7 +223,7 @@ Run 'okcms wp import --help' or 'okcms wp validate --help' for subcommand option
     ],
     handler: async (_args, options) => {
       const { startProject } = await import('./start.js');
-      await startProject(options);
+      await startProject(options, { cwd: options['project-dir'] });
     },
   },
   {

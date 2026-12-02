@@ -41,8 +41,9 @@ const EXT_MIME = {
 };
 /** Raiz dos uploads — lê o env a cada chamada (testes trocam UPLOAD_DIR). */
 export function getUploadDir() {
-    const dir = process.env['UPLOAD_DIR'] ?? 'uploads';
-    return isAbsolute(dir) ? dir : resolve(process.cwd(), dir);
+    const dir = process.env['UPLOAD_DIR'] ?? '.data/storage';
+    const base = process.env['OKCMS_PROJECT_DIR'] ?? process.cwd();
+    return isAbsolute(dir) ? dir : resolve(base, dir);
 }
 /** Extensão saneada (minúsculas, alfanumérica) — fallback "bin". */
 export function safeExtension(filename) {

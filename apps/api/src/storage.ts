@@ -46,8 +46,11 @@ const EXT_MIME: Record<string, string> = {
 
 /** Raiz dos uploads — lê o env a cada chamada (testes trocam UPLOAD_DIR). */
 export function getUploadDir(): string {
-  const dir = process.env['UPLOAD_DIR'] ?? 'uploads';
-  return isAbsolute(dir) ? dir : resolve(process.cwd(), dir);
+  const dir = process.env['UPLOAD_DIR'] ?? '.data/storage';
+  // Relative paths belong to the project root, not to whatever directory the
+  // process was started from: `okcms dev` and the containers must agree.
+  const base = process.env['OKCMS_PROJECT_DIR'] ?? process.cwd();
+  return isAbsolute(dir) ? dir : resolve(base, dir);
 }
 
 /** Extensão saneada (minúsculas, alfanumérica) — fallback "bin". */
