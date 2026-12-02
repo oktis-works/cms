@@ -1,5 +1,65 @@
 # @oktis-works/cms
 
+## 2.2.8
+
+### Patch Changes
+
+- Run `seedDefaultFieldGroups` on every `prepareDb` path (db:migrate, dev, seed) so fresh installs get core-fields-post and core-fields-page groups with title, slug, content, excerpt, etc.
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/core@1.0.21
+  - @oktis-works/theme-runtime@1.0.14
+  - @oktis-works/validation@1.0.13
+  - @oktis-works/theme-builder@1.0.16
+
+## 2.2.7
+
+### Patch Changes
+
+- Ensure `dist/index.js` is executable in the CLI build.
+  
+  Added `chmod +x dist/index.js` to the `build` and `prepack` scripts of
+  `@oktis-works/cms` so the `okcms` bin entry point is executable after
+  installation. Without this, `bunx @oktis-works/cms db:migrate` (and other
+  CLI commands) fail with "is not executable" in CI.
+
+## 2.2.6
+
+### Patch Changes
+
+- Add `okcms` bin entry to package.json.
+  
+  The `@oktis-works/cms` package had no `bin` field, so `bunx @oktis-works/cms`
+  could not resolve an executable (e.g. `bunx @oktis-works/cms db:migrate`).
+  Added `"okcms": "./dist/index.js"` so the CLI entry point is exposed as the
+  `okcms` binary when the package is installed.
+
+## 2.2.5
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.12
+  - @oktis-works/core@1.0.20
+  - @oktis-works/theme-builder@1.0.15
+  - @oktis-works/theme-runtime@1.0.13
+
+## 2.2.4
+
+### Patch Changes
+
+- Require absolute public origins in production deploy.
+  
+  `okcms deploy` now refuses to start in production when `PUBLIC_WEB_URL` or
+  `PUBLIC_API_URL` are missing or not absolute `http(s)` URLs. `okcms doctor`
+  marks `public-web-url` as required in production (informational in
+  development). Reuses the single cryptographic JWT validation from
+  `@oktis-works/config`.
+- Updated dependencies
+  - @oktis-works/config@3.1.1
+  - @oktis-works/core@1.0.19
+
 ## 2.2.3
 
 ### Patch Changes

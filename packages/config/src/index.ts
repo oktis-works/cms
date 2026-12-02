@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { generateKeyPairSync } from 'node:crypto';
+import * as crypto from 'node:crypto';
 
 export type DatabaseDriver = 'postgres';
 
@@ -387,11 +387,83 @@ function generateKeyId(): string {
 }
 
 /**
+ * Cache of raw JWT_KEYS strings already proven usable. Avoids re-deriving RSA
+ * keys on every API boot / doctor / deploy call.
+ */
+const usableJwtKeysCache = new Map<string, JwtKeySet>();
+
+/**
+ * Cryptographically proves a single key entry is a usable RS256 pair:
+ * decodes base64url DER, builds the private/public keys via node:crypto,
+ * asserts RSA with modulusLength >= 2048, and sign/verifies a probe so the
+ * private and public keys are proven to match. Throws a descriptive error
+ * naming the kid on any failure.
+ */
+function assertUsableKeyEntry(kid: string, key: { privateKey: string; publicKey: string }): void {
+  let privDer: Buffer;
+  let pubDer: Buffer;
+  try {
+    privDer = Buffer.from(key.privateKey, 'base64url');
+  } catch {
+    throw new Error(`JWT_KEYS.keys.${kid}.privateKey is not valid base64url`);
+  }
+  try {
+    pubDer = Buffer.from(key.publicKey, 'base64url');
+  } catch {
+    throw new Error(`JWT_KEYS.keys.${kid}.publicKey is not valid base64url`);
+  }
+
+  let privateKey: crypto.KeyObject;
+  let publicKey: crypto.KeyObject;
+  try {
+    privateKey = crypto.createPrivateKey({ key: privDer, format: 'der', type: 'pkcs8' });
+  } catch (error) {
+    throw new Error(`JWT_KEYS.keys.${kid}.privateKey is not a usable PKCS#8 key: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  try {
+    publicKey = crypto.createPublicKey({ key: pubDer, format: 'der', type: 'spki' });
+  } catch (error) {
+    throw new Error(`JWT_KEYS.keys.${kid}.publicKey is not a usable SPKI key: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  if (privateKey.asymmetricKeyType !== 'rsa' || publicKey.asymmetricKeyType !== 'rsa') {
+    throw new Error(`JWT_KEYS.keys.${kid} is not an RSA key set (type=${privateKey.asymmetricKeyType})`);
+  }
+  const modulusLength = privateKey.asymmetricKeyDetails?.modulusLength ?? publicKey.asymmetricKeyDetails?.modulusLength;
+  if (!modulusLength || modulusLength < 2048) {
+    throw new Error(`JWT_KEYS.keys.${kid} RSA modulus is ${modulusLength ?? 'unknown'} bits; >= 2048 required`);
+  }
+
+  // Prove the private and public keys are a matching pair.
+  const probe = Buffer.from('okcms-jwt-keys-probe', 'utf8');
+  let signature: Buffer;
+  try {
+    signature = crypto.sign('sha256', probe, privateKey);
+  } catch (error) {
+    throw new Error(`JWT_KEYS.keys.${kid}.privateKey cannot sign: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  let verified = false;
+  try {
+    verified = crypto.verify('sha256', probe, publicKey, signature);
+  } catch {
+    verified = false;
+  }
+  if (!verified) {
+    throw new Error(`JWT_KEYS.keys.${kid} private/public key pair does not match`);
+  }
+}
+
+/**
  * Parses and validates a JWT_KEYS payload. Throws a descriptive error when the
  * value is not a usable RS256 key set, so a malformed env fails fast instead of
  * silently generating unusable keys.
  */
 export function parseJwtKeys(raw: string): JwtKeySet {
+  // Return the cached result when the exact same raw string was already proven.
+  if (usableJwtKeysCache.has(raw)) {
+    return usableJwtKeysCache.get(raw)!;
+  }
+
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -425,6 +497,8 @@ export function parseJwtKeys(raw: string): JwtKeySet {
     if (typeof key.createdAt !== 'number' || !Number.isFinite(key.createdAt)) {
       throw new Error(`JWT_KEYS.keys.${kid}.createdAt must be a timestamp`);
     }
+    // Cryptographic proof: the key must be a usable RS256 pair.
+    assertUsableKeyEntry(kid, key as { privateKey: string; publicKey: string });
   }
   if (!candidate.keys[candidate.currentKid]) {
     throw new Error('JWT_KEYS.currentKid does not exist in JWT_KEYS.keys');
@@ -435,12 +509,14 @@ export function parseJwtKeys(raw: string): JwtKeySet {
   if (candidate.gracePeriodDays !== undefined && typeof candidate.gracePeriodDays !== 'number') {
     throw new Error('JWT_KEYS.gracePeriodDays must be a number');
   }
-  return {
+  const result: JwtKeySet = {
     currentKid: candidate.currentKid,
     keys: candidate.keys,
     rotationDays: candidate.rotationDays,
     gracePeriodDays: candidate.gracePeriodDays,
   };
+  usableJwtKeysCache.set(raw, result);
+  return result;
 }
 
 /** True when the value parses as a usable RS256 key set. */
@@ -480,7 +556,7 @@ function generateRsaKeyPairSync(): { privateKey: string; publicKey: string } {
   // Generate real RSA key pair for development when JWT_KEYS is not set.
   // Private key is PKCS#8 DER, public key is SPKI DER — both base64url-encoded
   // so they can be imported by crypto.subtle.importKey('pkcs8'/'spki').
-  const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', {
     modulusLength: 2048,
     publicKeyEncoding: { type: 'spki', format: 'der' },
     privateKeyEncoding: { type: 'pkcs8', format: 'der' },

@@ -15,6 +15,10 @@ dist/
 .env
 .env.local
 .env.*.local
+# CI-generated RS256 key set (scripts/generate-jwt-keys.mjs) — never commit it.
+.env.jwt_keys
+# E2E job runtime state (server logs + app PIDs)
+.e2e-logs/
 
 # Logs
 *.log
@@ -70,6 +74,9 @@ packages/cli/migrations/
 
 # Temas: dist/ dentro de um tema é asset estático servido pelo web
 # (dist/theme.css), não output de build — precisa ir pro repositório.
+# `themes/default/dist/.versions/**` é rastreado por decisão deliberada
+# (P2-4): é o bookkeeping de versão do tema. Não "limpar" nem adicionar
+# a essa exceção sem avaliar o impacto no release de temas.
 !themes/**/dist/
 !themes/**/dist/**
 !templates/project/themes/**/dist/

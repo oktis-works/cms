@@ -1,5 +1,13 @@
 # @oktis-works/admin
 
+## 1.1.3
+
+### Patch Changes
+
+- Add `name` attribute to all field input types (text, textarea, number, email, url, password, slug, select, radio, checkbox) for test selectors and accessibility.
+- Updated dependencies
+  - @oktis-works/validation@1.0.13
+
 ## 1.1.2
 
 ### Patch Changes

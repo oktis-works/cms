@@ -28,49 +28,53 @@ const __dirname = path.dirname(__filename);
 
 const packages = [
   // Level 0: No internal deps
-  'validation',
+  { dir: 'packages', name: 'validation' },
   // Level 1: Depends on validation
-  'types',
+  { dir: 'packages', name: 'types' },
   // Level 2: Depends on types
-  'config',
+  { dir: 'packages', name: 'config' },
   // Level 3: Depends on types, config
-  'database',
+  { dir: 'packages', name: 'database' },
   // Level 4: Depends on types, config, database
-  'auth',
+  { dir: 'packages', name: 'auth' },
   // Level 5: Depends on types
-  'plugin-sdk',
+  { dir: 'packages', name: 'plugin-sdk' },
   // Level 6: Depends on types, validation, plugin-sdk
-  'plugin-runtime',
+  { dir: 'packages', name: 'plugin-runtime' },
   // Level 3/4: Depends on types
-  'theme-sdk',
+  { dir: 'packages', name: 'theme-sdk' },
   // Level 4/5: Depends on types, theme-sdk
-  'theme-runtime',
+  { dir: 'packages', name: 'theme-runtime' },
   // Level 7: Depends on types, config, database, auth, validation,
   // plugin-runtime and theme-runtime (build status reads the artifact)
-  'core',
-  'api-client',
-  'ui',
+  { dir: 'packages', name: 'core' },
+  { dir: 'packages', name: 'api-client' },
+  { dir: 'packages', name: 'ui' },
   // Level 5: Depends on theme-runtime (Vite builds for compiled themes)
-  'theme-builder',
+  { dir: 'packages', name: 'theme-builder' },
   // Level 6: Depends on theme-runtime + theme-builder
-  'cli',
+  { dir: 'packages', name: 'cli' },
   // Level 7: Wrapper published as unscoped "create-okcms" (no internal deps at build time)
-  'create-okcms',
+  { dir: 'packages', name: 'create-okcms' },
+  // Apps (built last, depend on all packages above)
+  { dir: 'apps', name: 'api' },
+  { dir: 'apps', name: 'admin' },
+  { dir: 'apps', name: 'web' },
 ];
 
-async function buildPackage(pkg) {
-  const pkgPath = path.join(__dirname, '..', 'packages', pkg);
+async function buildPackage({ dir, name }) {
+  const pkgPath = path.join(__dirname, '..', dir, name);
   if (!fs.existsSync(path.join(pkgPath, 'package.json'))) {
-    console.log(`⚠️  Skipping ${pkg} - package.json not found`);
+    console.log(`⚠️  Skipping ${dir}/${name} - package.json not found`);
     return;
   }
   
-  console.log(`\n📦 Building ${pkg}...`);
+  console.log(`\n📦 Building ${dir}/${name}...`);
   try {
     execSync('bun run build', { cwd: pkgPath, stdio: 'inherit' });
-    console.log(`✅ ${pkg} built successfully`);
+    console.log(`✅ ${dir}/${name} built successfully`);
   } catch {
-    console.error(`❌ Failed to build ${pkg}`);
+    console.error(`❌ Failed to build ${dir}/${name}`);
     process.exit(1);
   }
 }

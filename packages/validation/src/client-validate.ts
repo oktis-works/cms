@@ -76,8 +76,20 @@ function validateNumber(value: unknown, config: Record<string, unknown>, field: 
 
 interface FieldChoice { value: string; label: string; }
 function getValidChoiceValues(config: Record<string, unknown>): Set<string> {
-  const choices = (config['choices'] as FieldChoice[] | undefined) ?? [];
-  return new Set(choices.map((c) => String(c.value)));
+  return new Set(readChoices(config).map((c) => String(c.value)));
+}
+
+/**
+ * Inline copy of validation's `readChoices` (this module must stay
+ * dependency-free). `choices` is canonical, `options` is the legacy seeded key.
+ */
+function readChoices(config: Record<string, unknown>): FieldChoice[] {
+  const source = (config['choices'] ?? config['options']) as unknown;
+  if (!Array.isArray(source)) return [];
+  return source.filter(
+    (choice): choice is FieldChoice =>
+      typeof choice === 'object' && choice !== null && 'value' in choice
+  );
 }
 function checkClosedSet(value: unknown, valid: Set<string>, allowCustom: boolean, field: string, errors: FieldError[]): void {
   if (allowCustom) return;

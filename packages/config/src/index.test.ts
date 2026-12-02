@@ -1,6 +1,8 @@
+import * as crypto from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { generateKeyPairSync } from 'node:crypto';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { generateJwtKeys, getConfig, loadConfig, parseJwtKeys, resetConfig } from './index.js';
 
@@ -160,5 +162,107 @@ describe('Config', () => {
     expect(() => loadConfig()).toThrow(/not supported/);
     process.env['DATABASE_URL'] = 'postgresql://user:pass@host:5432/';
     expect(() => loadConfig()).toThrow(/falta o nome do banco/);
+  });
+});
+
+describe('parseJwtKeys cryptographic validation', () => {
+  const toBase64url = (buf: Buffer): string => buf.toString('base64url');
+
+  it('accepts a valid RSA-2048 key pair', () => {
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+      publicKeyEncoding: { type: 'spki', format: 'der' },
+    });
+    const keys = {
+      currentKid: 'kid-1',
+      keys: {
+        'kid-1': {
+          privateKey: toBase64url(privateKey as Buffer),
+          publicKey: toBase64url(publicKey as Buffer),
+          createdAt: Date.now(),
+        },
+      },
+    };
+    expect(() => parseJwtKeys(JSON.stringify(keys))).not.toThrow();
+  });
+
+  it('rejects random base64url that is not a valid key', () => {
+    const random = crypto.randomBytes(300).toString('base64url');
+    const keys = {
+      currentKid: 'kid-1',
+      keys: {
+        'kid-1': {
+          privateKey: random,
+          publicKey: random,
+          createdAt: Date.now(),
+        },
+      },
+    };
+    expect(() => parseJwtKeys(JSON.stringify(keys))).toThrow();
+  });
+
+  it('rejects a truncated DER private key', () => {
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+      publicKeyEncoding: { type: 'spki', format: 'der' },
+    });
+    const truncated = (privateKey as Buffer).toString('base64url').slice(0, 50);
+    const keys = {
+      currentKid: 'kid-1',
+      keys: {
+        'kid-1': {
+          privateKey: truncated,
+          publicKey: toBase64url(publicKey as Buffer),
+          createdAt: Date.now(),
+        },
+      },
+    };
+    expect(() => parseJwtKeys(JSON.stringify(keys))).toThrow();
+  });
+
+  it('rejects a mismatched private/public key pair', () => {
+    const pairA = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+      publicKeyEncoding: { type: 'spki', format: 'der' },
+    });
+    const pairB = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+      publicKeyEncoding: { type: 'spki', format: 'der' },
+    });
+    // privateKey from A, publicKey from B -> they do not match.
+    const keys = {
+      currentKid: 'kid-1',
+      keys: {
+        'kid-1': {
+          privateKey: toBase64url(pairA.privateKey as Buffer),
+          publicKey: toBase64url(pairB.publicKey as Buffer),
+          createdAt: Date.now(),
+        },
+      },
+    };
+    expect(() => parseJwtKeys(JSON.stringify(keys))).toThrow();
+  });
+
+  it('rejects an RSA-1024 key (below the 2048-bit minimum)', () => {
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+      modulusLength: 1024,
+      privateKeyEncoding: { type: 'pkcs8', format: 'der' },
+      publicKeyEncoding: { type: 'spki', format: 'der' },
+    });
+    const keys = {
+      currentKid: 'kid-1',
+      keys: {
+        'kid-1': {
+          privateKey: toBase64url(privateKey as Buffer),
+          publicKey: toBase64url(publicKey as Buffer),
+          createdAt: Date.now(),
+        },
+      },
+    };
+    expect(() => parseJwtKeys(JSON.stringify(keys))).toThrow(/>= 2048/);
   });
 });

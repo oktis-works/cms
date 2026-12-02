@@ -680,7 +680,21 @@ export class FieldGroupService {
   }
 
   private rowToDefinition(row: Record<string, unknown>): ResolvedFieldDefinition {
-    const rawConfig = (row['config'] as Record<string, unknown>) ?? {};
+    // Workaround for postgres.js not parsing jsonb columns from field_definitions table.
+    // The config column is jsonb in the database but postgres.js returns it as a string
+    // for this specific table (while correctly parsing jsonb from field_groups).
+    // We parse it here to ensure validation and admin UI work correctly.
+    let rawConfig: Record<string, unknown> = {};
+    const configValue = row['config'];
+    if (typeof configValue === 'string') {
+      try {
+        rawConfig = JSON.parse(configValue) as Record<string, unknown>;
+      } catch {
+        rawConfig = {};
+      }
+    } else if (configValue && typeof configValue === 'object') {
+      rawConfig = configValue as Record<string, unknown>;
+    }
     const { conditionalLogic, ...config } = rawConfig as { conditionalLogic?: unknown };
 
     return {

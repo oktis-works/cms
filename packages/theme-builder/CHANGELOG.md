@@ -1,5 +1,24 @@
 # @oktis-works/theme-builder
 
+## 1.0.16
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/theme-runtime@1.0.14
+  - @oktis-works/validation@1.0.13
+  - @oktis-works/theme-sdk@1.0.14
+
+## 1.0.15
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.12
+  - @oktis-works/theme-runtime@1.0.13
+  - @oktis-works/theme-sdk@1.0.13
+
 ## 1.0.14
 
 ### Patch Changes

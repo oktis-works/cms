@@ -1,6 +1,6 @@
 {
   "name": "@oktis-works/core",
-  "version": "1.0.18",
+  "version": "1.0.21",
   "private": false,
   "type": "module",
   "main": "./dist/index.js",
