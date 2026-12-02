@@ -115,6 +115,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          # A run attached to the PR is what the reviewer sees; a dispatched run
+          # covers the degraded case where no pull_request run exists at all.
+          # Never start a second run for the same commit: two runs for one SHA
+          # fight over the same checks and one of them ends up cancelled.
+          for _ in $(seq 1 6); do
+            existing=$(gh run list --workflow ci.yml --commit "$sha" --json databaseId -q 'length')
+            if [ "$existing" != "0" ]; then
+              echo "::notice::CI is already running for $sha; not dispatching a duplicate."
+              exit 0
+            fi
+            sleep 10
+          done
           gh workflow run ci.yml --ref "${{ github.ref_name }}"
           echo "::notice::Dispatched CI on ${{ github.ref_name }} (RELEASE_PR_TOKEN is not configured)."
           echo "CI dispatched on \`${{ github.ref_name }}\` (degraded mode: \`RELEASE_PR_TOKEN\` is not set)." >> "$GITHUB_STEP_SUMMARY"
