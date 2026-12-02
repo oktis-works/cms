@@ -9,8 +9,24 @@ export interface FieldChoice {
 }
 
 export function getValidChoiceValues(config: Record<string, unknown>): Set<string> {
-  const choices = (config['choices'] as FieldChoice[] | undefined) ?? [];
-  return new Set(choices.map((choice) => String(choice.value)));
+  return new Set(readChoices(config).map((choice) => String(choice.value)));
+}
+
+/**
+ * Reads the choice list of a select/radio/checkbox field config.
+ *
+ * `choices` is the canonical key (what the admin field builder writes), but the
+ * core field groups were seeded with the legacy `options` key — reading only
+ * `choices` made the closed-set check reject every value (e.g. `DRAFT`), so no
+ * content could be created or updated on a seeded install. Accept both.
+ */
+export function readChoices(config: Record<string, unknown>): FieldChoice[] {
+  const source = (config['choices'] ?? config['options']) as unknown;
+  if (!Array.isArray(source)) return [];
+  return source.filter(
+    (choice): choice is FieldChoice =>
+      typeof choice === 'object' && choice !== null && 'value' in choice
+  );
 }
 
 function checkClosedSet(

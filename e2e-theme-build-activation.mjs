@@ -44,10 +44,13 @@ async function main() {
   // ---------- TEMAS ----------
   await page.goto(ADMIN + '/themes', { waitUntil: 'networkidle' });
   try {
-    await page.waitForSelector('text=Temas, text=Themes, h1', { timeout: 10000 });
+    // Wait for the h1 title (server-rendered)
+    await page.waitForSelector('h1', { timeout: 15000 });
     ok('página de temas carrega');
-  } catch {
-    fail('página de temas não carregou');
+  } catch (e) {
+    const html = await page.content().catch(() => '');
+    console.log('[DEBUG] Page HTML snippet:', html.slice(0, 500));
+    fail('página de temas não carregou: ' + (e instanceof Error ? e.message : String(e)));
   }
 
   // Verificar se o tema default está listado

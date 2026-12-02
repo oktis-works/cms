@@ -15,6 +15,10 @@ dist/
 .env
 .env.local
 .env.*.local
+# CI-generated RS256 key set (scripts/generate-jwt-keys.mjs) — never commit it.
+.env.jwt_keys
+# E2E job runtime state (server logs + app PIDs)
+.e2e-logs/
 
 # Logs
 *.log

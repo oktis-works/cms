@@ -1,6 +1,7 @@
 // @oktis-works/admin - FieldRenderer (renderização de campos customizados por tipo)
 
 import { For, Show, createMemo, createSignal, onMount } from 'solid-js';
+import { readChoices } from '@oktis-works/validation';
 import { validateFieldClient } from '../../lib/validation';
 import { sanitizeHtml } from '../../lib/sanitize';
 import { apiClient, type Media } from '../../lib/api';
@@ -181,6 +182,7 @@ function FieldControl(props: FieldControlProps) {
         <input
           type="text"
           class="input"
+          name={props.field.name}
           value={(props.value ?? config()['defaultValue'] ?? '') as string}
           placeholder={config()['placeholder'] as string | undefined}
           maxLength={(config()['maxLength'] ?? config()['characterLimit']) as number | undefined}
@@ -192,6 +194,7 @@ function FieldControl(props: FieldControlProps) {
       return (
         <textarea
           class="input"
+          name={props.field.name}
           rows={(config()['rows'] as number | undefined) ?? 4}
           value={(props.value ?? config()['defaultValue'] ?? '') as string}
           placeholder={config()['placeholder'] as string | undefined}
@@ -260,6 +263,7 @@ function FieldControl(props: FieldControlProps) {
         <input
           type="number"
           class="input"
+          name={props.field.name}
           value={(props.value ?? config()['defaultValue'] ?? '') as string | number}
           min={(config()['min'] ?? config()['minValue']) as number | undefined}
           max={(config()['max'] ?? config()['maxValue']) as number | undefined}
@@ -272,6 +276,7 @@ function FieldControl(props: FieldControlProps) {
         <input
           type="email"
           class="input"
+          name={props.field.name}
           value={(props.value ?? config()['defaultValue'] ?? '') as string}
           onInput={(e) => props.onChange(e.currentTarget.value)}
         />
@@ -281,6 +286,7 @@ function FieldControl(props: FieldControlProps) {
         <input
           type="url"
           class="input"
+          name={props.field.name}
           placeholder="https://"
           value={(props.value ?? config()['defaultValue'] ?? '') as string}
           onInput={(e) => props.onChange(e.currentTarget.value)}
@@ -291,6 +297,7 @@ function FieldControl(props: FieldControlProps) {
         <input
           type="password"
           class="input"
+          name={props.field.name}
           value={(props.value ?? config()['defaultValue'] ?? '') as string}
           onInput={(e) => props.onChange(e.currentTarget.value)}
         />
@@ -300,6 +307,7 @@ function FieldControl(props: FieldControlProps) {
         <input
           type="text"
           class="input"
+          name={props.field.name}
           value={(props.value ?? config()['defaultValue'] ?? '') as string}
           placeholder={config()['placeholder'] as string | undefined}
           onInput={(e) => props.onChange(slugifyValue(e.currentTarget.value))}
@@ -330,7 +338,7 @@ function FieldControl(props: FieldControlProps) {
             )
           }
         >
-          <For each={(config()['choices'] as Array<{ value: string; label: string }>) ?? []}>
+          <For each={readChoices(config())}>
             {(choice) => <option value={choice.value}>{choice.label}</option>}
           </For>
         </select>
@@ -338,7 +346,7 @@ function FieldControl(props: FieldControlProps) {
     case 'radio':
       return (
         <div class="field-renderer__choices">
-          <For each={(config()['choices'] as Array<{ value: string; label: string }>) ?? []}>
+          <For each={readChoices(config())}>
             {(choice) => (
               <label>
                 <input
@@ -357,7 +365,7 @@ function FieldControl(props: FieldControlProps) {
     case 'checkbox':
       return (
         <div class="field-renderer__choices">
-          <For each={(config()['choices'] as Array<{ value: string; label: string }>) ?? []}>
+          <For each={readChoices(config())}>
             {(choice) => {
               const checked = () => Array.isArray(props.value) && props.value.includes(choice.value);
               return (
@@ -821,13 +829,13 @@ function RelationshipSelector(props: {
     <select
       class="input"
       multiple={props.multiple}
-      size={Math.min(6, Math.max(3, ((props.field.config?.['choices'] as unknown[]) ?? []).length || 3))}
+      size={Math.min(6, Math.max(3, readChoices(props.field.config ?? {}).length || 3))}
       onChange={(e) => {
         const ids = Array.from(e.currentTarget.selectedOptions).map((option) => option.value);
         props.onChange(props.multiple ? ids : ids[0]);
       }}
     >
-      <For each={(props.field.config?.['choices'] as Array<{ value: string; label: string }>) ?? []}>
+      <For each={readChoices(props.field.config ?? {})}>
         {(choice) => (
           <option value={choice.value} selected={selectedIds().includes(choice.value)}>
             {choice.label}

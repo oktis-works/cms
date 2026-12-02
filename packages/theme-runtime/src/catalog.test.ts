@@ -117,4 +117,28 @@ describe('theme catalog', () => {
     expect(findTemplateProvider(catalog, 'missing', 'react')).toBeNull();
     expect(findTemplateProvider(catalog, '404', 'react')?.name).toBe('react-child');
   });
+
+  it('skips optional chain layers the project does not ship', () => {
+    // The chain always declares `_shared` and `default`, but a project (or the
+    // scaffold) may ship neither: an absent optional layer has no render engine
+    // and must not break the catalog or the rendering of the active theme.
+    rmSync(join(root, '_shared'), { recursive: true, force: true });
+    rmSync(join(root, 'default'), { recursive: true, force: true });
+    compiled('solo', 'react', ['404']);
+
+    const catalog = loadThemeCatalog(root, 'solo');
+    expect(catalog.chain).toEqual(['solo', '_shared', 'default']);
+    expect(catalog.entries.map((entry) => entry.name)).toEqual(['solo']);
+    expect(findTemplateProvider(catalog, '404', 'react')?.name).toBe('solo');
+  });
+
+  it('never falls back to another theme when the active one has no manifest', () => {
+    // A broken active theme must fail explicitly instead of silently rendering
+    // with `_shared`/`default`.
+    mkdirSync(join(root, 'ghost'), { recursive: true });
+
+    expect(() => loadThemeCatalog(root, 'ghost')).toThrow(
+      /Active theme "ghost" has no valid theme\.json/
+    );
+  });
 });

@@ -47,19 +47,31 @@ export function themeEngineOf(manifest: ThemeManifest | null): ThemeRenderEngine
 
 export function loadThemeCatalog(themesRoot: string, activeTheme: string): ThemeCatalog {
   const chain = resolveProjectThemeChain(themesRoot, activeTheme);
-  const entries: ThemeCatalogEntry[] = chain.map((name) => {
+  const entries: ThemeCatalogEntry[] = [];
+
+  for (const [index, name] of chain.entries()) {
     const dir = resolve(themesRoot, name);
     const manifest = readThemeManifest(dir);
-    const engine = themeEngineOf(manifest);
-    const problems: string[] = [];
 
+    // The chain always ends with the optional `_shared`/`default` layers, even
+    // when the project does not ship them (the scaffold creates none). A layer
+    // without theme.json on disk cannot declare a render engine, so it is
+    // skipped instead of failing the whole catalog: an absent *optional* layer
+    // must not break rendering, and a broken *active* layer (chain[0]) must
+    // never be silently replaced by a fallback.
     if (!manifest) {
-      problems.push(`theme "${name}" has no valid theme.json`);
-    } else {
-      problems.push(...checkExtensionCompatibility('theme', manifest, CMS_VERSION).map((issue) => issue.message));
-      problems.push(...validateThemeManifestRender(manifest));
-      problems.push(...validateStyleManifest(manifest, dir));
+      if (index === 0) {
+        throw new Error(`Active theme "${name}" has no valid theme.json at ${dir}`);
+      }
+      continue;
     }
+
+    const engine = themeEngineOf(manifest);
+    const problems: string[] = [
+      ...checkExtensionCompatibility('theme', manifest, CMS_VERSION).map((issue) => issue.message),
+      ...validateThemeManifestRender(manifest),
+      ...validateStyleManifest(manifest, dir),
+    ];
 
     let build: ThemeBuildManifest | null = null;
     build = readThemeBuild(dir);
@@ -69,8 +81,8 @@ export function loadThemeCatalog(themesRoot: string, activeTheme: string): Theme
       problems.push(...validateThemeBuild(dir, build, engine));
     }
 
-    return { name, dir, manifest, engine, build, problems };
-  });
+    entries.push({ name, dir, manifest, engine, build, problems });
+  }
 
   for (const entry of entries) {
     const parentName = entry.manifest?.parent;
