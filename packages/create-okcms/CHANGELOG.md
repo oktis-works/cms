@@ -1,5 +1,38 @@
 # create-okcms
 
+## 1.0.8
+
+### Patch Changes
+
+- Make the product work outside the monorepo, in development and in production.
+  
+  The CLI resolved nothing explicitly: each of the four apps re-derived the
+  project root from its own working directory and silently fell back to defaults,
+  `okcms start` launched everything through `bunx` (ignoring the project
+  lockfile and requiring npm at boot), the theme watchers started twice, and a
+  crashed app left the launcher hanging. A scaffolded project did not declare its
+  own theme toolchain either, so theme builds depended on how the installer
+  happened to hoist dependencies.
+  
+  - `project-context.ts` resolves the project root, themes, plugins, media root
+    and ports once; the CLI passes `cwd`, `OKCMS_PROJECT_DIR`,
+    `OKCMS_THEMES_DIR`, `OKCMS_PLUGINS_DIR` and `UPLOAD_DIR` to every child, and a
+    project that declares the OkCMS packages but has no `okcms.config.json` fails
+    loudly instead of serving an empty themes directory.
+  - `app-command.ts` runs the installed entry point; `bunx` is only a loud
+    fallback. The pm2 ecosystem template does the same.
+  - The scaffold declares `theme-builder`, `theme-runtime` and `theme-sdk` with
+    ranges anchored on each package's own published version.
+  - `okcms plugin:build` bundles a plugin's admin components into a
+    self-contained ESM module, served by the API at
+    `GET /plugins/:name/admin-bundle`; the published Admin imports it by URL,
+    because the `@/plugins` Vite alias only exists in monorepo development. This
+    is what makes custom field components render in a scaffolded project.
+  - `UPLOAD_DIR` defaults to `.data/storage` resolved against the project root in
+    both the API and the worker, so media no longer lands in two different places.
+- Updated dependencies
+  - @oktis-works/cms@2.3.0
+
 ## 1.0.7
 
 ### Patch Changes

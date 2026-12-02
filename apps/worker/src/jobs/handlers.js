@@ -10,8 +10,9 @@ import { getCache, auditService } from '@oktis-works/core';
 import { getEventBus, trackDeploymentProgress, contentPublisher } from '@oktis-works/core';
 /** Mesmo contrato do storage da API: UPLOAD_DIR (default "uploads" relativo ao cwd). */
 function getUploadDir() {
-    const dir = process.env['UPLOAD_DIR'] ?? 'uploads';
-    return isAbsolute(dir) ? dir : resolve(process.cwd(), dir);
+    const dir = process.env['UPLOAD_DIR'] ?? '.data/storage';
+    const base = process.env['OKCMS_PROJECT_DIR'] ?? process.cwd();
+    return isAbsolute(dir) ? dir : resolve(base, dir);
 }
 /** Mesmo saneamento do storage da API: <tenant>/<uuid>.<ext>. */
 function isSafeStoredPath(relPath) {

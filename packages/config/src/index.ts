@@ -217,7 +217,9 @@ function getEnv(key: string, defaultValue?: string): string {
  * substituídos pelo arquivo local.
  */
 function loadProjectEnv(): void {
-  const path = join(process.cwd(), '.env');
+  // `OKCMS_PROJECT_DIR` is the anchor when the process does not run from the
+  // project root (spawned apps, scripts, CI). Falls back to the cwd.
+  const path = join(process.env['OKCMS_PROJECT_DIR'] ?? process.cwd(), '.env');
   if (!existsSync(path)) return;
 
   const text = readFileSync(path, 'utf8');

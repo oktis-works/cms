@@ -14,9 +14,10 @@ import type { AdminExtensionsState } from '@oktis-works/plugin-sdk';
  *   - `@/plugins/...` (caminho completo) → usado como está
  *   - `plugin` explícito tem prioridade sobre o prefixo do componentId.
  *
- * Em monorepo dev (apps/admin), o alias `@/plugins` resolve para `../../../plugins`.
- * Em projeto scaffoldado, o vite.config.ts do projeto define `@/plugins` → `./plugins`.
- * Esta função retorna o caminho **com o alias** para uso em import() dinâmico.
+ * The alias only exists in this monorepo's dev server (`astro.config.mjs`). The
+ * published Admin is pre-built, so in a scaffolded project the runtime bundle
+ * (`parsePluginComponentRef` + `/plugins/:name/admin-bundle`) is what resolves.
+ * This function remains the development fallback.
  */
 export function resolvePluginComponentPath(componentId: string, plugin?: string): string {
   if (!componentId || componentId.includes('..') || componentId.includes('://') || componentId.startsWith('/')) {
@@ -40,18 +41,104 @@ export function resolvePluginComponentPath(componentId: string, plugin?: string)
 }
 
 /**
- * Carrega um componente de plugin via import dinâmico (runtime).
- * Funciona tanto em monorepo dev (alias @/plugins → ../../../plugins)
- * quanto em projeto scaffoldado (alias @/plugins → ./plugins via vite.config.ts).
- * O import() dinâmico é resolvido pelo Vite/Runtime com o alias configurado.
+ * Extracts `{ plugin, exportName }` from any plugin component reference.
+ *
+ * The bundle built by `okcms plugin:build` exports every component by its file
+ * basename, so both manifest styles map to the same export:
+ *   - `analytics:Stats`                        → analytics / Stats
+ *   - `analytics:admin/components/Stats.tsx`   → analytics / Stats
+ *   - `@/plugins/analytics/admin/components/Stats.tsx` → analytics / Stats
+ *
+ * Returns null when the reference cannot be represented as a bundle export.
+ */
+export function parsePluginComponentRef(
+  componentId: string,
+  plugin?: string
+): { plugin: string; exportName: string } | null {
+  if (!componentId || componentId.includes('..') || componentId.includes('://')) return null;
+  const safeName = (value: string): boolean => /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value);
+  const exportOf = (path: string): string =>
+    (path.split('/').filter(Boolean).pop() ?? '').replace(/\.(tsx|jsx|ts|js)$/, '');
+
+  if (componentId.startsWith('@/plugins/')) {
+    // '@' / 'plugins' / <owner> / <rest...>
+    const [, , owner, ...rest] = componentId.split('/');
+    if (!owner || !safeName(owner) || rest.length === 0) return null;
+    const exportName = exportOf(rest.join('/'));
+    return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(exportName) ? { plugin: owner, exportName } : null;
+  }
+
+  const separator = componentId.indexOf(':');
+  const owner = plugin ?? (separator === -1 ? '' : componentId.slice(0, separator));
+  if (!owner || !safeName(owner)) return null;
+
+  if (separator === -1) {
+    const exportName = componentId.replace(/^\/+/, '');
+    return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(exportName) ? { plugin: owner, exportName } : null;
+  }
+
+  const exportName = exportOf(componentId.slice(separator + 1));
+  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(exportName) ? { plugin: owner, exportName } : null;
+}
+
+/** Loaded bundle per plugin — one request per plugin, not per component. */
+const adminBundles = new Map<string, Promise<Record<string, unknown> | null>>();
+
+/**
+ * API base resolved at runtime. The Admin is a prebuilt package, so the SSR
+ * layout writes the operator's value into `<meta name="okcms-api-url">`; the
+ * build-time value only remains as a fallback for the dev server.
+ */
+function runtimeApiBase(): string {
+  if (typeof document !== 'undefined') {
+    const meta = document
+      .querySelector('meta[name="okcms-api-url"]')
+      ?.getAttribute('content')
+      ?.trim();
+    if (meta) return meta;
+  }
+  const buildTime = (import.meta.env as Record<string, string | undefined> | undefined)?.['PUBLIC_API_URL']?.trim();
+  return buildTime || '/api';
+}
+
+export function pluginAdminBundleUrl(plugin: string): string {
+  return `${runtimeApiBase().replace(/\/+$/, '')}/plugins/${plugin}/admin-bundle`;
+}
+
+function loadAdminBundle(plugin: string): Promise<Record<string, unknown> | null> {
+  const cached = adminBundles.get(plugin);
+  if (cached) return cached;
+  const pending = import(/* @vite-ignore */ pluginAdminBundleUrl(plugin)).catch(() => null) as Promise<
+    Record<string, unknown> | null
+  >;
+  adminBundles.set(plugin, pending);
+  return pending;
+}
+
+/**
+ * Carrega um componente de plugin.
+ *
+ * In a scaffolded project the component comes from the runtime bundle served by
+ * the API — the only mechanism that works inside an Admin that was built before
+ * the plugin existed. During monorepo development the Vite alias still resolves
+ * the source file directly.
  */
 export async function loadPluginComponent(componentId: string, plugin?: string): Promise<Record<string, unknown>> {
+  const ref = parsePluginComponentRef(componentId, plugin);
+  if (ref) {
+    const bundle = await loadAdminBundle(ref.plugin);
+    const component = bundle?.[ref.exportName];
+    if (component) return { default: component };
+  }
+
   const path = resolvePluginComponentPath(componentId, plugin);
   try {
-    const module = await import(/* @vite-ignore */ path);
-    return module;
+    return await import(/* @vite-ignore */ path);
   } catch (error) {
-    throw new Error(`Failed to load plugin component "${componentId}" from "${path}": ${error instanceof Error ? error.message : String(error)}`);
+    const runtime = ref ? ` (runtime bundle: ${pluginAdminBundleUrl(ref.plugin)})` : '';
+    throw new Error(
+      `Failed to load plugin component "${componentId}" from "${path}"${runtime}: ${error instanceof Error ? error.message : String(error)}`
+    );
   }
 }
 

@@ -3,6 +3,11 @@ name: CI/CD Pipeline
 on:
   pull_request:
     branches: [main, develop, 'release/**']
+  # `workflow_dispatch` and `repository_dispatch` are the only events a workflow
+  # may fire with GITHUB_TOKEN. create-release-pr.yml uses this to start CI on
+  # the release PR it just opened: a pull_request event attributed to
+  # github-actions[bot] starts nothing (see RELEASE_PR_TOKEN in that workflow).
+  workflow_dispatch:
 
 # Somente o job trigger-publish precisa de contents: write (repository-dispatch).
 permissions:
@@ -320,7 +325,9 @@ jobs:
   check-publish-version:
     name: Check Publish Version
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')
+    if: >-
+      (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')) ||
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/'))
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
@@ -333,12 +340,34 @@ jobs:
   check-changelog-and-changeset:
     name: Check Changelog + Changeset
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+    # Runs on the release branch too: the script falls back to origin/main as
+    # the base ref when there is no pull_request context.
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
       - name: Validate changelog + changeset for changed packages
         run: bun run check:changelog-and-changeset
+
+  # ============================================================
+  # Step 6.1: Runtime guards (cheap, no build)
+  # Guards for fixed regressions: local app launching, project anchor,
+  # scaffold theme toolchain, plugin build entry point.
+  # ============================================================
+  guards:
+    name: Guards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-project
+      - name: Runtime guards
+        run: >-
+          bunx vitest run
+          packages/cli/src/runtime-guards.test.ts
+          packages/cli/src/project-context.test.ts
+          packages/cli/src/app-command.test.ts
+          packages/cli/src/plugin-build.test.ts
+          apps/admin/src/ext/slots.test.ts
 
   # ============================================================
   # Step 7: Dry-run Publish on PR (validates publish without publishing)
@@ -347,7 +376,7 @@ jobs:
     name: Dry-run Publish
     runs-on: ubuntu-latest
     needs: [test, typecheck, lint, audit]
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
         uses: actions/checkout@v7

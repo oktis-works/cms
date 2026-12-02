@@ -280,7 +280,7 @@ export async function ensureRedisOnHost(
   }
 }
 
-async function defaultHooks(log: (message: string) => void): Promise<DevHooks> {
+async function defaultHooks(log: (message: string) => void, cwd = process.cwd()): Promise<DevHooks> {
   return {
     prepareDatabase: async () => {
       const { getMigrationsDir, prepareDb } = await import('./db-prepare.js');
@@ -320,11 +320,13 @@ async function defaultHooks(log: (message: string) => void): Promise<DevHooks> {
     },
     startApps: async () => {
       const { startProject } = await import('./start.js');
-      await startProject({});
+      // `dev` owns the theme watchers: it starts them before the database step
+      // because theme synchronization depends on the compiled artifact.
+      await startProject({}, { cwd, themeWatchers: false });
     },
     startThemeWatchers: async () => {
       const { startProjectThemeWatchers } = await import('./theme-dev.js');
-      await startProjectThemeWatchers();
+      await startProjectThemeWatchers({ cwd });
     },
   };
 }
@@ -349,7 +351,7 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
     return 1;
   }
 
-  const hooks = opts.hooks ?? (await defaultHooks(log));
+  const hooks = opts.hooks ?? (await defaultHooks(log, cwd));
   prompt.heading('OkCMS dev');
 
   // ---- 0. .env -------------------------------------------------------------

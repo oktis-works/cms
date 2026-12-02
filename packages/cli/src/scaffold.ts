@@ -204,7 +204,15 @@ export function appRangeFor(version: string): string {
   return `>=0.${lower}.0 <0.${minor + 1}.0`;
 }
 
-/** Packages written into the scaffolded project's package.json. */
+/**
+ * Packages written into the scaffolded project's package.json.
+ *
+ * The theme toolchain is part of this list on purpose: the CLI imports
+ * `@oktis-works/theme-builder` at runtime and the default theme needs
+ * `@oktis-works/theme-sdk`, so relying on hoisting of the CLI's transitive
+ * dependencies made `okcms theme:build` fail in any install layout that does
+ * not hoist (pnpm, nested npm). The project declares what it uses.
+ */
 export const APP_PACKAGES = [
   '@oktis-works/api',
   '@oktis-works/admin',
@@ -212,6 +220,9 @@ export const APP_PACKAGES = [
   '@oktis-works/worker',
   '@oktis-works/core',
   '@oktis-works/plugin-runtime',
+  '@oktis-works/theme-builder',
+  '@oktis-works/theme-runtime',
+  '@oktis-works/theme-sdk',
 ] as const;
 
 /**
@@ -615,6 +626,11 @@ export async function scaffoldProject(
         '@oktis-works/worker': appRanges['@oktis-works/worker'],
         '@oktis-works/core': appRanges['@oktis-works/core'],
         '@oktis-works/plugin-runtime': appRanges['@oktis-works/plugin-runtime'],
+        // Theme toolchain: `okcms theme:build` and the compiled-theme plugin
+        // both run from the project, so the ranges are anchored per package.
+        '@oktis-works/theme-builder': appRanges['@oktis-works/theme-builder'],
+        '@oktis-works/theme-runtime': appRanges['@oktis-works/theme-runtime'],
+        '@oktis-works/theme-sdk': appRanges['@oktis-works/theme-sdk'],
       },
       devDependencies: {
         // CLI wrapper (binário `okcms`/`create-okcms`) — anchored on the
@@ -828,6 +844,9 @@ export function validateScaffold(
         if (typeof packageJson.scripts?.[script] !== 'string') errors.push(`missing package script ${script}`);
       }
       if (typeof packageJson.dependencies?.['@oktis-works/core'] !== 'string') errors.push('missing core dependency');
+      for (const name of ['@oktis-works/theme-builder', '@oktis-works/theme-runtime', '@oktis-works/theme-sdk']) {
+        if (typeof packageJson.dependencies?.[name] !== 'string') errors.push(`missing ${name} dependency`);
+      }
       if (typeof packageJson.devDependencies?.['create-okcms'] !== 'string') errors.push('missing CLI devDependency');
     }
   } catch {

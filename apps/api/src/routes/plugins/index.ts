@@ -6,14 +6,52 @@
 // - Só SUPER_ADMIN instala/ativa/desativa/desinstala; TENANT_ADMIN só lê
 // - Operações de vínculo correm em runWithTenantTransaction(tenantId) p/ RLS
 
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { Hono } from 'hono'
-import { pluginService, syncEnabledPlugins, ensureTenantPluginsLoaded, getPluginsRuntimeState, getPluginAdminExtensions } from '@oktis-works/core'
+import { pluginService, syncEnabledPlugins, ensureTenantPluginsLoaded, getPluginsRuntimeState, getPluginAdminExtensions, resolveExtensionDirectory } from '@oktis-works/core'
 import { authMiddleware, requirePermission, userHasPermission } from '../../middleware/auth.js'
 import { runWithTenantTransaction } from '@oktis-works/database'
 import type { PluginManifest } from '@oktis-works/types'
 import { emptyAdminExtensionsState, isPluginActive, manifestAdminAsState, mergePluginAdminState } from './extensions.js'
 
 const plugins = new Hono()
+
+const SAFE_PLUGIN_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+
+/**
+ * GET /plugins/:name/admin-bundle — ESM bundle of a plugin's admin components.
+ *
+ * Public and read-only on purpose: the Admin is published pre-built, so it
+ * loads plugin components with a dynamic `import()` of this URL, and a module
+ * request cannot carry credentials across origins. The response exposes only
+ * `dist/admin/index.js` (code the plugin already ships), never the plugin
+ * sources or configuration.
+ *
+ * Registered BEFORE the auth middleware that guards the rest of the router.
+ */
+plugins.get('/:name/admin-bundle', (c) => {
+  const name = c.req.param('name')
+  if (!SAFE_PLUGIN_NAME_RE.test(name) || name.includes('..')) {
+    return c.json({ error: 'Invalid plugin name' }, 400)
+  }
+  const bundle = join(resolveExtensionDirectory('plugin'), name, 'dist', 'admin', 'index.js')
+  if (!existsSync(bundle)) {
+    return c.json(
+      {
+        error: 'Plugin admin bundle not found',
+        plugin: name,
+        hint: `okcms plugin:build --name ${name}`,
+      },
+      404
+    )
+  }
+  return c.body(readFileSync(bundle, 'utf-8'), 200, {
+    'Content-Type': 'text/javascript; charset=utf-8',
+    // Short cache: reinstalling a plugin must be visible without a hard reload.
+    'Cache-Control': 'public, max-age=60',
+  })
+})
 
 plugins.use('*', authMiddleware)
 

@@ -22,10 +22,11 @@ interface MediaOperation {
   options: Record<string, unknown>;
 }
 
-/** Mesmo contrato do storage da API: UPLOAD_DIR (default "uploads" relativo ao cwd). */
+/** Mesmo contrato do storage da API: UPLOAD_DIR (default `.data/storage` no projeto). */
 function getUploadDir(): string {
-  const dir = process.env['UPLOAD_DIR'] ?? 'uploads';
-  return isAbsolute(dir) ? dir : resolve(process.cwd(), dir);
+  const dir = process.env['UPLOAD_DIR'] ?? '.data/storage';
+  const base = process.env['OKCMS_PROJECT_DIR'] ?? process.cwd();
+  return isAbsolute(dir) ? dir : resolve(base, dir);
 }
 
 /** Mesmo saneamento do storage da API: <tenant>/<uuid>.<ext>. */

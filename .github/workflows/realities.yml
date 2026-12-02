@@ -1,0 +1,47 @@
+name: Realities Matrix
+
+# Executes the three realities the product must work in:
+#   A — this monorepo (build + okcms start + health checks)
+#   B — a scaffolded project in development (init + install + okcms dev)
+#   C — a scaffolded project in production (docker stack)
+#
+# On demand only: B and C install packages and start containers, which is too
+# heavy (and too dependent on Docker) to gate every pull request. The cheap
+# regressions are covered by the `guards` job in ci.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: 'Scenario to run (a, b, c or all)'
+        required: false
+        default: 'a'
+  schedule:
+    # Weekly drift check for the scaffolded realities.
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    name: Realities ${{ github.event.inputs.scenario || 'a' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-project
+
+      - name: Build
+        run: bun run build
+
+      - name: Run the matrix
+        run: node scripts/realities-matrix.mjs --scenario "${{ github.event.inputs.scenario || 'a' }}" --skip-build
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: realities-report
+          path: .e2e-logs/realities-*.json
+          if-no-files-found: ignore

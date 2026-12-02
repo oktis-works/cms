@@ -1,6 +1,6 @@
 {
   "name": "@oktis-works/worker",
-  "version": "0.8.25",
+  "version": "0.8.26",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -18,8 +18,8 @@
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
   "dependencies": {
-    "@oktis-works/core": "^1.0.15",
-    "@oktis-works/config": "^3.0.0",
+    "@oktis-works/core": "^1.0.23",
+    "@oktis-works/config": "^3.1.2",
     "@oktis-works/database": "^1.0.3",
     "@oktis-works/types": "^1.0.3",
     "bullmq": "5.0.0",

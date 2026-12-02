@@ -119,6 +119,26 @@ if (existsSync(readmePath)) {
 }
 
 // ---------------------------------------------------------------------------
+// 4. README.pt-BR.md — mesmo título (o arquivo existia com v1.0.4 congelado)
+// ---------------------------------------------------------------------------
+const readmePtPath = join(ROOT, 'README.pt-BR.md');
+if (existsSync(readmePtPath)) {
+  const content = readFileSync(readmePtPath, 'utf8');
+  const match = content.match(/^# OkCMS v([^\n]+)/m);
+  if (!match) {
+    errors.push('README.pt-BR.md: título "# OkCMS v..." não encontrado');
+  } else if (match[1] !== version) {
+    if (write) {
+      const updated = content.replace(/^# OkCMS v[^\n]+/m, `# OkCMS v${version}`);
+      writes.push({ path: readmePtPath, label: 'README.pt-BR.md (título)', detail: `v${match[1]} → v${version}` });
+      writeFileSync(readmePtPath, updated);
+    } else {
+      errors.push(`README.pt-BR.md título: v${match[1]} (esperado v${version})`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // relatório
 // ---------------------------------------------------------------------------
 if (errors.length) {

@@ -4,15 +4,21 @@ on:
   push:
     branches:
       - 'release/**'
+  # Re-runnable without a push: `gh workflow run create-release-pr.yml --ref release/vX.Y.Z`.
+  # Useful after a PR is closed or a release branch is force-updated.
+  workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   create-pr:
     name: Create Pull Request to main
     runs-on: ubuntu-latest
+    env:
+      HAS_PR_TOKEN: ${{ secrets.RELEASE_PR_TOKEN != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -96,6 +102,35 @@ jobs:
           echo "pr_url=https://github.com/${{ github.repository }}/pull/$number" >> "$GITHUB_OUTPUT"
           echo "::notice::Created release PR #${number}: ${{ github.event.repository.html_url }}/pull/${number}"
           echo "pr_url=https://github.com/${{ github.repository }}/pull/${number}" >> "$GITHUB_STEP_SUMMARY"
+
+      # Degraded mode (no RELEASE_PR_TOKEN): the PR belongs to
+      # github-actions[bot], so neither `opened` nor `synchronize` starts CI —
+      # the release would sit with no checks at all. `workflow_dispatch` is the
+      # one event GITHUB_TOKEN may fire, so the workflow that opened the PR
+      # also starts CI on it. With a PAT configured the pull_request event does
+      # this on its own and this step stays out of the way.
+      - name: Start CI on the release branch (degraded mode)
+        if: steps.create-pr.outputs.pr_number != '' && env.HAS_PR_TOKEN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          # A run attached to the PR is what the reviewer sees; a dispatched run
+          # covers the degraded case where no pull_request run exists at all.
+          # Never start a second run for the same commit: two runs for one SHA
+          # fight over the same checks and one of them ends up cancelled.
+          for _ in $(seq 1 6); do
+            existing=$(gh run list --workflow ci.yml --commit "$sha" --json databaseId -q 'length')
+            if [ "$existing" != "0" ]; then
+              echo "::notice::CI is already running for $sha; not dispatching a duplicate."
+              exit 0
+            fi
+            sleep 10
+          done
+          gh workflow run ci.yml --ref "${{ github.ref_name }}"
+          echo "::notice::Dispatched CI on ${{ github.ref_name }} (RELEASE_PR_TOKEN is not configured)."
+          echo "CI dispatched on \`${{ github.ref_name }}\` (degraded mode: \`RELEASE_PR_TOKEN\` is not set)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Print PR summary
         if: steps.create-pr.outputs.pr_url != ''
