@@ -1,5 +1,15 @@
 # @oktis-works/cms
 
+## 2.2.10
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.14
+  - @oktis-works/core@1.0.22
+  - @oktis-works/theme-builder@1.0.17
+  - @oktis-works/theme-runtime@1.0.15
+
 ## 2.2.9
 
 ### Patch Changes
