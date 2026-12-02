@@ -341,6 +341,26 @@ jobs:
         run: bun run check:changelog-and-changeset
 
   # ============================================================
+  # Step 6.1: Runtime guards (cheap, no build)
+  # Guards for fixed regressions: local app launching, project anchor,
+  # scaffold theme toolchain, plugin build entry point.
+  # ============================================================
+  guards:
+    name: Guards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-project
+      - name: Runtime guards
+        run: >-
+          bunx vitest run
+          packages/cli/src/runtime-guards.test.ts
+          packages/cli/src/project-context.test.ts
+          packages/cli/src/app-command.test.ts
+          packages/cli/src/plugin-build.test.ts
+          apps/admin/src/ext/slots.test.ts
+
+  # ============================================================
   # Step 7: Dry-run Publish on PR (validates publish without publishing)
   # ============================================================
   dry-run-publish:
