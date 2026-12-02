@@ -1,8 +1,31 @@
 name: Publish on PR Merge
 
-# Disparado APENAS quando PR é mergeado na main
-# Branch protection garante que checks (Tests/Typecheck/Lint/Audit) já passaram
-# Envia tag vazio para publish.yml fazer checkout de main (refs/heads/main)
+# Disparado APENAS quando PR é mergeado na main.
+# Branch protection garante que checks (Tests/Typecheck/Lint/Audit) já passaram.
+# Envia tag vazio para publish.yml fazer checkout de main (refs/heads/main).
+#
+# NO VERSION GATE (decision: option A).
+#
+# Every merge to main dispatches the publish workflow. publish.yml is
+# idempotent: for each non-private package it checks the registry and skips
+# any version that is already there, then verifies the final state. A
+# docs-only or chore-only merge therefore publishes nothing and costs only CI
+# minutes.
+#
+# The previous implementation gated the dispatch on "did any package.json
+# change vs HEAD~1". That gate never worked: actions/checkout defaults to
+# fetch-depth: 1, so HEAD~1 does not exist in the runner's clone; `git diff`
+# exited 128 with "fatal: bad revision 'HEAD~1'", the error was swallowed by
+# `2>/dev/null ... || true`, the file list came back empty, and the job
+# reported `No package.json changed vs HEAD~1; publish skipped.` with a green
+# status. Consequence: every release after v2.2.3 was silently dropped --
+# npm stayed at @oktis-works/cms 2.2.3 and @oktis-works/validation 1.0.11
+# (CMS_VERSION = '2.2.3') while the product was 2.2.5.
+#
+# Rule: never gate a publish on a comparison that can fail silently. If a gate
+# is ever reintroduced, it must derive its base from the pull_request payload
+# (base.sha / merge_commit_sha), fetch those SHAs explicitly, and fail the job
+# when the comparison cannot be performed.
 
 on:
   pull_request:
@@ -19,43 +42,11 @@ jobs:
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Extract version from package.json
-        id: version
-        run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
-
-      # Gate: only run the publish chain when a package version actually
-      # advanced. Merging docs/chores/workflow fixes must not trigger npm
-      # publishes (RC-3). Compare each package.json against HEAD~1 (the commit
-      # before the squash/rebase merge).
-      - name: Check if any package version advanced
-        id: version-check
-        run: |
-          set -euo pipefail
-          git fetch origin main --depth=1
-          changed=$(git diff --name-only HEAD~1 HEAD -- '**/package.json' 2>/dev/null | grep -v '^packages/cli/src/generated/' || true)
-          if [ -z "$changed" ]; then
-            echo "advance=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No package.json changed vs HEAD~1; publish skipped."
-            exit 0
-          fi
-          advance=false
-          for f in $changed; do
-            old=$(git show HEAD~1:"$f" 2>/dev/null | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).version)}catch{console.log('')}})") || echo ''
-            new=$(node -e "console.log(require('./$f').version)" 2>/dev/null || echo '')
-            if [ "$old" != "$new" ] && [ -n "$new" ]; then
-              echo "Version advanced: $f ($old -> $new)"
-              advance=true
-            fi
-          done
-          echo "advance=$advance" >> "$GITHUB_OUTPUT"
-
       - name: Trigger publish workflow
-        if: steps.version-check.outputs.advance == 'true'
         uses: peter-evans/repository-dispatch@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           event-type: publish-release
-          client-payload: '{"tag": "", "sha": "${{ github.sha }}", "version": "${{ steps.version.outputs.version }}"}'
+          # Empty tag = publish from main. `sha` records the merge commit that
+          # caused this dispatch, so the run can be traced back to the PR.
+          client-payload: '{"tag": "", "sha": "${{ github.event.pull_request.merge_commit_sha }}"}'
