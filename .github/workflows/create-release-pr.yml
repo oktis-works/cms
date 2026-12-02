@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - 'release/**'
+  # Re-runnable without a push: `gh workflow run create-release-pr.yml --ref release/vX.Y.Z`.
+  # Useful after a PR is closed or a release branch is force-updated.
+  workflow_dispatch:
 
 permissions:
   contents: write
