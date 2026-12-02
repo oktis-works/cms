@@ -22,6 +22,10 @@ const TARGETS = {
   '@oktis-works/worker': 'apps/worker',
   '@oktis-works/core': 'packages/core',
   '@oktis-works/plugin-runtime': 'packages/plugin-runtime',
+  // Theme toolchain: the scaffolded project builds its own themes.
+  '@oktis-works/theme-builder': 'packages/theme-builder',
+  '@oktis-works/theme-runtime': 'packages/theme-runtime',
+  '@oktis-works/theme-sdk': 'packages/theme-sdk',
   '@oktis-works/cms': 'packages/cli',
   // Unscoped wrapper that ships the `okcms` binary. Versioned independently
   // from the product (1.x while @oktis-works/cms is 2.x).

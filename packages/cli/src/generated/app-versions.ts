@@ -9,6 +9,9 @@ export const APP_VERSIONS: Record<string, string> = {
   '@oktis-works/worker': '0.8.25',
   '@oktis-works/core': '1.0.22',
   '@oktis-works/plugin-runtime': '0.8.6',
+  '@oktis-works/theme-builder': '1.0.17',
+  '@oktis-works/theme-runtime': '1.0.15',
+  '@oktis-works/theme-sdk': '1.0.15',
   '@oktis-works/cms': '2.2.10',
   'create-okcms': '1.0.7',
 };

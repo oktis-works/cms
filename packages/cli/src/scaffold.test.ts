@@ -367,6 +367,9 @@ describe('scaffoldProject', () => {
       '@oktis-works/worker',
       '@oktis-works/core',
       '@oktis-works/plugin-runtime',
+      '@oktis-works/theme-builder',
+      '@oktis-works/theme-runtime',
+      '@oktis-works/theme-sdk',
     ]) {
       expect(pkg.dependencies[name]).toBe(appRangeFor(APP_VERSIONS[name]!));
     }
@@ -480,6 +483,9 @@ describe('scaffoldProject', () => {
       '@oktis-works/worker': '../../../apps/worker/package.json',
       '@oktis-works/core': '../../../packages/core/package.json',
       '@oktis-works/plugin-runtime': '../../../packages/plugin-runtime/package.json',
+      '@oktis-works/theme-builder': '../../../packages/theme-builder/package.json',
+      '@oktis-works/theme-runtime': '../../../packages/theme-runtime/package.json',
+      '@oktis-works/theme-sdk': '../../../packages/theme-sdk/package.json',
       '@oktis-works/cms': '../../../packages/cli/package.json',
       'create-okcms': '../../../packages/create-okcms/package.json',
     };
