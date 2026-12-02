@@ -238,6 +238,13 @@ module.exports.register = function register(api) {
 
 ## 4. Componentes Admin (SolidJS)
 
+> **Build obrigatório:** depois de instalar o plugin, rode `okcms plugin:build --name <plugin>`.
+> O Admin é publicado pré-compilado, então o alias `@/plugins/*` só existe em desenvolvimento
+> no monorepo. O build gera `plugins/<plugin>/dist/admin/index.js` (ESM autocontido, cada
+> componente exportado pelo nome do arquivo) e a API o serve em
+> `GET /api/v1/plugins/<plugin>/admin-bundle`. Componentes precisam ser autocontidos — não
+> leem estado do Admin. Sem o build, a slot mostra o fallback `⚙ componentId`.
+
 ### 4.1 Componente de Configuração (`adminComponentPath`)
 
 Usado na tela **Custom Fields > Novo/Editar Grupo** quando o usuário seleciona o tipo.

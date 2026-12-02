@@ -94,16 +94,23 @@ never provide the command on its own.
 * **Repairing an existing broken project:** `bun add -D create-okcms` (resolves the current
   `1.x` with the `okcms` bin) — `okcms init` never rewrites an existing `package.json`.
 
-## 2.9 — Scaffolded project: vite.config.ts alias and CI range validation
+## 2.9 — Scaffolded project: plugin admin bundles and CI range validation
 
-* **vite.config.ts generation:** `okcms init` writes a `vite.config.ts` at the project root
-  with `resolve.alias['@/plugins'] = path.resolve(__dirname, './plugins')`. This enables
-  plugin admin components (`@/plugins/meu-plugin/admin/components/*.tsx`) to resolve in the
-  scaffolded project's admin build, not just in the monorepo.
-* **`apps/admin/src/ext/slots.tsx`:** `loadPluginComponent()` now uses dynamic `import(path)`
-  with the alias path (e.g. `@/plugins/meijer-field/admin/components/MermaidField.tsx`) instead
-  of `import.meta.glob` fixed to `../../../plugins`. The alias resolves per-project via
-  vite.config.ts (scaffolded) or astro.config.mjs (monorepo dev).
+* **There is no project-root `vite.config.ts`.** An earlier version of this document claimed
+  `okcms init` wrote one with a `@/plugins` alias. It never did, and it could not work: the
+  Admin is published pre-built, so a Vite alias defined in the operator's project cannot
+  affect a bundle compiled months earlier.
+* **Plugin admin components load from a runtime bundle.** `okcms plugin:build [--name <plugin>]`
+  bundles `plugins/<name>/admin/components/*` into `plugins/<name>/dist/admin/index.js` — a
+  self-contained ESM module that exports every component by file basename and imports nothing
+  external (a leftover bare import fails the build). The API serves it at
+  `GET /api/v1/plugins/:name/admin-bundle` (public, read-only, restricted to `dist/admin`), and
+  `apps/admin/src/ext/slots.tsx` imports that URL using the runtime API base published in
+  `<meta name="okcms-api-url">`. The `@/plugins/*` Vite alias in `apps/admin/astro.config.mjs`
+  remains only as the monorepo development path.
+* **Plugins that need a dependency the Admin already ships** (mermaid, for instance) do not
+  need their own install: the builder falls back to the Admin installation when the bundler
+  cannot resolve a bare specifier from the plugin directory.
 * **CI range validation gate:** `scripts/validate-app-ranges.mjs <project-dir>` checks that
   every `@oktis-works/*` and `create-okcms` dependency range in the project's `package.json`
   satisfies the version published on npm. Run in CI on scaffolded projects to catch ETARGET
@@ -125,11 +132,14 @@ never provide the command on its own.
 
 * **The current product version is the root `package.json` version** (private `okcms`), mirrored
   to `CMS_VERSION` and the README title. There is no separate release-registry file.
-* **History lives in `packages/cli/CHANGELOG.md`:** the CLI package is released in lockstep with
-  the product (its version equals the product version, e.g. `2.2.3`), so every product release
-  has a `## X.Y.Z` entry there. Read the top of that file before choosing the next version and
-  never reuse a version that already has an entry — even if that release was aborted. Incident:
-  `2.2.1` already existed, so the following release had to be `2.2.2`.
+* **History lives in `packages/cli/CHANGELOG.md`.** The CLI is versioned by Changesets like every
+  other package, so its version does **not** equal the product version — product `2.2.6` with
+  CLI `2.2.11` is expected and correct (npm already carries `@oktis-works/cms@2.2.10`, and a
+  published version can never be reused or lowered). What must stay aligned is `CMS_VERSION`,
+  not the CLI version. Read the top of `packages/cli/CHANGELOG.md` before choosing the next
+  **package** version, and the root `package.json` before choosing the next **product** version.
+  Never reuse a version that already has an entry — even if that release was aborted (incident:
+  `2.2.1` already existed, so the following release had to be `2.2.2`).
 * **The changelog entry IS the release record:** `bun run version-packages` turns the changeset
   body into the `## X.Y.Z` section. Do not maintain a parallel table of versions; if a release
   needs context (packages shipped, incident, rollback), put it in the changeset body so it lands

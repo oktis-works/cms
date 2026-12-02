@@ -30,6 +30,15 @@ Solid themes; there is no legacy adapter or compatibility fallback.
 An invalid active theme stops rendering with an actionable error. The runtime
 does not synthesize a page from raw content.
 
+## Project context
+
+The CLI resolves the project once and passes it to every process: `cwd` is the project root
+and the environment carries `OKCMS_PROJECT_DIR`, `OKCMS_THEMES_DIR`, `OKCMS_PLUGINS_DIR` and
+`UPLOAD_DIR`. A process started by hand (`bunx @oktis-works/web`) resolves the same way from
+`OKCMS_PROJECT_DIR`, then `okcms.config.json`, then the defaults. A project that declares the
+`@oktis-works/*` packages but has no `okcms.config.json` fails loudly instead of serving an
+empty `themes/` directory.
+
 ## Runtime contract
 
 Every theme must include:
