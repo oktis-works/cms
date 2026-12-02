@@ -1,8 +1,11 @@
 # OkCMS — v2.2.6 Remediation Plan
 
-**Status:** plan only — no code changes in this branch.
+**Status:** implemented on `release/v2.2.6` — each stage landed as its own commit, and the
+`guards` job in §9 fails the PR if a fixed defect returns.
 **Branch:** `release/v2.2.6`, based on `main` at `0ba6167` (`chore(release): v2.2.5`).
-**Product version at the time of writing:** `2.2.5` (root `package.json`, `CMS_VERSION`, `README.md`).
+**Product version:** `2.2.6` (root `package.json`, `CMS_VERSION`, both README titles).
+**Carrier:** `@oktis-works/validation@1.0.15` — ahead of the registry, which still has `1.0.14`
+(`CMS_VERSION = '2.2.5'`); the publish runs on merge to `main`.
 **Language:** English-only, per `AGENTS.md` §7.
 
 ---
@@ -79,6 +82,8 @@ Severity: **P0** blocks a reality, **P1** breaks a feature in at least one reali
 | D-14 | P1 | Documentation asserts behaviour the code does not have (project-root `vite.config.ts` with `@/plugins` alias; plugin component loading) | `AGENTS.md` §2.9; `apps/admin/src/ext/slots.tsx:18`; `PLUGIN.md:55` | docs | 8 |
 | D-15 | — | `okcms update` (upgrading an already-downloaded project) has not been audited; it is the highest-risk long-term path for reality C | not audited | C | 0 (audit) |
 | D-16 | — | Docker reality C not executed: `themes/` + `plugins/` bind mounts shadowing image contents, `--production` install vs. theme build devDeps, blue/green swap | not audited | C | 0 (audit) |
+| D-17 | P0 | The publish gate compared `HEAD~1` against `HEAD` on a depth-1 checkout: git exited 128, the error was swallowed by `2>/dev/null \|\| true`, and every release after 2.2.3 was skipped while the job reported success | `.github/workflows/publish-on-merge.yml`; run `46911326539`; npm stayed at `@oktis-works/cms@2.2.3` | release | 10 |
+| D-18 | P0 | The publish verification step had a bash syntax error (`'${found:-<ausente>}'`): it exited 2 before verifying anything, failing `publish-packages` and skipping `publish-apps` even after every package was published | `.github/workflows/publish.yml:135,248`; run `46918008827` | release | 10 |
 
 D-15 and D-16 are **open questions**, not confirmed defects. They are listed so nobody reads
 "all defects fixed" into a release that never exercised them.
@@ -369,6 +374,33 @@ with `timeout-minutes`).
 
 ---
 
+### Stage 10 — Release pipeline (not in the original plan; discovered while recovering 2.2.5)
+
+**Defects:** D-17, D-18. Two independent bugs in the same commit (`1cc4c08`) meant releases 2.2.4
+and 2.2.5 never reached npm while every run looked green.
+
+**Changes (implemented)**
+- `publish-on-merge.yml`: the version gate is gone. Every merged PR dispatches the publish;
+  `publish.yml` is idempotent (it skips every version already in the registry) and verifies the
+  final state, so a docs-only merge publishes nothing and costs only CI minutes. The payload now
+  records the merge commit SHA.
+- `publish.yml`: the mismatch message closes the parameter expansion, so both verification steps
+  parse (`bash -n` clean). The publish verified `@oktis-works/cms@2.2.10`,
+  `@oktis-works/validation@1.0.14` (`CMS_VERSION = '2.2.5'`), `core`, `config`, `theme-builder`,
+  `theme-runtime` and `theme-sdk` on the recovery dispatch; `web`, `api` and `admin` are published
+  by this release.
+
+**Rule:** never gate a publish on a comparison that can fail silently. If a gate returns, it must
+use `pull_request.base.sha` / `merge_commit_sha`, fetch those SHAs explicitly, and fail the job
+when the comparison cannot be performed.
+
+**Known limitation:** `RELEASE_PR_TOKEN` is not configured, so the automated release PR is created
+by `github-actions[bot]` and its CI run does not start on its own (GitHub does not trigger
+workflows from events created with `GITHUB_TOKEN`). A human push to the release branch starts CI.
+Configuring the secret removes the manual step.
+
+---
+
 ## 5. Execution order and dependencies
 
 ```
@@ -406,14 +438,19 @@ Stage 7 (versions) independent ──► Stage 9 (gates) last, after everything 
 
 ## 7. Release mechanics for this branch
 
-This branch contains **only this document**. No code change, no version bump, no changeset,
-`CMS_VERSION` untouched — nothing here is publishable on its own, so no package release is
-triggered by it. The fixes land as follow-up PRs (one per stage, or grouped 1+2, 3+4, 5,
-6+7, 8+9), each with its own changeset and `CHANGELOG.md` entry per `AGENTS.md` §15.2.
+The whole plan landed here, in one release branch, with a single changeset covering every package
+it touches (`@oktis-works/cms` minor; api, admin, worker, web, config, validation and
+`create-okcms` patch). `bun run version-packages` bumped the packages and wrote the CHANGELOGs;
+the product version was bumped to `2.2.6` and `sync-version` propagated it to four anchors
+(`CMS_VERSION` file, `compatibility.ts`, `README.md`, `README.pt-BR.md`).
 
-Before the actual `2.2.6` release, re-run the full §16.1 sequence and confirm on npm:
-`@oktis-works/validation` ahead of the registry, all package versions unused, and the
-published `dist/compatibility.js` exporting `CMS_VERSION = '2.2.6'`.
+Local gates before the push: `bun run build`, `bun run test:run` (149 files / 1460 tests),
+`bun run typecheck`, `bun run lint` (0 errors), `check:api-drift`, `audit:contracts`,
+`check:provider-matrix`, `check:theme-compat`, `check:i18n`, `check:changelog-and-changeset`.
+
+After the merge, confirm on npm: `@oktis-works/validation@1.0.15` present and its
+`dist/compatibility.js` exporting `CMS_VERSION = '2.2.6'`; `web@1.0.17`, `api@1.0.14` and
+`admin@1.1.4` present (they are the three that were blocked by D-18).
 
 ---
 
