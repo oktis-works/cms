@@ -1,5 +1,13 @@
 # @oktis-works/validation
 
+## 1.0.14
+
+### Patch Changes
+
+- Update CMS_VERSION to 2.2.5
+  
+  The CMS_VERSION constant is updated to match the product version 2.2.5. This is required for extension compatibility validation (plugins/themes check compatibility.okcms against this version).
+
 ## 1.0.13
 
 ### Patch Changes

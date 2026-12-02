@@ -1,5 +1,13 @@
 # @oktis-works/core
 
+## 1.0.22
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.14
+  - @oktis-works/theme-runtime@1.0.15
+
 ## 1.0.21
 
 ### Patch Changes

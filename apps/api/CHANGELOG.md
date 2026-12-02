@@ -1,5 +1,13 @@
 # @oktis-works/api
 
+## 1.0.13
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.14
+  - @oktis-works/core@1.0.22
+
 ## 1.0.12
 
 ### Patch Changes

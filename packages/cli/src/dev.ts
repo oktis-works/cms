@@ -46,6 +46,7 @@ import { join, dirname } from 'node:path';
 
 import {
   COMPOSE_INFRA_FILE,
+  INFRA_PROJECT,
   composeAvailable,
   defaultRunner,
   dockerAvailable,
@@ -711,12 +712,45 @@ export function fillMissingEnv(env: EnvFile, opts: { force?: boolean } = {}): st
 }
 
 /**
+ * Obtém as portas publicadas pelos containers do projeto de infraestrutura (okcms).
+ * Retorna um Set com as portas do host que estão sendo usadas pelos nossos containers.
+ */
+async function getInfraProjectPorts(runner: Runner): Promise<Set<number>> {
+  const ports = new Set<number>();
+  try {
+    // docker ps --filter "label=com.docker.compose.project=okcms" --format "{{.Ports}}"
+    const result = runner('docker', ['ps', '--filter', `label=com.docker.compose.project=${INFRA_PROJECT}`, '--format', '{{.Ports}}'], { timeoutMs: 5000 });
+    if (result.ok) {
+      const lines = result.stdout.trim().split('\n').filter(Boolean);
+      for (const line of lines) {
+        // Formato típico: "127.0.0.1:5432->5432/tcp, 5432/tcp"
+        // Extrair a porta do host (antes de ->)
+        const matches = line.matchAll(/(\d{1,5})(?=->)/g);
+        for (const match of matches) {
+          const portStr = match[1];
+          if (portStr) {
+            const port = parseInt(portStr, 10);
+            if (!isNaN(port)) ports.add(port);
+          }
+        }
+      }
+    }
+  } catch {
+    // Se falhar, retorna set vazio (não bloqueia a verificação normal)
+  }
+  return ports;
+}
+
+/**
  * Verifica se uma porta está disponível e, se não, tenta a próxima porta disponível.
  * Tenta até maxAttempts portas diferentes antes de desistir.
  */
 async function findAvailablePort(startPort: number, runner: Runner): Promise<number> {
+  // Obter portas usadas pelo nosso projeto de infra uma vez
+  const infraPorts = await getInfraProjectPorts(runner);
+
   for (let port = startPort; port < startPort + 100; port++) {
-    const isAvailable = await isPortAvailable(port, runner);
+    const isAvailable = await isPortAvailable(port, runner, infraPorts);
     if (isAvailable) return port;
   }
   // Se nenhuma porta estiver disponível, retornar a porta original e deixar o docker falhar com erro claro
@@ -726,8 +760,15 @@ async function findAvailablePort(startPort: number, runner: Runner): Promise<num
 /**
  * Verifica se uma porta está disponível tentando fazer uma conexão TCP.
  * Se a conexão for recusada, a porta está disponível.
+ * Ignora portas que estão sendo usadas pelos nossos próprios containers do projeto infra.
  */
-async function isPortAvailable(port: number, runner: Runner): Promise<boolean> {
+async function isPortAvailable(port: number, runner: Runner, infraPorts: Set<number>): Promise<boolean> {
+  // Se a porta está sendo usada pelo nosso próprio projeto de infraestrutura,
+  // considerar como disponível (já é nossa)
+  if (infraPorts.has(port)) {
+    return true;
+  }
+
   // Tentar conectar na porta - se recusar, está disponível
   try {
     const result = runner('docker', ['run', '--rm', '--net=host', 'alpine:3.18', 'nc', '-z', 'localhost', port.toString()], { timeoutMs: 2000 });

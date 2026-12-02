@@ -1,5 +1,30 @@
 # @oktis-works/cms
 
+## 2.2.10
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/validation@1.0.14
+  - @oktis-works/core@1.0.22
+  - @oktis-works/theme-builder@1.0.17
+  - @oktis-works/theme-runtime@1.0.15
+
+## 2.2.9
+
+### Patch Changes
+
+- Fix `okcms dev` port detection to recognize project's own containers
+  
+  Previously, `okcms dev` would detect that postgres/redis ports (5432/6379) were "in use" and automatically switch to alternative ports (5433/6380), even when those ports were being used by the project's own docker compose containers. This caused:
+  1. Unnecessary port changes in `.env` (DB_PORT, REDIS_PORT)
+  2. Automatic injection of `DATABASE_URL` into `.env` when it wasn't originally defined
+  3. Confusion when re-running `okcms dev` after `okcms start`
+  
+  The fix modifies `isPortAvailable()` in `packages/cli/src/dev.ts` to check if a port is being used by the project's own infra compose project (`okcms`). If the port is used by our own containers, it's considered "available" (since it's already our infrastructure), preventing unnecessary port changes and DATABASE_URL injection.
+  
+  This ensures that re-running `okcms dev` after `okcms start` (or vice versa) correctly reuses the existing infrastructure without modifying the `.env` file.
+
 ## 2.2.8
 
 ### Patch Changes
