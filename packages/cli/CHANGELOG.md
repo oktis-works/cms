@@ -1,5 +1,18 @@
 # @oktis-works/cms
 
+## 2.2.8
+
+### Patch Changes
+
+- Run `seedDefaultFieldGroups` on every `prepareDb` path (db:migrate, dev, seed) so fresh installs get core-fields-post and core-fields-page groups with title, slug, content, excerpt, etc.
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/core@1.0.21
+  - @oktis-works/theme-runtime@1.0.14
+  - @oktis-works/validation@1.0.13
+  - @oktis-works/theme-builder@1.0.16
+
 ## 2.2.7
 
 ### Patch Changes

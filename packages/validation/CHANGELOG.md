@@ -1,5 +1,11 @@
 # @oktis-works/validation
 
+## 1.0.13
+
+### Patch Changes
+
+- Support legacy `options` key (used by seeded core field groups) alongside canonical `choices` key in both server (`choice.ts`) and client (`client-validate.ts`) validation. Add regression test `choice.test.ts`.
+
 ## 1.0.12
 
 ### Patch Changes

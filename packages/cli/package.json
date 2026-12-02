@@ -1,6 +1,6 @@
 {
   "name": "@oktis-works/cms",
-  "version": "2.2.7",
+  "version": "2.2.8",
   "private": false,
   "type": "module",
   "main": "./dist/index.js",

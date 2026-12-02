@@ -1,5 +1,15 @@
 # @oktis-works/core
 
+## 1.0.21
+
+### Patch Changes
+
+- Parse `field_definitions.config` JSON string returned by postgres.js (jsonb column not auto-parsed for this specific table) to ensure validation and admin UI work correctly.
+- Updated dependencies
+- Updated dependencies
+  - @oktis-works/theme-runtime@1.0.14
+  - @oktis-works/validation@1.0.13
+
 ## 1.0.20
 
 ### Patch Changes

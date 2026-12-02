@@ -1,5 +1,14 @@
 # @oktis-works/theme-runtime
 
+## 1.0.14
+
+### Patch Changes
+
+- Fix `loadThemeCatalog`: skip chain fallbacks (_shared, default) that lack theme.json on disk; throw only when active theme (chain[0]) is missing. Add regression tests.
+- Updated dependencies
+  - @oktis-works/validation@1.0.13
+  - @oktis-works/theme-sdk@1.0.14
+
 ## 1.0.13
 
 ### Patch Changes
