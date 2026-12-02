@@ -17,8 +17,6 @@ jobs:
   create-pr:
     name: Create Pull Request to main
     runs-on: ubuntu-latest
-    env:
-      HAS_PR_TOKEN: ${{ secrets.RELEASE_PR_TOKEN != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -26,19 +24,6 @@ jobs:
       - name: Get version
         id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
-
-      # Resolve the token used to create the PR. `github.token` attributes the
-      # pull_request event to github-actions[bot], which holds the CI run as
-      # `action_required` (RC-1). A dedicated RELEASE_PR_TOKEN (App/PAT with
-      # Contents read + Pull requests write) makes the run start immediately.
-      - name: Resolve PR token
-        id: token
-        env:
-          HAS_TOKEN: ${{ secrets.RELEASE_PR_TOKEN != '' }}
-        run: |
-          if [ "$HAS_TOKEN" != "true" ]; then
-            echo "::warning::RELEASE_PR_TOKEN is not set; the PR will be created as github-actions[bot] and its CI run will require manual approval (degraded mode)."
-          fi
 
       # `gh pr create --label` aborts the whole call when the label is missing.
       # Create the label up front so the PR always opens. `|| true` is kept
@@ -81,7 +66,7 @@ jobs:
         id: create-pr
         if: steps.guard.outputs.release == 'true'
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           existing=$(gh pr list --head "${{ github.ref_name }}" --base main --state open --json number -q '.[0].number')
@@ -95,7 +80,7 @@ jobs:
             --base main \
             --head "${{ github.ref_name }}" \
             --title "chore(release): v${{ steps.version.outputs.version }} — release branch ${{ github.ref_name }}" \
-            --body "Auto-created release PR for v${{ steps.version.outputs.version }}. Merge PR into main to trigger the automated publish via publish-on-merge.yml." \
+            --body "Auto-created release PR for v${{ steps.version.outputs.version }}. Merge PR into main to trigger the automated publish (publish.yml runs on the push that the merge creates in main)." \
             --label release
           number=$(gh pr view "${{ github.ref_name }}" --json number -q '.number')
           echo "pr_number=$number" >> "$GITHUB_OUTPUT"
@@ -103,21 +88,21 @@ jobs:
           echo "::notice::Created release PR #${number}: ${{ github.event.repository.html_url }}/pull/${number}"
           echo "pr_url=https://github.com/${{ github.repository }}/pull/${number}" >> "$GITHUB_STEP_SUMMARY"
 
-      # Degraded mode (no RELEASE_PR_TOKEN): the PR belongs to
-      # github-actions[bot], so neither `opened` nor `synchronize` starts CI —
-      # the release would sit with no checks at all. `workflow_dispatch` is the
-      # one event GITHUB_TOKEN may fire, so the workflow that opened the PR
-      # also starts CI on it. With a PAT configured the pull_request event does
-      # this on its own and this step stays out of the way.
-      - name: Start CI on the release branch (degraded mode)
-        if: steps.create-pr.outputs.pr_number != '' && env.HAS_PR_TOKEN != 'true'
+      # The PR is opened with `github.token`, so it belongs to
+      # github-actions[bot] and neither `opened` nor `synchronize` starts CI on
+      # it (events created with GITHUB_TOKEN never trigger workflows). No PAT is
+      # required: `workflow_dispatch` is the one event GITHUB_TOKEN may fire, so
+      # the workflow that opened the PR also starts CI on it. Pushes made by a
+      # human to the same branch do trigger `pull_request` on their own.
+      - name: Start CI on the release branch
+        if: steps.create-pr.outputs.pr_number != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sha=$(git rev-parse HEAD)
           # A run attached to the PR is what the reviewer sees; a dispatched run
-          # covers the degraded case where no pull_request run exists at all.
+          # covers the case where no pull_request run exists at all.
           # Never start a second run for the same commit: two runs for one SHA
           # fight over the same checks and one of them ends up cancelled.
           for _ in $(seq 1 6); do
@@ -129,8 +114,8 @@ jobs:
             sleep 10
           done
           gh workflow run ci.yml --ref "${{ github.ref_name }}"
-          echo "::notice::Dispatched CI on ${{ github.ref_name }} (RELEASE_PR_TOKEN is not configured)."
-          echo "CI dispatched on \`${{ github.ref_name }}\` (degraded mode: \`RELEASE_PR_TOKEN\` is not set)." >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::Dispatched CI on ${{ github.ref_name }}."
+          echo "CI dispatched on \`${{ github.ref_name }}\`." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Print PR summary
         if: steps.create-pr.outputs.pr_url != ''

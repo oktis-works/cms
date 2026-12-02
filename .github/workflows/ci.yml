@@ -6,7 +6,8 @@ on:
   # `workflow_dispatch` and `repository_dispatch` are the only events a workflow
   # may fire with GITHUB_TOKEN. create-release-pr.yml uses this to start CI on
   # the release PR it just opened: a pull_request event attributed to
-  # github-actions[bot] starts nothing (see RELEASE_PR_TOKEN in that workflow).
+  # github-actions[bot] starts nothing, so the workflow that opens the release
+  # PR also dispatches CI on it (see create-release-pr.yml).
   workflow_dispatch:
 
 # Somente o job trigger-publish precisa de contents: write (repository-dispatch).

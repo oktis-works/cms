@@ -7,12 +7,26 @@ name: Publish to npm
 #     e permitir EXPLICITAMENTE a ação "npm publish"
 #     (configs criadas após 03/09/2026 vêm só com "npm stage publish").
 # Disparado por:
-#   • repository_dispatch (publish-release) — CI trigger-publish após tag ou push em main
-#   NÃO use push:branches[main] — causaria publish duplicado no merge de PR
+#   • push em `main` — todo merge de PR publica. `push` é o evento mais
+#     confiável do Actions: é entregue para qualquer push, inclusive merge
+#     feito pela UI, e não depende de nenhum token (GITHUB_TOKEN basta).
+#     A antiga cadeia `publish-on-merge.yml → repository_dispatch` foi
+#     removida: ela não disparava em merges feitos pela interface e deixou
+#     releases inteiras sem publicar.
+#   • repository_dispatch (publish-release) — mantido para reexecução
+#     programática.
+#   • workflow_dispatch — recuperação manual após falha ou evento perdido.
+#
+# Publicar em todo merge é seguro porque o publish é idempotente: cada
+# pacote já presente no registry naquela versão é pulado e a verificação
+# final compara versão exata com o registry.
 
 on:
+  push:
+    branches: [main]
   repository_dispatch:
     types: [publish-release]
+  workflow_dispatch:
 
 permissions:
   contents: read
