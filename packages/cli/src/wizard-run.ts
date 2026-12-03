@@ -63,12 +63,25 @@ export const defaultSpawn: SpawnFn = (command, args, cwd) =>
     // terminal em foreground). Sem isto, o Ctrl+C mataria os dois.
     process.once('SIGINT', onSigint);
 
-    child.on('error', () => {
+    const cleanup = (): void => {
       process.removeListener('SIGINT', onSigint);
+      // Ensure terminal raw mode is disabled after child exits to prevent
+      // "setRawMode failed with errno: 5" when wizard resumes.
+      try {
+        if (process.stdin.isTTY && typeof process.stdin.setRawMode === 'function') {
+          process.stdin.setRawMode(false);
+        }
+      } catch {
+        // Ignore errors - terminal might not support raw mode
+      }
+    };
+
+    child.on('error', () => {
+      cleanup();
       resolvePromise({ code: 127, interrupted: false });
     });
     child.on('close', (code, signal) => {
-      process.removeListener('SIGINT', onSigint);
+      cleanup();
       const bySignal = signal === 'SIGINT' || signal === 'SIGTERM';
       resolvePromise({ code: code ?? (bySignal ? 130 : 1), interrupted: interrupted || bySignal });
     });

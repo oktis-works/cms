@@ -1,5 +1,35 @@
 # @oktis-works/web
 
+## 1.0.18
+
+### Patch Changes
+
+- fix: resolve wizard Ctrl+C raw mode error and theme assets 404
+  
+  ### @oktis-works/cms (packages/cli)
+  - **wizard-run.ts**: Disable stdin raw mode after child process exits to prevent
+    `setRawMode failed with errno: 5` when wizard resumes after Ctrl+C interrupts
+    a long-running command (dev, start, init, etc.)
+  - **theme-dev.ts**: Verify theme source files exist before starting watcher; check
+    build manifest and assets after initial build; log warnings if assets are missing
+  
+  ### @oktis-works/web (apps/web)
+  - **index.ts**: Fix double `dist/` prefix in `declaredBuildAsset` check that caused
+    theme assets (theme.css, entry.js, client bundles) to return 404. The build
+    manifest entries already include the `dist/` prefix, but the check was
+    prepending another `dist/`, making it `dist/dist/.versions/...` which never
+    matched.
+
+## 1.0.18
+
+### Patch Changes
+
+- Fix theme assets 404: remove double `dist/` prefix in `declaredBuildAsset` check
+  that caused theme assets (theme.css, entry.js, client bundles) to return 404.
+  The build manifest entries already include the `dist/` prefix, but the check
+  was prepending another `dist/`, making it `dist/dist/.versions/...` which
+  never matched.
+
 ## 1.0.17
 
 ### Patch Changes

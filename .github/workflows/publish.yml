@@ -136,12 +136,12 @@ jobs:
             private=$(node -p "require('./$pkg_path').private === true")
             [ "$private" = "true" ] && continue
             # Compare the exact version, not `latest` (latest may be ahead for
-            # reasons unrelated to this release). Retry 3x for registry propagation.
+            # reasons unrelated to this release). Retry 5x for registry propagation.
             found=""
-            for attempt in 1 2 3; do
+            for attempt in 1 2 3 4 5; do
               found=$(npm view "$name@$version" version 2>/dev/null || true)
               [ -n "$found" ] && break
-              sleep $((attempt * 10))
+              sleep $((attempt * 30))
             done
             if [ "$found" = "$version" ]; then
               echo "✓ $name@$version"
@@ -251,10 +251,10 @@ jobs:
             private=$(node -p "require('./$pkg_path').private === true")
             [ "$private" = "true" ] && continue
             found=""
-            for attempt in 1 2 3; do
+            for attempt in 1 2 3 4 5; do
               found=$(npm view "$name@$version" version 2>/dev/null || true)
               [ -n "$found" ] && break
-              sleep $((attempt * 10))
+              sleep $((attempt * 30))
             done
             if [ "$found" = "$version" ]; then
               echo "✓ $name@$version"

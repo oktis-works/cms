@@ -664,7 +664,7 @@ async function main() {
     const build = readThemeBuild(join(themesRoot, themeName ?? ''));
     const declaredBuildAsset = Boolean(
       build &&
-      [build.entry, ...build.styles, ...Object.values(build.client)].includes(`dist/${assetPath}`)
+      [build.entry, ...build.styles, ...Object.values(build.client)].includes(assetPath)
     );
     if (assetPath.startsWith('dist/.versions/') && !declaredBuildAsset) {
       return c.notFound();
