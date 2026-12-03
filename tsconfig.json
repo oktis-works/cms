@@ -23,7 +23,20 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@oktis-works/*": ["packages/*/dist"]
+      "@oktis-works/cms": ["packages/cms/src"],
+      "@oktis-works/validation": ["packages/cms/src/sdk/validation"],
+      "@oktis-works/types": ["packages/cms/src/sdk/types"],
+      "@oktis-works/plugin-sdk": ["packages/cms/src/sdk/plugin"],
+      "@oktis-works/ui": ["packages/cms/src/admin/ui"],
+      "@oktis-works/plugin-runtime": ["packages/cms/src/server/modules/plugins/runtime"],
+      "@oktis-works/core": ["packages/cms/src/server/modules"],
+      "@oktis-works/database": ["packages/cms/src/server/db"],
+      "@oktis-works/config": ["packages/cms/src/server/config"],
+      "@oktis-works/auth": ["packages/cms/src/server/modules/auth"],
+      "@oktis-works/theme-builder": ["packages/cms/src/cli/theme-builder"],
+      "@oktis-works/theme-runtime": ["packages/cms/src/server/modules/themes/runtime"],
+      "@oktis-works/theme-sdk": ["packages/cms/src/sdk/theme"],
+      "@oktis-works/api-client": ["packages/cms/src/sdk/api-client"]
     }
   },
   "exclude": ["node_modules", "dist", "**/*.astro"]

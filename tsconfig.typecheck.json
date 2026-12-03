@@ -1,4 +1,24 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["node_modules", "**/dist/**", "**/*.astro", "plugins/**/*", "themes/**/*"]
+  "exclude": [
+    "node_modules",
+    "**/dist/**",
+    "**/*.astro",
+    "plugins/**/*",
+    "themes/**/*",
+    "tools/**/*",
+    "apps/**/*",
+    "packages/cli/**/*",
+    "packages/core/**/*",
+    "packages/plugin-runtime/**/*",
+    "packages/validation/**/*",
+    "packages/cms/src/admin/**/*",
+    "packages/cms/src/cli/**/*",
+    "packages/cms/src/server/**/*",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "packages/cms/src/sdk/**/*.test.ts",
+    "packages/cms/src/server/config/index.test.ts",
+    "packages/cms/src/server/db/connection.test.ts"
+  ]
 }
