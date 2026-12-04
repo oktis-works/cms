@@ -9,14 +9,15 @@
 export const DEFAULT_THEME_FILES: Record<string, string> = {
   "404.tsx": `export default function NotFound() {
   return (
-    <main className="site error-404">
+    <main class="site error-404">
       <h1>404</h1>
       <h2>Page Not Found</h2>
       <p>Sorry, we couldn't find the page you're looking for.</p>
-      <a href="/" className="btn btn-primary">Go Home</a>
+      <a href="/" class="btn btn-primary">Go Home</a>
     </main>
   );
-}`,
+}
+`,
   "CHANGELOG.md": `# okcms-theme-default
 
 ## 1.0.0
@@ -25,7 +26,8 @@ export const DEFAULT_THEME_FILES: Record<string, string> = {
 
 - Align the bundled default theme package with the React/Solid Theme SDK bridge release.
 `,
-  "archive.tsx": `import type { ThemePageData } from '@oktis-works/theme-sdk';
+  "archive.tsx": `import { For } from 'solid-js';
+import type { ThemePageData } from '@oktis-works/cms/sdk/theme';
 
 function itemUrl(item: Record<string, unknown>): string {
   return typeof item.url === 'string' && item.url ? item.url : \`/\${String(item.slug ?? '')}\`;
@@ -40,32 +42,37 @@ function formatDate(value: string, timezone?: string, language?: string): string
   return new Intl.DateTimeFormat(language || 'en', { dateStyle: 'medium', timeZone: timezone || 'UTC' }).format(new Date(value));
 }
 
-export default function Archive({ page, site, items }: ThemePageData) {
+export default function Archive(props: ThemePageData) {
+  const page = props.page;
+  const site = props.site;
+  const items = props.items as Record<string, unknown>[];
   return (
-    <main className="site archive">
-      <header className="archive-header">
-        <div className="container">
-          <h1 className="archive-title">{page.title}</h1>
-          {page.excerpt && <p className="archive-description">{page.excerpt}</p>}
+    <main class="site archive">
+      <header class="archive-header">
+        <div class="container">
+          <h1 class="archive-title">{page.title}</h1>
+          {page.excerpt && <p class="archive-description">{page.excerpt}</p>}
         </div>
       </header>
-      <div className="container">
-        <section className="posts">
-          <div className="posts-grid">
-            {items.map((item) => (
-              <article className="post-card" key={String(item.slug)}>
-                <div className="post-card__content">
-                  <div className="post-card__header">
-                    <time className="post-card__date">{itemDate(item) ? formatDate(itemDate(item)!, site.timezone, site.language) : ''}</time>
+      <div class="container">
+        <section class="posts">
+          <div class="posts-grid">
+            <For each={items}>
+              {(item) => (
+                <article class="post-card">
+                  <div class="post-card__content">
+                    <div class="post-card__header">
+                      <time class="post-card__date">{itemDate(item) ? formatDate(itemDate(item)!, site.timezone, site.language) : ''}</time>
+                    </div>
+                    <h2 class="post-card__title">
+                      <a href={itemUrl(item)}>{String(item.title ?? '')}</a>
+                    </h2>
+                    {item.excerpt ? <p class="post-card__excerpt">{String(item.excerpt)}</p> : null}
+                    <a href={itemUrl(item)} class="btn btn-outline">Read More</a>
                   </div>
-                  <h2 className="post-card__title">
-                    <a href={itemUrl(item)}>{String(item.title ?? '')}</a>
-                  </h2>
-                  {item.excerpt ? <p className="post-card__excerpt">{String(item.excerpt)}</p> : null}
-                  <a href={itemUrl(item)} className="btn btn-outline">Read More</a>
-                </div>
-              </article>
-            ))}
+                </article>
+              )}
+            </For>
           </div>
         </section>
       </div>
@@ -1065,7 +1072,8 @@ export default function Archive({ page, site, items }: ThemePageData) {
   }
 }
 `,
-  "home.tsx": `import type { ThemePageData } from '@oktis-works/theme-sdk';
+  "home.tsx": `import { For } from 'solid-js';
+import type { ThemePageData } from '@oktis-works/cms/sdk/theme';
 
 function itemUrl(item: Record<string, unknown>): string {
   return typeof item.url === 'string' && item.url ? item.url : \`/\${String(item.slug ?? '')}\`;
@@ -1080,51 +1088,55 @@ function formatDate(value: string, timezone?: string, language?: string): string
   return new Intl.DateTimeFormat(language || 'en', { dateStyle: 'medium', timeZone: timezone || 'UTC' }).format(new Date(value));
 }
 
-export default function Home({ site, items }: ThemePageData) {
+export default function Home(props: ThemePageData) {
+  const site = props.site;
+  const items = props.items as Record<string, unknown>[];
   return (
-    <main className="site">
-      <header className="site-header">
-        <div className="container">
+    <main class="site">
+      <header class="site-header">
+        <div class="container">
           <h1>{site.title}</h1>
           <p>{site.description}</p>
         </div>
       </header>
-      <section className="hero">
-        <div className="hero-content">
+      <section class="hero">
+        <div class="hero-content">
           <h1>Welcome to {site.title}</h1>
-          <p className="hero-subtitle">{site.description || 'A modern CMS built with React and TypeScript.'}</p>
-          <a href="/blog" className="btn btn-primary">Read the Blog</a>
+          <p class="hero-subtitle">{site.description || 'A modern CMS built with Solid and TypeScript.'}</p>
+          <a href="/blog" class="btn btn-primary">Read the Blog</a>
         </div>
       </section>
-      <section className="about-preview">
-        <div className="container">
-          <div className="about-content">
+      <section class="about-preview">
+        <div class="container">
+          <div class="about-content">
             <h2>About This Site</h2>
-            <p>This is the default OkCMS theme, rebuilt with React SSR and island hydration.</p>
-            <a href="/about" className="btn btn-secondary">Learn More</a>
+            <p>This is the default OkCMS theme, built with Solid SSR.</p>
+            <a href="/about" class="btn btn-secondary">Learn More</a>
           </div>
         </div>
       </section>
-      <section className="posts">
-        <div className="container">
-          <header className="section-header">
+      <section class="posts">
+        <div class="container">
+          <header class="section-header">
             <h2>Latest Posts</h2>
           </header>
-          <div className="posts-grid">
-            {items.map((item) => (
-              <article className="post-card" key={String(item.slug)}>
-                <div className="post-card__content">
-                  <div className="post-card__header">
-                  <time className="post-card__date">{itemDate(item) ? formatDate(itemDate(item)!, site.timezone, site.language) : ''}</time>
+          <div class="posts-grid">
+            <For each={items}>
+              {(item) => (
+                <article class="post-card">
+                  <div class="post-card__content">
+                    <div class="post-card__header">
+                      <time class="post-card__date">{itemDate(item) ? formatDate(itemDate(item)!, site.timezone, site.language) : ''}</time>
+                    </div>
+                    <h2 class="post-card__title">
+                      <a href={itemUrl(item)}>{String(item.title ?? '')}</a>
+                    </h2>
+                    {item.excerpt ? <p class="post-card__excerpt">{String(item.excerpt)}</p> : null}
+                    <a href={itemUrl(item)} class="btn btn-outline">Read More</a>
                   </div>
-                  <h2 className="post-card__title">
-                    <a href={itemUrl(item)}>{String(item.title ?? '')}</a>
-                  </h2>
-                  {item.excerpt ? <p className="post-card__excerpt">{String(item.excerpt)}</p> : null}
-                  <a href={itemUrl(item)} className="btn btn-outline">Read More</a>
-                </div>
-              </article>
-            ))}
+                </article>
+              )}
+            </For>
           </div>
         </div>
       </section>
@@ -1132,25 +1144,28 @@ export default function Home({ site, items }: ThemePageData) {
   );
 }
 `,
-  "index.tsx": `import type { ThemePageData } from '@oktis-works/theme-sdk';
+  "index.tsx": `import type { ThemePageData } from '@oktis-works/cms/sdk/theme';
 
-export default function Index({ page, content }: ThemePageData) {
+export default function Index(props: ThemePageData) {
+  const page = props.page;
+  const content = props.content;
   return (
-    <main className="site page">
-      <header className="page-header">
-        <div className="container">
+    <main class="site page">
+      <header class="page-header">
+        <div class="container">
           <h1>{page.title}</h1>
-          {page.excerpt && <p className="page-excerpt">{page.excerpt}</p>}
+          {page.excerpt && <p class="page-excerpt">{page.excerpt}</p>}
         </div>
       </header>
-      <div className="page-content">
-        <div className="container">
-          <div className="entry-content" dangerouslySetInnerHTML={{ __html: String(content.html ?? '') }} />
+      <div class="page-content">
+        <div class="container">
+          <div class="entry-content" innerHTML={String(content.html ?? '')} />
         </div>
       </div>
     </main>
   );
-}`,
+}
+`,
   "package.json": `{
   "name": "okcms-theme-default",
   "version": "1.0.0",
@@ -1160,7 +1175,7 @@ export default function Index({ page, content }: ThemePageData) {
     "build": "okcms theme:build --name default --themes-dir .."
   },
   "dependencies": {
-    "@oktis-works/theme-sdk": "^1.0.0",
+    "@oktis-works/cms": "^3.1.0",
     "solid-js": "^1.9.0"
   },
   "devDependencies": {
@@ -1170,26 +1185,29 @@ export default function Index({ page, content }: ThemePageData) {
     "vite-plugin-solid": "^2.11.0"
   }
 }`,
-  "page.tsx": `import type { ThemePageData } from '@oktis-works/theme-sdk';
+  "page.tsx": `import type { ThemePageData } from '@oktis-works/cms/sdk/theme';
 
-export default function Page({ page, content }: ThemePageData) {
+export default function Page(props: ThemePageData) {
+  const page = props.page;
+  const content = props.content;
   return (
-    <main className="site page">
-      <header className="page-header">
-        <div className="container">
+    <main class="site page">
+      <header class="page-header">
+        <div class="container">
           <h1>{page.title}</h1>
-          {page.excerpt && <p className="page-excerpt">{page.excerpt}</p>}
+          {page.excerpt && <p class="page-excerpt">{page.excerpt}</p>}
         </div>
       </header>
-      <div className="page-content">
-        <div className="container">
-          <div className="entry-content" dangerouslySetInnerHTML={{ __html: String(content.html ?? '') }} />
+      <div class="page-content">
+        <div class="container">
+          <div class="entry-content" innerHTML={String(content.html ?? '')} />
         </div>
       </div>
     </main>
   );
-}`,
-  "single.tsx": `import type { ThemePageData } from '@oktis-works/theme-sdk';
+}
+`,
+  "single.tsx": `import type { ThemePageData } from '@oktis-works/cms/sdk/theme';
 
 function relatedUrl(item: Record<string, unknown>): string {
   return typeof item.url === 'string' && item.url ? item.url : \`/\${String(item.slug ?? '')}\`;
@@ -1199,29 +1217,32 @@ function formatDate(value: string, timezone?: string, language?: string): string
   return new Intl.DateTimeFormat(language || 'en', { dateStyle: 'medium', timeZone: timezone || 'UTC' }).format(new Date(value));
 }
 
-export default function Single({ page, site, content }: ThemePageData) {
+export default function Single(props: ThemePageData) {
+  const page = props.page;
+  const site = props.site;
+  const content = props.content;
   return (
-    <article className="site single post-single">
-      <div className="container">
-        <header className="post-header">
-          <h1 className="post-title">{page.title}</h1>
-          <div className="post-meta">
-            <time className="post-date">{page.publishedAt ? formatDate(page.publishedAt, site.timezone, site.language) : ''}</time>
+    <article class="site single post-single">
+      <div class="container">
+        <header class="post-header">
+          <h1 class="post-title">{page.title}</h1>
+          <div class="post-meta">
+            <time class="post-date">{page.publishedAt ? formatDate(page.publishedAt, site.timezone, site.language) : ''}</time>
           </div>
         </header>
-        <div className="post-body" dangerouslySetInnerHTML={{ __html: String(content.html ?? '') }} />
-        <footer className="post-footer">
-          <nav className="post-nav" aria-label="Post navigation">
+        <div class="post-body" innerHTML={String(content.html ?? '')} />
+        <footer class="post-footer">
+          <nav class="post-nav" aria-label="Post navigation">
             {page.previous && (
-              <a href={relatedUrl(page.previous as unknown as Record<string, unknown>)} className="post-nav__prev">
-                <span className="post-nav__label">Previous</span>
-                <span className="post-nav__title">{String(page.previous.title)}</span>
+              <a href={relatedUrl(page.previous as unknown as Record<string, unknown>)} class="post-nav__prev">
+                <span class="post-nav__label">Previous</span>
+                <span class="post-nav__title">{String(page.previous.title)}</span>
               </a>
             )}
             {page.next && (
-              <a href={relatedUrl(page.next as unknown as Record<string, unknown>)} className="post-nav__next">
-                <span className="post-nav__label">Next</span>
-                <span className="post-nav__title">{String(page.next.title)}</span>
+              <a href={relatedUrl(page.next as unknown as Record<string, unknown>)} class="post-nav__next">
+                <span class="post-nav__label">Next</span>
+                <span class="post-nav__title">{String(page.next.title)}</span>
               </a>
             )}
           </nav>
@@ -1231,17 +1252,18 @@ export default function Single({ page, site, content }: ThemePageData) {
   );
 }
 `,
-  "src/entry-client.tsx": `import { hydrateRoot } from 'react-dom/client';
-import { readThemeHydrationPayload } from '@oktis-works/theme-sdk';
+  "src/entry-client.tsx": `import { hydrate } from 'solid-js/web';
+import { readThemeHydrationPayload } from '@oktis-works/cms/sdk/theme';
 import Home from '../home';
 import Index from '../index';
 import Single from '../single';
 import Page from '../page';
 import Archive from '../archive';
 import NotFound from '../404';
-import type { ThemePageData } from '@oktis-works/theme-sdk';
+import type { Component } from 'solid-js';
+import type { ThemePageData } from '@oktis-works/cms/sdk/theme';
 
-const templates: Record<string, (props: ThemePageData) => JSX.Element> = {
+const templates: Record<string, Component<ThemePageData>> = {
   home: Home,
   index: Index,
   single: Single,
@@ -1256,25 +1278,26 @@ if (!payload) {
 }
 
 const { templateKey, data } = payload;
-const Component = templates[templateKey] ?? templates['404'];
+const Component = templates[templateKey] ?? templates['404']!;
 
 const root = document.getElementById('root');
 if (!root) {
   throw new Error('Root element not found');
 }
 
-hydrateRoot(root, <Component {...data} />);`,
+hydrate(() => <Component {...data} />, root);
+`,
   "src/entry-server.tsx": `import Home from '../home';
 import Index from '../index';
 import Single from '../single';
 import Page from '../page';
 import Archive from '../archive';
 import NotFound from '../404';
-import { renderToStaticMarkup } from 'react-dom/server';
-import type { FC } from 'react';
-import type { ThemePageData, ThemeRenderContext, ThemeRenderOutput, ThemeSdkBridge } from '@oktis-works/theme-sdk';
+import { renderToString } from 'solid-js/web';
+import type { Component } from 'solid-js';
+import type { ThemePageData, ThemeRenderContext, ThemeRenderOutput, ThemeSdkBridge } from '@oktis-works/cms/sdk/theme';
 
-const templates: Record<string, FC<ThemePageData>> = {
+const templates: Record<string, Component<ThemePageData>> = {
   'home': Home,
   'index': Index,
   'single': Single,
@@ -1291,8 +1314,8 @@ export function render(
   _ctx: ThemeRenderContext,
   _sdk: ThemeSdkBridge
 ): ThemeRenderOutput {
-  const Component = templates[key] ?? templates['404'];
-  return { html: renderToStaticMarkup(<Component {...data} />) };
+  const Component = templates[key] ?? templates['404']!;
+  return { html: renderToString(() => <Component {...data} />) };
 }
 `,
   "src/theme.css": `/**
@@ -2368,8 +2391,8 @@ export function render(
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "jsx": "react-jsx",
-    "jsxImportSource": "react"
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js"
   },
   "include": ["*.tsx", "src/**/*.ts", "src/**/*.tsx"]
 }

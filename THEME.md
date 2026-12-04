@@ -60,7 +60,7 @@ import type {
   ThemeRenderContext,
   ThemeRenderOutput,
   ThemeSdkBridge,
-} from '@oktis-works/theme-sdk';
+} from '@oktis-works/cms/sdk/theme';
 
 export const templateKeys = ['home', 'index', 'single', 'page', 'archive', '404'];
 
@@ -141,8 +141,8 @@ export function render(key, data, context, sdk) {
 
 A theme should have its own `package.json` and declare:
 
-- `react` and `react-dom`, or `solid-js`;
-- `@oktis-works/theme-sdk`;
+- `solid-js` (the only supported render engine in 3.0.0+ — React themes fail with `THEME_ENGINE_UNSUPPORTED`);
+- `@oktis-works/cms` (the SDK is the `./sdk/theme` export, not a separate package);
 - its own TypeScript, Vite, and framework tooling.
 
 The CMS runtime only consumes the validated build artifact. Theme dependencies

@@ -112,7 +112,7 @@ function writeTheme(name: string, manifest: unknown, files: Record<string, strin
   writeFileSync(join(base, 'package.json'), JSON.stringify({
     name: `${name}-theme`,
     private: true,
-    dependencies: { 'solid-js': '1', '@oktis-works/cms/sdk/theme': '1' },
+    dependencies: { 'solid-js': '1', '@oktis-works/cms': '1' },
   }));
   const solidJsSource = join(repositoryRoot, 'node_modules', '.bun', 'solid-js@1.9.20', 'node_modules', 'solid-js');
   const solidJsTarget = join(base, 'node_modules', 'solid-js');

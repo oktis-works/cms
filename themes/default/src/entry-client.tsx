@@ -1,14 +1,15 @@
-import { hydrateRoot } from 'react-dom/client';
-import { readThemeHydrationPayload } from '@oktis-works/theme-sdk';
+import { hydrate } from 'solid-js/web';
+import { readThemeHydrationPayload } from '@oktis-works/cms/sdk/theme';
 import Home from '../home';
 import Index from '../index';
 import Single from '../single';
 import Page from '../page';
 import Archive from '../archive';
 import NotFound from '../404';
-import type { ThemePageData } from '@oktis-works/theme-sdk';
+import type { Component } from 'solid-js';
+import type { ThemePageData } from '@oktis-works/cms/sdk/theme';
 
-const templates: Record<string, (props: ThemePageData) => JSX.Element> = {
+const templates: Record<string, Component<ThemePageData>> = {
   home: Home,
   index: Index,
   single: Single,
@@ -23,11 +24,11 @@ if (!payload) {
 }
 
 const { templateKey, data } = payload;
-const Component = templates[templateKey] ?? templates['404'];
+const Component = templates[templateKey] ?? templates['404']!;
 
 const root = document.getElementById('root');
 if (!root) {
   throw new Error('Root element not found');
 }
 
-hydrateRoot(root, <Component {...data} />);
+hydrate(() => <Component {...data} />, root);

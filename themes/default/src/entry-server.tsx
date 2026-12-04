@@ -4,11 +4,11 @@ import Single from '../single';
 import Page from '../page';
 import Archive from '../archive';
 import NotFound from '../404';
-import { renderToStaticMarkup } from 'react-dom/server';
-import type { FC } from 'react';
-import type { ThemePageData, ThemeRenderContext, ThemeRenderOutput, ThemeSdkBridge } from '@oktis-works/theme-sdk';
+import { renderToString } from 'solid-js/web';
+import type { Component } from 'solid-js';
+import type { ThemePageData, ThemeRenderContext, ThemeRenderOutput, ThemeSdkBridge } from '@oktis-works/cms/sdk/theme';
 
-const templates: Record<string, FC<ThemePageData>> = {
+const templates: Record<string, Component<ThemePageData>> = {
   'home': Home,
   'index': Index,
   'single': Single,
@@ -25,6 +25,6 @@ export function render(
   _ctx: ThemeRenderContext,
   _sdk: ThemeSdkBridge
 ): ThemeRenderOutput {
-  const Component = templates[key] ?? templates['404'];
-  return { html: renderToStaticMarkup(<Component {...data} />) };
+  const Component = templates[key] ?? templates['404']!;
+  return { html: renderToString(() => <Component {...data} />) };
 }

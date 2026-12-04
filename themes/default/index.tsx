@@ -1,17 +1,19 @@
-import type { ThemePageData } from '@oktis-works/theme-sdk';
+import type { ThemePageData } from '@oktis-works/cms/sdk/theme';
 
-export default function Index({ page, content }: ThemePageData) {
+export default function Index(props: ThemePageData) {
+  const page = props.page;
+  const content = props.content;
   return (
-    <main className="site page">
-      <header className="page-header">
-        <div className="container">
+    <main class="site page">
+      <header class="page-header">
+        <div class="container">
           <h1>{page.title}</h1>
-          {page.excerpt && <p className="page-excerpt">{page.excerpt}</p>}
+          {page.excerpt && <p class="page-excerpt">{page.excerpt}</p>}
         </div>
       </header>
-      <div className="page-content">
-        <div className="container">
-          <div className="entry-content" dangerouslySetInnerHTML={{ __html: String(content.html ?? '') }} />
+      <div class="page-content">
+        <div class="container">
+          <div class="entry-content" innerHTML={String(content.html ?? '')} />
         </div>
       </div>
     </main>

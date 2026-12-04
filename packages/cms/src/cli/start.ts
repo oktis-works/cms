@@ -45,9 +45,10 @@ function spawnApp(
   label: string,
   pkg: string,
   context: ProjectContext,
-  env: Record<string, string>
+  env: Record<string, string>,
+  preferredEntry?: string
 ): void {
-  const resolved = resolveAppCommand(context.root, pkg);
+  const resolved = resolveAppCommand(context.root, pkg, 'bun', preferredEntry);
   if (!resolved.local) {
     console.warn(
       `[start] ${label}: ${resolved.reason ?? 'not installed'} — falling back to bunx, ` +
@@ -139,7 +140,10 @@ export async function startProject(
   };
   if (isDev) appEnv['ADMIN_API_PROXY_TARGET'] = `http://localhost:${context.ports.api}`;
 
-  spawnApp('app', '@oktis-works/cms', context, appEnv);
+  // `@oktis-works/cms` declares the CLI as `main`; the API/server lives in
+  // `dist/server/main.js`. Prefer it explicitly, otherwise `start` would spawn
+  // the CLI and exit with the help text.
+  spawnApp('app', '@oktis-works/cms', context, appEnv, 'dist/server/main.js');
 
   process.on('SIGINT', () => {
     stopThemeWatchers?.();

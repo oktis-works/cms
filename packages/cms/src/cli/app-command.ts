@@ -50,11 +50,14 @@ function entryOf(manifest: Record<string, unknown>): string | null {
  * @param root project root (the directory holding `node_modules`)
  * @param pkg published package name
  * @param runtime interpreter used for the resolved entry (default `bun`)
+ * @param preferredEntry package-relative entry to run instead of `bin`/`main`
+ *   (a package may declare a CLI as `main` and keep its server elsewhere)
  */
 export function resolveAppCommand(
   root: string,
   pkg: string,
-  runtime = 'bun'
+  runtime = 'bun',
+  preferredEntry?: string
 ): ResolvedAppCommand {
   const manifestPath = installedManifestPath(root, pkg);
   if (!existsSync(manifestPath)) {
@@ -78,6 +81,11 @@ export function resolveAppCommand(
       reason: `cannot read ${manifestPath}: ${error instanceof Error ? error.message : String(error)}`,
       label: `bunx ${pkg}`,
     };
+  }
+
+  const preferred = preferredEntry ? join(dirname(manifestPath), preferredEntry) : null;
+  if (preferred && existsSync(preferred)) {
+    return { command: runtime, args: [preferred], local: true, label: `${runtime} ${preferred}` };
   }
 
   const entry = entryOf(manifest);

@@ -9,7 +9,7 @@ function packageJson(name: string): string {
   const framework = {
     dependencies: {
       'solid-js': '^1.9.0',
-      '@oktis-works/cms/sdk/theme': '^1.0.0',
+      '@oktis-works/cms': '^3.0.0',
     },
     devDependencies: {
       'vite-plugin-solid': '^2.11.0',

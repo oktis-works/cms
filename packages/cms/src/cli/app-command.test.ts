@@ -37,6 +37,31 @@ describe('resolveAppCommand', () => {
     expect(resolved.label).toContain('dist/index.js');
   });
 
+  it('prefers an explicit entry over bin/main', () => {
+    install(
+      '@oktis-works/cms',
+      { main: './dist/index.js' },
+      'dist/index.js'
+    );
+    install('@oktis-works/cms', { main: './dist/index.js' }, 'dist/server/main.js');
+
+    const resolved = resolveAppCommand(root, '@oktis-works/cms', 'bun', 'dist/server/main.js');
+    expect(resolved.local).toBe(true);
+    expect(resolved.args).toEqual([
+      join(root, 'node_modules', '@oktis-works', 'cms', 'dist', 'server', 'main.js'),
+    ]);
+  });
+
+  it('falls back to main when the preferred entry is absent', () => {
+    install('@oktis-works/cms', { main: './dist/index.js' }, 'dist/index.js');
+
+    const resolved = resolveAppCommand(root, '@oktis-works/cms', 'bun', 'dist/server/main.js');
+    expect(resolved.local).toBe(true);
+    expect(resolved.args).toEqual([
+      join(root, 'node_modules', '@oktis-works', 'cms', 'dist', 'index.js'),
+    ]);
+  });
+
   it('accepts a string bin and falls back to main', () => {
     install('@oktis-works/api', { main: './dist/index.js' }, 'dist/index.js');
     expect(resolveAppCommand(root, '@oktis-works/api').local).toBe(true);
