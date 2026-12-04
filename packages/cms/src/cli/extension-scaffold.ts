@@ -7,7 +7,6 @@ import { DEFAULT_THEME_CSS } from './theme-assets.js';
 import {
   compiledThemeFiles,
   TEMPLATE_KEYS,
-  type ScaffoldThemeEngine,
 } from './theme-engine-assets.js';
 
 export interface ScaffoldExtensionResult {
@@ -71,10 +70,9 @@ export function scaffoldPlugin(name: string, baseDir?: string): ScaffoldExtensio
 }
 
 export type ScaffoldThemeStyle = 'css' | 'scss' | 'tailwind';
-export type { ScaffoldThemeEngine };
 
 /**
- * Generates a theme in the React/Solid format consumed by the web runtime:
+ * Generates a theme in the Solid format consumed by the web runtime:
  * logical-key TSX components plus `src/entry-server.tsx`, a complete
  * `theme.json`, and an isolated stylesheet pipeline.
  * @param style escolha exclusiva: css | scss | tailwind (default css)
@@ -82,20 +80,16 @@ export type { ScaffoldThemeEngine };
 export function scaffoldTheme(
   name: string,
   baseDir?: string,
-  style: ScaffoldThemeStyle = 'css',
-  renderEngine: ScaffoldThemeEngine = 'solid'
+  style: ScaffoldThemeStyle = 'css'
 ): ScaffoldExtensionResult {
   assertSafeName(name);
-  if (renderEngine !== 'react' && renderEngine !== 'solid') {
-    throw new Error(`Invalid render engine: "${renderEngine}" (use react|solid)`);
-  }
 
   const styleConfig =
     style === 'css' ? undefined : style === 'scss' ? { engine: 'scss', entry: 'styles/main.scss', output: 'dist/theme.css', isolation: true } : { engine: 'tailwind', entry: 'src/input.css', output: 'dist/theme.css', isolation: true };
 
   // The manifest must declare exactly the templates being written — the
   // runtime resolves a page to `provides.layouts` entries.
-  const templateFiles = compiledThemeFiles(name, renderEngine);
+  const templateFiles = compiledThemeFiles(name);
   const layouts = [...TEMPLATE_KEYS];
 
   const manifest: Record<string, unknown> = {
@@ -110,7 +104,7 @@ export function scaffoldTheme(
     },
     ...(styleConfig ? { stylesConfig: styleConfig } : {}),
     render: {
-      engine: renderEngine,
+      engine: 'solid',
       apiVersion: 2,
       hydration: 'none',
       entry: 'src/entry-server.tsx',
@@ -153,7 +147,7 @@ export function scaffoldTheme(
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'theme.json'), JSON.stringify(manifest, null, 2));
 
-  // React/Solid themes use root TSX components with logical keys plus a server entry.
+  // Solid themes use root TSX components with logical keys plus a server entry.
   for (const [file, content] of Object.entries(templateFiles)) {
     const target = join(dir, file);
     mkdirSync(dirname(target), { recursive: true });
@@ -199,7 +193,7 @@ export function scaffoldTheme(
       `OkCMS theme.`,
       '',
       `- Manifest: theme.json`,
-      `- Render engine: ${renderEngine} (root *.tsx + src/entry-server.tsx)`,
+      `- Render engine: solid (root *.tsx + src/entry-server.tsx)`,
       `- Template context: site.*, page.*, content.*, items, menus, settings`,
       `- Styles: ${style}${style === 'css' ? ' (dist/theme.css served directly)' : ' (okcms theme:build → dist/theme.css)'}`,
       `- Build: okcms theme:build --name ${name} (emits a validated versioned server artifact and dist/theme-build.json)`,

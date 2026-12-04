@@ -1,7 +1,7 @@
-// @oktis-works/theme-builder - Builds compiled Solid themes
+// @oktis-works/cms - Theme Builder (Solid-only)
 //
 // The output is a self-contained server bundle plus `dist/theme-build.json`.
-// Framework code is bundled into the artifact; @oktis-works/theme-runtime does
+// Framework code is bundled into the artifact; @oktis-works/cms does
 // not depend on Solid.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -133,7 +133,7 @@ function assertThemeDependencies(themeDir: string): void {
     ...(packageJson['devDependencies'] as Record<string, unknown> | undefined),
     ...(packageJson['peerDependencies'] as Record<string, unknown> | undefined),
   };
-  const required = ['solid-js', '@oktis-works/theme-sdk'];
+  const required = ['solid-js', '@oktis-works/cms/sdk/theme'];
   const missing = required.filter((name) => typeof declared[name] !== 'string' || declared[name] === '');
   if (missing.length > 0) {
     throw new Error(`Theme "${themeDir}" must declare dependencies: ${missing.join(', ')}`);

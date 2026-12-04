@@ -1,6 +1,6 @@
-// @oktis-works/cms - Compiled theme dev watcher
+// @oktis-works/cms - Compiled theme dev watcher (Solid-only)
 //
-// `okcms dev` starts one watcher per React/Solid theme. The watcher rebuilds
+// `okcms dev` starts one watcher per Solid theme. The watcher rebuilds
 // a versioned server artifact plus `dist/theme-build.json` on source changes; the web
 // runtime imports the new artifact by `buildId`, so no restart is required.
 // Production never watches: `okcms theme:build` / `okcms redeploy` build once.
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 import { loadProjectConfig } from './project-config.js';
 import { readThemeManifest } from './theme-build.js';
-import { readThemeBuild } from '@oktis-works/theme-runtime';
+import { readThemeBuild } from '../server/modules/themes/runtime/index.js';
 
 export interface ThemeWatchersOptions {
   cwd?: string;
@@ -42,7 +42,7 @@ export async function startProjectThemeWatchers(
     const themeDir = join(themesDir, name);
     const manifest = readThemeManifest(join(themeDir, 'theme.json'));
     const engine = manifest?.render?.engine;
-    if (engine !== 'react' && engine !== 'solid') continue;
+    if (engine !== 'solid') continue;
 
     log(`[theme:dev] watching ${name} (${engine})`);
     
@@ -79,7 +79,7 @@ export async function startProjectThemeWatchers(
     if (!build) {
       log(`[theme:dev] ${name}: WARNING - theme build manifest not found after initial build`);
     } else {
-      const hasStyle = build.styles?.some((s) => existsSync(join(themeDir, s))) ?? false;
+      const hasStyle = build.styles?.some((s: string) => existsSync(join(themeDir, s))) ?? false;
       const hasEntry = build.entry && existsSync(join(themeDir, build.entry));
       if (!hasStyle) log(`[theme:dev] ${name}: WARNING - theme styles not found in build output`);
       if (!hasEntry) log(`[theme:dev] ${name}: WARNING - theme entry not found in build output`);

@@ -72,19 +72,17 @@ rodar em desenvolvimento local e com Docker.
 
 ## O que é o OkCMS
 
-CMS API-first, multi-tenant e extensível. Quatro apps + uma CLI:
+CMS API-first, multi-tenant e extensível. Um processo único (Hono) servindo
+API + Admin + Web + Jobs, com uma CLI:
 
-| App | Pacote | Função |
+| Componente | Pacote | Função |
 |---|---|---|
-| **API** | \`@oktis-works/api\` | Servidor REST (Hono) em \`/api/v1\`: conteúdo, auth, mídia, plugins |
-| **Admin** | \`@oktis-works/admin\` | Painel de administração (Astro + SolidJS) |
-| **Web** | \`@oktis-works/web\` | Site público (Astro) |
-| **Worker** | \`@oktis-works/worker\` | Filas/jobs em background (bullmq): publicação, mídia, webhooks, cache |
-| **CLI** | \`@oktis-works/cms\` | \`okcms\` — init, start, banco, extensões, update |
+| **API + Admin + Web + Jobs** | \`@oktis-works/cms\` | Processo único: API REST em \`/api/v1\`, Admin SPA (SolidJS) em \`/admin\`, Site público em \`/\`, Jobs via pg-boss |
+| **CLI** | \`@oktis-works/cms\` | \`okcms\` — init, start, banco, extensões, update, deploy |
 
-- **Banco:** PostgreSQL, MySQL, or MariaDB (provider-specific schema and tenant isolation). See \`docs/provider-matrix.md\` for supported versions.
-- **Cache e filas:** Redis
-- **Extensões:** [plugins](./PLUGIN.md) (hooks/filters no runtime) e [temas](./THEME.md) (templates + estilos isolados)
+- **Banco:** PostgreSQL 16+ (provider-specific schema e tenant isolation via RLS).
+- **Cache e filas:** Redis opcional (fallback em memória); pg-boss para jobs (sem BullMQ).
+- **Extensões:** [plugins](./PLUGIN.md) (hooks/filters no runtime) e [temas](./THEME.md) (templates + estilos isolados, Solid-only)
 
 ## Estrutura do projeto
 
@@ -92,13 +90,13 @@ CMS API-first, multi-tenant e extensível. Quatro apps + uma CLI:
 |---|---|
 | \`okcms.config.json\` | Estrutura: nome, ports, storage, dirs, tema ativo. **Sem credenciais de banco.** |
 | \`.env\` | **Fonte única de conexão**: banco (\`DB_*\` ou \`DATABASE_URL\`), Redis, JWT, ports |
-| \`package.json\` | Apps do CMS (\`api\`, \`admin\`, \`web\`, \`worker\`) + CLI em devDependencies + scripts de atalho (start, migrate, doctor…) |
+| \`package.json\` | \`@oktis-works/cms\` (runtime) + CLI em devDependencies + scripts de atalho (start, migrate, doctor, deploy…) |
 | \`plugins/\`, \`themes/\` | Extensões do projeto |
 | \`migrations/\` | SQL de migrations (\`okcms db:migrate\`) |
-| \`docker-compose.yml\` | Infra local: selected database provider + Redis (with healthcheck and volume) |
-| \`docker/Dockerfile\`, \`.dockerignore\` | Imagem única \`okcms/app\` — 4 entrypoints: api, admin, web, worker |
+| \`docker-compose.yml\` | Infra local: PostgreSQL + Redis (with healthcheck and volume) |
+| \`docker/Dockerfile\`, \`.dockerignore\` | Imagem única \`okcms/app\` — entrypoint único para api/admin/web/jobs |
 | \`docker-compose.infra.yml\` | Projeto \`okcms\`: rede, postgres (só 127.0.0.1), redis (só interna) e proxy |
-| \`docker-compose.deploy.yml\` | As 8 services blue/green: api, web, admin, worker × blue, green |
+| \`docker-compose.deploy.yml\` | As 8 services blue/green: app × blue, green (single process per container) |
 | \`deploy/nginx/\` | Template do proxy + \`conf.d/00-upstreams.conf\` (reescrito no swap) |
 | \`.deploy/\` | Estado do deploy: lane ativa, lane anterior e histórico (não versionado) |
 
@@ -197,19 +195,15 @@ de dev: não reinicia filhos que morrem e mistura os logs de todos os apps num
 
 ### Caminho 1: pm2 (processos no host)
 
-Um processo pm2 **por app** — restart em crash, log por processo, \`pm2
-startup\` na inicialização do servidor e \`pm2 reload\` individual
-(zero-downtime). Requer **Bun instalado no servidor** (os apps sobem via
-\`bunx\`).
+Um processo pm2 **único** — restart em crash, log por processo, \`pm2
+startup\` na inicialização do servidor e \`pm2 reload\` (zero-downtime).
+Requer **Bun instalado no servidor** (o app sobe via \`bunx\`).
 
 \`\`\`js
 // ecosystem.config.js
 module.exports = {
   apps: [
-    { name: 'okcms-api',    script: 'bunx', args: '@oktis-works/api',    env: { NODE_ENV: 'production', PORT: 3000 } },
-    { name: 'okcms-admin',  script: 'bunx', args: '@oktis-works/admin',  env: { NODE_ENV: 'production', PORT: 3011 } },
-    { name: 'okcms-web',    script: 'bunx', args: '@oktis-works/web',    env: { NODE_ENV: 'production', WEB_PORT: 3001 } },
-    { name: 'okcms-worker', script: 'bunx', args: '@oktis-works/worker', env: { NODE_ENV: 'production', WORKER_MODE: 'pm2' } },
+    { name: 'okcms', script: 'bunx', args: '@oktis-works/cms', env: { NODE_ENV: 'production', PORT: 3000 } },
   ],
 };
 \`\`\`
@@ -217,15 +211,14 @@ module.exports = {
 \`\`\`bash
 pm2 start ecosystem.config.js
 pm2 save && pm2 startup              # sobe com o servidor
-pm2 reload okcms-api                 # atualiza sem downtime (por app)
-pm2 logs okcms-api                   # log por processo
-pm2 unmonitor okcms-api && pm2 delete okcms-api   # remover
+pm2 reload okcms                     # atualiza sem downtime
+pm2 logs okcms                       # log único
+pm2 unmonitor okcms && pm2 delete okcms   # remover
 \`\`\`
 
-- O worker lê \`WORKER_MODE\` (docker · pm2 · k8s, default \`docker\`), loga
-  \`WORKER_COUNT\` e usa \`WORKER_CONCURRENCY\` (default 5) na concorrência das filas.
-- Como cada app é um executável independente, o \`okcms start\` não é
-  necessário em produção — o pm2 supervisoria cada um diretamente.
+- O worker roda no mesmo processo quando \`WORKER_MODE=pm2\`; usa
+  \`WORKER_COUNT\` e \`WORKER_CONCURRENCY\` (default 5) na concorrência das filas.
+- O \`okcms start\` não é necessário em produção — o pm2 supervisoria o processo único.
 
 ### Caminho 2: Docker — blue/green ou simple (recomendado)
 
@@ -379,19 +372,17 @@ how to run it in local development and with Docker.
 
 ## What is OkCMS
 
-An API-first, multi-tenant, extensible CMS. Four apps + one CLI:
+An API-first, multi-tenant, extensible CMS. One process (Hono) serving
+API + Admin + Web + Jobs, with one CLI:
 
-| App | Package | Role |
+| Component | Package | Role |
 |---|---|---|
-| **API** | \`@oktis-works/api\` | REST server (Hono) at \`/api/v1\`: content, auth, media, plugins |
-| **Admin** | \`@oktis-works/admin\` | Admin panel (Astro + SolidJS) |
-| **Web** | \`@oktis-works/web\` | Public site (Astro) |
-| **Worker** | \`@oktis-works/worker\` | Background queues/jobs (bullmq): publishing, media, webhooks, cache |
-| **CLI** | \`@oktis-works/cms\` | \`okcms\` — init, start, database, extensions, update |
+| **API + Admin + Web + Jobs** | \`@oktis-works/cms\` | Single process: REST API at \`/api/v1\`, Admin SPA (SolidJS) at \`/admin\`, Public site at \`/\`, Jobs via pg-boss |
+| **CLI** | \`@oktis-works/cms\` | \`okcms\` — init, start, database, extensions, update, deploy |
 
-- **Database:** PostgreSQL, MySQL, or MariaDB (provider-specific schema and tenant isolation). See \`docs/provider-matrix.md\` for supported versions.
-- **Cache and queues:** Redis
-- **Extensions:** [plugins](./PLUGIN.md) (hooks/filters at runtime) and [themes](./THEME.md) (templates + isolated styles)
+- **Database:** PostgreSQL 16+ (provider-specific schema and tenant isolation via RLS).
+- **Cache and queues:** Redis optional (in-memory fallback); pg-boss for jobs (no BullMQ).
+- **Extensions:** [plugins](./PLUGIN.md) (hooks/filters at runtime) and [themes](./THEME.md) (templates + isolated styles, Solid-only)
 
 ## Project structure
 
@@ -399,20 +390,20 @@ An API-first, multi-tenant, extensible CMS. Four apps + one CLI:
 |---|---|
 | \`okcms.config.json\` | Structure: name, ports, storage, dirs, active theme. **No database credentials.** |
 | \`.env\` | **Single source of connection**: database (\`DB_*\` or \`DATABASE_URL\`), Redis, JWT, ports |
-| \`package.json\` | CMS apps (\`api\`, \`admin\`, \`web\`, \`worker\`) + CLI in devDependencies + shortcut scripts (start, migrate, doctor…) |
+| \`package.json\` | \`@oktis-works/cms\` (runtime) + CLI in devDependencies + shortcut scripts (start, migrate, doctor, deploy…) |
 | \`plugins/\`, \`themes/\` | Project extensions |
 | \`migrations/\` | SQL migrations (\`okcms db:migrate\`) |
-| \`docker-compose.yml\` | Local infrastructure: selected database provider + Redis (healthcheck + volume) |
-| \`docker/Dockerfile\`, \`.dockerignore\` | Single \`okcms/app\` image — 4 entrypoints: api, admin, web, worker |
+| \`docker-compose.yml\` | Local infrastructure: PostgreSQL + Redis (healthcheck + volume) |
+| \`docker/Dockerfile\`, \`.dockerignore\` | Single \`okcms/app\` image — entrypoint for api/admin/web/jobs |
 | \`docker-compose.infra.yml\` | \`okcms\` project: network, postgres (127.0.0.1 only), redis (internal only) and proxy |
-| \`docker-compose.deploy.yml\` | The 8 blue/green services: api, web, admin, worker × blue, green |
+| \`docker-compose.deploy.yml\` | The 8 blue/green services: app × blue, green (single process per container) |
 | \`deploy/nginx/\` | Proxy template + \`conf.d/00-upstreams.conf\` (rewritten on swap) |
 | \`.deploy/\` | Deploy state: active lane, previous lane and history (not versioned) |
 
 ## Getting started (local development)
 
-Prerequisites: **Node 22.23+** or **Bun 1.4.4+** · **PostgreSQL 16+, MySQL 8.0.36+/8.4 LTS, or MariaDB 11.4+** ·
-**Redis** (optional — only for the worker queues).
+Prerequisites: **Node 22.23+** or **Bun 1.4.4+** · **PostgreSQL 16+** ·
+**Redis** (optional — for multi-instance cache/rate-limit coherence; single-instance falls back to in-memory).
 
 > **Project CLI:** after installation, commands run directly with \`okcms\`.
 > For bootstrap without a global install, use
@@ -445,7 +436,7 @@ DB_USER=postgres
 # 2. Start the infrastructure (Postgres + Redis) — with Docker:
 okcms dev
 # Without Docker: point DB_* to your own Postgres. Without Redis, use:
-#   REDIS_HOST=disabled   (in-memory cache; the worker queues require Redis)
+#   REDIS_HOST=disabled   (in-memory cache; pg-boss jobs work without Redis)
 
 # 3. Migrations (applies schema + seeds roles/settings)
 okcms db:migrate
@@ -504,19 +495,15 @@ into a single stream. Pick one of the paths below.
 
 ### Path 1: pm2 (host processes)
 
-One pm2 **process per app** — restart on crash, log per process, \`pm2
-startup\` on server boot and individual \`pm2 reload\`
-(zero-downtime). Requires **Bun installed on the server** (apps start via
-\`bunx\`).
+One pm2 **single process** — restart on crash, log per process, \`pm2
+startup\` on server boot and \`pm2 reload\` (zero-downtime). Requires
+**Bun installed on the server** (the app starts via \`bunx\`).
 
 \`\`\`js
 // ecosystem.config.js
 module.exports = {
   apps: [
-    { name: 'okcms-api',    script: 'bunx', args: '@oktis-works/api',    env: { NODE_ENV: 'production', PORT: 3000 } },
-    { name: 'okcms-admin',  script: 'bunx', args: '@oktis-works/admin',  env: { NODE_ENV: 'production', PORT: 3011 } },
-    { name: 'okcms-web',    script: 'bunx', args: '@oktis-works/web',    env: { NODE_ENV: 'production', WEB_PORT: 3001 } },
-    { name: 'okcms-worker', script: 'bunx', args: '@oktis-works/worker', env: { NODE_ENV: 'production', WORKER_MODE: 'pm2' } },
+    { name: 'okcms', script: 'bunx', args: '@oktis-works/cms', env: { NODE_ENV: 'production', PORT: 3000 } },
   ],
 };
 \`\`\`
@@ -524,15 +511,14 @@ module.exports = {
 \`\`\`bash
 pm2 start ecosystem.config.js
 pm2 save && pm2 startup              # start on boot
-pm2 reload okcms-api                 # update with no downtime (per app)
-pm2 logs okcms-api                   # log per process
-pm2 unmonitor okcms-api && pm2 delete okcms-api   # remove
+pm2 reload okcms                     # update with no downtime
+pm2 logs okcms                       # single log stream
+pm2 unmonitor okcms && pm2 delete okcms   # remove
 \`\`\`
 
-- The worker reads \`WORKER_MODE\` (docker · pm2 · k8s, default \`docker\`), logs
-  \`WORKER_COUNT\` and uses \`WORKER_CONCURRENCY\` (default 5) for queue concurrency.
-- Since each app is an independent executable, \`okcms start\` is not
-  needed in production — pm2 supervises each one directly.
+- The worker runs in the same process when \`WORKER_MODE=pm2\`; uses
+  \`WORKER_COUNT\` and \`WORKER_CONCURRENCY\` (default 5) for queue concurrency.
+- \`okcms start\` is not needed in production — pm2 supervises the single process.
 
 ### Path 2: Docker — blue/green or simple (recommended)
 
@@ -583,7 +569,7 @@ the 6 steps above to do by hand. Prefer the CLI command.
 - [ ] TLS reverse proxy (nginx/caddy) in front of api/admin/web
 - [ ] Pinned versions in the project \`package.json\` (no \`@latest\` in a deploy)
 - [ ] \`okcms db:migrate\` in the deploy pipeline and scheduled \`okcms db:backup\`
-- [ ] Real Redis in production (the worker queues do not work without Redis)
+- [ ] Real Redis in production (for multi-instance cache/rate-limit coherence; single-instance falls back to in-memory)
 - [ ] \`okcms doctor\` green on the target environment
 - [ ] Logs with a destination (pm2 logrotate, or container stdout collected)
 

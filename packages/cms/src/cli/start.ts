@@ -124,66 +124,22 @@ export async function startProject(
     }
   }
 
-  const anyFlag =
-    options['api'] !== undefined ||
-    options['admin'] !== undefined ||
-    options['web'] !== undefined ||
-    options['worker'] !== undefined;
-  const defaultAll = !anyFlag && options['all'] === undefined;
-
-  const onlyApi = options['api'] !== undefined && !defaultAll;
-  const includeAdmin = defaultAll || options['admin'] !== undefined || options['all'] !== undefined;
-  const includeWeb = defaultAll || options['web'] !== undefined || options['all'] !== undefined;
-  const includeWorker = defaultAll || options['worker'] !== undefined || options['all'] !== undefined;
-
   const base = projectEnv(context);
-  const apiUrl = `http://localhost:${context.ports.api}`;
-  const webUrl = process.env['PUBLIC_WEB_URL']?.trim() || `http://localhost:${context.ports.web}`;
-  const adminUrl =
-    process.env['PUBLIC_ADMIN_URL']?.trim() || `http://localhost:${context.ports.admin}`;
   const isDev = process.env['NODE_ENV'] !== 'production';
 
-  // Force proxy mode in dev: PUBLIC_API_URL=/api + ADMIN_API_PROXY_TARGET
-  // This makes cookies work cross-port (admin:3011 → api:3000) without lvh.me.
-  // The Admin middleware (apps/admin/src/middleware.ts) activates proxy when
-  // ADMIN_API_PROXY_TARGET is set. The Vite dev proxy (astro.config.mjs) also
-  // uses this var. In production, the operator should set absolute URLs.
-  const publicApiUrl = isDev
-    ? '/api'
-    : process.env['PUBLIC_API_URL']?.trim() || apiUrl;
-
-  const apiEnv: Record<string, string> = { ...base, PORT: String(context.ports.api) };
-
-  const adminEnv: Record<string, string> = {
+  // Single process: API + Admin + Web + Jobs (pg-boss)
+  const appEnv: Record<string, string> = {
     ...base,
-    PORT: String(context.ports.admin),
-    PUBLIC_API_URL: publicApiUrl,
-    PUBLIC_WEB_URL: webUrl,
-    PUBLIC_ADMIN_URL: adminUrl,
-  };
-  if (isDev) adminEnv['ADMIN_API_PROXY_TARGET'] = apiUrl;
-
-  const webEnv: Record<string, string> = {
-    ...base,
+    PORT: String(context.ports.api),
+    ADMIN_PORT: String(context.ports.admin),
     WEB_PORT: String(context.ports.web),
-    API_URL: apiUrl,
-    PUBLIC_API_URL: publicApiUrl,
-    PUBLIC_WEB_URL: webUrl,
-    PUBLIC_ADMIN_URL: adminUrl,
+    PUBLIC_API_URL: isDev ? '/api' : process.env['PUBLIC_API_URL']?.trim() || `http://localhost:${context.ports.api}`,
+    PUBLIC_WEB_URL: process.env['PUBLIC_WEB_URL']?.trim() || `http://localhost:${context.ports.web}`,
+    PUBLIC_ADMIN_URL: process.env['PUBLIC_ADMIN_URL']?.trim() || `http://localhost:${context.ports.admin}`,
   };
+  if (isDev) appEnv['ADMIN_API_PROXY_TARGET'] = `http://localhost:${context.ports.api}`;
 
-  const workerEnv: Record<string, string> = { ...base };
-
-  if (onlyApi) {
-    spawnApp('api', '@oktis-works/api', context, apiEnv);
-  } else {
-    spawnApp('api', '@oktis-works/api', context, apiEnv);
-    if (includeAdmin) spawnApp('admin', '@oktis-works/admin', context, adminEnv);
-    if (includeWeb) spawnApp('web', '@oktis-works/web', context, webEnv);
-    // Filas/jobs (bullmq) — REDIS_* vem do .env do projeto. Sem Redis, o
-    // worker só loga erros de conexão; os demais apps seguem rodando.
-    if (includeWorker) spawnApp('worker', '@oktis-works/worker', context, workerEnv);
-  }
+  spawnApp('app', '@oktis-works/cms', context, appEnv);
 
   process.on('SIGINT', () => {
     stopThemeWatchers?.();

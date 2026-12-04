@@ -590,8 +590,7 @@ describe('installProjectDepsLive (loader de dependências do init)', () => {
       join(root, 'package.json'),
       JSON.stringify({
         dependencies: {
-          '@oktis-works/api': '>=0.1.0 <0.3.0',
-          '@oktis-works/web': '>=0.1.0 <0.3.0',
+          '@oktis-works/cms': '>=3.0.0 <4.0.0',
         },
       })
     );
@@ -599,7 +598,7 @@ describe('installProjectDepsLive (loader de dependências do init)', () => {
     const spawn = ((cmd: string, args: string[], opts?: { cwd?: string }) => {
       calls.push({ cmd, args, cwd: opts?.cwd });
       return fakeChild(0, [
-        '\n  + @oktis-works/api@0.3.2\n  + @oktis-works/web@0.3.2\n\n  2 packages installed\n',
+        '\n  + @oktis-works/cms@3.0.0\n\n  1 package installed\n',
       ]);
     }) as never;
 
@@ -610,11 +609,10 @@ describe('installProjectDepsLive (loader de dependências do init)', () => {
 
     expect(result.ok).toBe(true);
     expect(result.tool).toBe('bun');
-    expect(result.total).toBe(2);
+    expect(result.total).toBe(1);
     expect(calls).toEqual([{ cmd: 'bun', args: ['install'], cwd: root }]);
     expect(result.direct).toEqual([
-      { name: '@oktis-works/api', version: '0.3.2' },
-      { name: '@oktis-works/web', version: '0.3.2' },
+      { name: '@oktis-works/cms', version: '3.0.0' },
     ]);
   });
 
