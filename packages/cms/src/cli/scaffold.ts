@@ -80,19 +80,10 @@ export async function readThemeFiles(dir: string, prefix = ''): Promise<Map<stri
       if (entry.name === 'node_modules') {
         continue;
       }
-      // For dist directory, only include theme.css (the built stylesheet)
-      if (entry.name === 'dist') {
-        const distThemeCss = join(full, 'theme.css');
-        try {
-          const distStat = await stat(distThemeCss);
-          if (distStat.isFile()) {
-            files.set(`${prefix}dist/theme.css`, readFileSync(distThemeCss));
-          }
-        } catch {
-          // dist/theme.css doesn't exist, skip
-        }
-        continue;
-      }
+      // The dist directory ships the validated build artifact
+      // (`theme-build.json` + `.versions/<buildId>/`) next to the compiled
+      // stylesheet. Copying only theme.css left every scaffolded project
+      // without a buildable theme, so `db:migrate` failed on first run.
       const sub = await readThemeFiles(full, `${prefix}${entry.name}/`);
       for (const [relative, content] of sub) {
         files.set(relative, content);

@@ -80,6 +80,4232 @@ export default function Archive(props: ThemePageData) {
   );
 }
 `,
+  "dist/.versions/sha256_d6cc4e5e275dd3bbd14f18cacdf7b660a77708e31c32fd2eab7aa653cc9d0de1/client/entry.js": `var e=(e,t)=>()=>(t||(e((t={exports:{}}).exports,t,t.exports),e=null),t.exports),t={context:void 0,registry:void 0,effects:void 0,done:!1,getContextId(){return n(this.context.count)},getNextContextId(){return n(this.context.count++)}};function n(e){let n=String(e),r=n.length-1;return t.context.id+(r?String.fromCharCode(96+r):\`\`)+n}function r(e){t.context=e}function i(){return{...t.context,id:t.getNextContextId(),count:0}}var a=(e,t)=>e===t,o=Symbol(\`solid-track\`),s={equals:a},c=null,l=ce,u=1,d=2,f={owned:null,cleanups:null,context:null,owner:null},p=null,m=null,h=null,g=null,_=null,v=0;function y(e,t){let n=h,r=p,i=e.length===0,a=t===void 0?r:t,o=i?f:{owned:null,cleanups:null,context:a?a.context:null,owner:a},s=i?e:()=>e(b(o));p=o,h=null;try{return O(s,!0)}finally{h=n,p=r}}function b(e){return()=>C(()=>j(e))}function x(e,t){t=t?Object.assign({},s,t):s;let n={value:e,observers:null,observerSlots:null,comparator:t.equals||void 0};return[T.bind(n),e=>(typeof e==\`function\`&&(e=m&&m.running&&m.sources.has(n)?e(n.tValue):e(n.value)),E(n,e))]}function S(e,t,n){D(ae(e,t,!1,u))}function ee(e,t,n){n=n?Object.assign({},s,n):s;let r=ae(e,t,!0,0);return r.observers=null,r.observerSlots=null,r.comparator=n.equals||void 0,D(r),T.bind(r)}function C(e){if(h===null)return e();let t=h;h=null;try{return e()}finally{h=t}}function te(e){return p===null||(p.cleanups===null?p.cleanups=[e]:p.cleanups.push(e)),e}var[ne,re]=x(!1);function w(e){e.observerSlots=e.observers.map((t,n)=>{let r=t.sources;if(!r)return-1;for(let i=r.length-1;i>=0;i--)if(r[i]===e&&t.sourceSlots&&t.sourceSlots[i]===n)return i;return r.lastIndexOf(e)})}function T(){let e=m&&m.running;if(this.sources&&(e?this.tState:this.state)){if((e?this.tState:this.state)===u)D(this);else{let e=g;g=null,O(()=>k(this),!1),g=e}}if(h){let e=this.observers;if(!e||e[e.length-1]!==h){let t=e?e.length:0;if(h.sources)h.sources.push(this),h.sourceSlots.push(t);else{let e=[this],n=[t];h.sources=e,h.sourceSlots=n}if(e)this.observerSlots&&this.observerSlots.length===e.length||w(this),e.push(h),this.observerSlots.push(h.sources.length-1);else{let e=[h],t=[h.sources.length-1];this.observers=e,this.observerSlots=t}}}return e&&m.sources.has(this)?this.tValue:this.value}function E(e,t,n){let r=m&&m.running&&m.sources.has(e)?e.tValue:e.value;if(!e.comparator||!e.comparator(r,t)){if(m){let r=m.running;(r||!n&&m.sources.has(e))&&(m.sources.add(e),e.tValue=t),r||(e.value=t)}else e.value=t;e.observers&&e.observers.length&&O(()=>{for(let t=0;t<e.observers.length;t+=1){let n=e.observers[t],r=m&&m.running;r&&m.disposed.has(n)||((r?!n.tState:!n.state)&&(n.pure?g.push(n):_.push(n),n.observers&&le(n)),r?n.tState=u:n.state=u)}if(g.length>1e6)throw g=[],Error()},!1)}return t}function D(e){if(!e.fn)return;j(e,!0);let t=v;ie(e,m&&m.running&&m.sources.has(e)?e.tValue:e.value,t),m&&!m.running&&m.sources.has(e)&&queueMicrotask(()=>{O(()=>{m&&(m.running=!0),h=p=e,ie(e,e.tValue,t),h=p=null},!1)})}function ie(e,t,n){let r,i=p,a=h;h=p=e;try{r=e.fn(t)}catch(t){return e.pure&&(m&&m.running?(e.tState=u,e.tOwned&&e.tOwned.forEach(e=>j(e)),e.tOwned=void 0):(e.state=u,e.owned&&e.owned.forEach(e=>j(e)),e.owned=null)),e.updatedAt=n+1,pe(t)}finally{h=a,p=i}(!e.updatedAt||e.updatedAt<=n)&&(e.updatedAt!=null&&\`observers\`in e?E(e,r,!0):m&&m.running&&e.pure?(m.sources.has(e)||(e.value=r),m.sources.add(e),e.tValue=r):e.value=r,e.updatedAt=n)}function ae(e,t,n,r=u,i){let a={fn:e,state:r,updatedAt:null,owned:null,sources:null,sourceSlots:null,cleanups:null,value:t,owner:p,context:p?p.context:null,pure:n};return m&&m.running&&(a.state=0,a.tState=r),p===null||p!==f&&(m&&m.running&&p.pure?p.tOwned?p.tOwned.push(a):p.tOwned=[a]:p.owned?p.owned.push(a):p.owned=[a]),a}function oe(e){let t=m&&m.running;if((t?e.tState:e.state)===0)return;if((t?e.tState:e.state)===d)return k(e);if(e.suspense&&C(e.suspense.inFallback))return e.suspense.effects.push(e);let n=[e];for(;(e=e.owner)&&(!e.updatedAt||e.updatedAt<v);){if(t&&m.disposed.has(e))return;(t?e.tState:e.state)&&n.push(e)}for(let r=n.length-1;r>=0;r--){if(e=n[r],t){let t=e,i=n[r+1];for(;(t=t.owner)&&t!==i;)if(m.disposed.has(t))return}if((t?e.tState:e.state)===u)D(e);else if((t?e.tState:e.state)===d){let t=g;g=null,O(()=>k(e,n[0]),!1),g=t}}}function O(e,t){if(g)return e();let n=!1;t||(g=[]),_?n=!0:_=[],v++;try{let t=e();return se(n),t}catch(e){n||(_=null),g=null,pe(e)}}function se(e){if(g&&=(ce(g),null),e)return;let t;if(m){if(!m.promises.size&&!m.queue.size){let e=m.sources,n=m.disposed;_.push.apply(_,m.effects),t=m.resolve;for(let e of _)\`tState\`in e&&(e.state=e.tState),delete e.tState;m=null,O(()=>{for(let e of n)j(e);for(let t of e){if(t.value=t.tValue,t.owned)for(let e=0,n=t.owned.length;e<n;e++)j(t.owned[e]);t.tOwned&&(t.owned=t.tOwned),delete t.tValue,delete t.tOwned,t.tState=0}re(!1)},!1)}else if(m.running){m.running=!1,m.effects.push.apply(m.effects,_),_=null,re(!0);return}}let n=_;_=null,n.length&&O(()=>l(n),!1),t&&t()}function ce(e){for(let t=0;t<e.length;t++)oe(e[t])}function k(e,t){let n=m&&m.running;n?e.tState=0:e.state=0;for(let r=0;r<e.sources.length;r+=1){let i=e.sources[r];if(i.sources){let e=n?i.tState:i.state;e===u?i!==t&&(!i.updatedAt||i.updatedAt<v)&&oe(i):e===d&&k(i,t)}}}function le(e){let t=m&&m.running;for(let n=0;n<e.observers.length;n+=1){let r=e.observers[n];(t?!r.tState:!r.state)&&(t?r.tState=d:r.state=d,r.pure?g.push(r):_.push(r),r.observers&&le(r))}}function A(e){m&&m.sources.has(e)&&(m.sources.delete(e),delete e.tValue)}function j(e,t){let n;if(e.sources)for(;e.sources.length;){let n=e.sources.pop(),r=e.sourceSlots.pop(),i=n.observers;if(i&&i.length){n.observerSlots&&n.observerSlots.length===i.length||w(n);let e=i.pop(),t=n.observerSlots.pop();r<i.length&&(e.sourceSlots[t]=r,i[r]=e,n.observerSlots[r]=t)}t||i&&i.length||!m||A(n)}if(e.tOwned){for(n=e.tOwned.length-1;n>=0;n--)j(e.tOwned[n]);delete e.tOwned}if(m&&m.running&&e.pure)ue(e,!0);else if(e.owned){for(n=e.owned.length-1;n>=0;n--)j(e.owned[n]);e.owned=null}if(t||A(e),e.cleanups){for(n=e.cleanups.length-1;n>=0;n--)e.cleanups[n]();e.cleanups=null}m&&m.running?e.tState=0:e.state=0}function ue(e,t){if(t||(e.tState=0,m.disposed.add(e),A(e)),e.owned)for(let t=0;t<e.owned.length;t++)ue(e.owned[t])}function de(e){return e instanceof Error?e:Error(typeof e==\`string\`?e:\`Unknown error\`,{cause:e})}function fe(e,t,n){try{for(let n of t)n(e)}catch(e){pe(e,n&&n.owner||null)}}function pe(e,t=p){let n=c&&t&&t.context&&t.context[c],r=de(e);if(!n)throw r;_?_.push({fn(){fe(r,n,t)},state:u}):fe(r,n,t)}var me=Symbol(\`fallback\`);function he(e){for(let t=0;t<e.length;t++)e[t]()}function ge(e,t,n={}){let r=[],i=[],a=[],s=0,c=t.length>1?[]:null;return te(()=>he(a)),()=>{let l=e()||[],u=l.length,d,f;return l[o],C(()=>{let e,t,o,m,h,g,_,v,b;if(u===0)s!==0&&(he(a),a=[],r=[],i=[],s=0,c&&=[]),n.fallback&&(r=[me],i[0]=y(e=>(a[0]=e,n.fallback())),s=1);else if(s===0){for(i=Array(u),f=0;f<u;f++)r[f]=l[f],i[f]=y(p);s=u}else{for(o=Array(u),m=Array(u),c&&(h=Array(u)),g=0,_=Math.min(s,u);g<_&&r[g]===l[g];g++);for(_=s-1,v=u-1;_>=g&&v>=g&&r[_]===l[v];_--,v--)o[v]=i[_],m[v]=a[_],c&&(h[v]=c[_]);for(e=new Map,t=Array(v+1),f=v;f>=g;f--)b=l[f],d=e.get(b),t[f]=d===void 0?-1:d,e.set(b,f);for(d=g;d<=_;d++)b=r[d],f=e.get(b),f!==void 0&&f!==-1?(o[f]=i[d],m[f]=a[d],c&&(h[f]=c[d]),f=t[f],e.set(b,f)):a[d]();for(f=g;f<u;f++)f in o?(i[f]=o[f],a[f]=m[f],c&&(c[f]=h[f],c[f](f))):i[f]=y(p);i=i.slice(0,s=u),r=l.slice(0)}return i});function p(e){if(a[f]=e,c){let[e,n]=x(f);return c[f]=n,t(l[f],e)}return t(l[f])}}}var _e=!1;function ve(){_e=!0}function ye(e,n){if(_e&&t.context){let a=t.context;r(i());let o=C(()=>e(n||{}));return r(a),o}return C(()=>e(n||{}))}function be(e){let t=\`fallback\`in e&&{fallback:()=>e.fallback};return ee(ge(()=>e.each,e.children,t||void 0))}var M=e=>ee(()=>e());function xe(e,t,n){let r=n.length,i=t.length,a=r,o=0,s=0,c=t[i-1].nextSibling,l=null;for(;o<i||s<a;)if(t[o]===n[s])o++,s++;else{for(;t[i-1]===n[a-1];)i--,a--;if(i===o){let t=a<r?s?n[s-1].nextSibling:n[a-s]:c;for(;s<a;)e.insertBefore(n[s++],t)}else if(a===s)for(;o<i;)l&&l.has(t[o])||t[o].remove(),o++;else if(t[o]===n[a-1]&&n[s]===t[i-1]){let r=t[--i].nextSibling;e.insertBefore(n[s++],t[o++].nextSibling),e.insertBefore(n[--a],r),t[i]=n[a]}else{if(!l){l=new Map;let e=s;for(;e<a;)l.set(n[e],e++)}let r=l.get(t[o]);if(r!=null){if(s<r&&r<a){let c=o,u=1,d;for(;++c<i&&c<a&&(d=l.get(t[c]))!=null&&d===r+u;)u++;if(u>r-s){let i=t[o];for(;s<r;)e.insertBefore(n[s++],i)}else e.replaceChild(n[s++],t[o++])}else o++}else t[o++].remove()}}}function Se(e,t,n,r={}){let i;return y(r=>{i=r,t===document?e():I(t,e(),!n&&t.firstChild?null:void 0,n)},r.owner),()=>{i(),t.textContent=\`\`}}function N(e,t,n,r){let i,a=()=>{let t=r?document.createElementNS(\`http://www.w3.org/1998/Math/MathML\`,\`template\`):document.createElement(\`template\`);return t.innerHTML=e,n?t.content.firstChild.firstChild:r?t.firstChild:t.content.firstChild},o=t?()=>C(()=>document.importNode(i||=a(),!0)):()=>(i||=a()).cloneNode(!0);return o.cloneNode=o,o}function P(e,t,n){z(e)||(e[t]=(t===\`value\`||t===\`defaultValue\`)&&(e.nodeName===\`INPUT\`||e.nodeName===\`TEXTAREA\`)?n??\`\`:n)}function F(e,t,n){z(e)||(n==null?e.removeAttribute(t):e.setAttribute(t,n))}function I(e,t,n,r){if(n!==void 0&&!r&&(r=[]),typeof t!=\`function\`)return B(e,t,r,n);S(r=>B(e,t(),r,n),r)}function Ce(e,n,r={}){if(globalThis._$HY.done)return Se(e,n,[...n.childNodes],r);t.completed=globalThis._$HY.completed,t.events=globalThis._$HY.events,t.load=e=>globalThis._$HY.r[e],t.has=e=>e in globalThis._$HY.r,t.gather=e=>Te(n,e),t.registry=new Map,t.context={id:r.renderId||\`\`,count:0};try{return Te(n,r.renderId),Se(e,n,[...n.childNodes],r)}finally{t.context=null}}function L(e){let n,r;return!z()||!(n=t.registry.get(r=Ee()))?e():(t.completed&&t.completed.add(n),t.registry.delete(r),n)}function R(e){let t=e,n=0,r=[];if(z(e))for(;t;){if(t.nodeType===8){let e=t.nodeValue;if(e===\`$\`)n++;else if(e===\`/\`){if(n===0)return[t,r];n--}}r.push(t),t=t.nextSibling}return[t,r]}function z(e){return!!t.context&&!t.done&&(!e||e.isConnected)}function B(e,t,n,r,i){let a=z(e);if(a){!n&&(n=[...e.childNodes]);let t=[];for(let e=0;e<n.length;e++){let r=n[e];r.nodeType===8&&r.data.slice(0,2)===\`!$\`?r.remove():t.push(r)}n=t}for(;typeof n==\`function\`;)n=n();if(t===n)return n;let o=typeof t,s=r!==void 0;if(e=s&&n[0]&&n[0].parentNode||e,o===\`string\`||o===\`number\`){if(a||o===\`number\`&&(t=t.toString(),t===n))return n;if(s){let i=n[0];i&&i.nodeType===3?i.data!==t&&(i.data=t):i=document.createTextNode(t),n=H(e,n,r,i)}else n=n!==\`\`&&typeof n==\`string\`?e.firstChild.data=t:e.textContent=t}else if(t==null||o===\`boolean\`){if(a)return n;n=H(e,n,r)}else if(o===\`function\`)return S(()=>{let i=t();for(;typeof i==\`function\`;)i=i();n=B(e,i,n,r)}),()=>n;else if(Array.isArray(t)){let o=[],c=n&&Array.isArray(n);if(V(o,t,n,i))return S(()=>n=B(e,o,n,r,!0)),()=>n;if(a){if(!o.length)return n;if(r===void 0)return n=[...e.childNodes];let t=o[0];if(t.parentNode!==e)return n;let i=[t];for(;(t=t.nextSibling)!==r;)i.push(t);return n=i}if(o.length===0){if(n=H(e,n,r),s)return n}else c?n.length===0?we(e,o,r):xe(e,n,o):(n&&H(e),we(e,o));n=o}else if(t.nodeType){if(a&&t.parentNode)return n=s?[t]:t;if(Array.isArray(n)){if(s)return n=H(e,n,r,t);H(e,n,null,t)}else n==null||n===\`\`||!e.firstChild?e.appendChild(t):e.replaceChild(t,e.firstChild);n=t}return n}function V(e,t,n,r){let i=!1;for(let a=0,o=t.length;a<o;a++){let o=t[a],s=n&&n[e.length],c;if(o!=null&&o!==!0&&o!==!1){if((c=typeof o)==\`object\`&&o.nodeType)e.push(o);else if(Array.isArray(o))i=V(e,o,s)||i;else if(c===\`function\`){if(r){for(;typeof o==\`function\`;)o=o();i=V(e,Array.isArray(o)?o:[o],Array.isArray(s)?s:[s])||i}else e.push(o),i=!0}else{let t=String(o);s&&s.nodeType===3&&s.data===t?e.push(s):e.push(document.createTextNode(t))}}}return i}function we(e,t,n=null){for(let r=0,i=t.length;r<i;r++)e.insertBefore(t[r],n)}function H(e,t,n,r){if(n===void 0)return e.textContent=\`\`;let i=r||document.createTextNode(\`\`);if(t.length){let r=!1;for(let a=t.length-1;a>=0;a--){let o=t[a];if(i!==o){let t=o.parentNode===e;!r&&!a?t?e.replaceChild(i,o):e.insertBefore(i,n):t&&o.remove()}else r=!0}}else e.insertBefore(i,n);return[i]}function Te(e,n){let r=e.querySelectorAll(\`*[data-hk]\`);for(let e=0;e<r.length;e++){let i=r[e],a=i.getAttribute(\`data-hk\`);n&&!a.startsWith(n)||t.registry.has(a)||t.registry.set(a,i)}}function Ee(){return t.getNextContextId()}var De=(...e)=>(ve(),Ce(...e)),U=e(((e,t)=>{t.exports={MAX_LENGTH:256,MAX_SAFE_COMPONENT_LENGTH:16,MAX_SAFE_BUILD_LENGTH:250,MAX_SAFE_INTEGER:2**53-1||0x1fffffffffffff,WHITESPACE_CHARACTERS:[\`	\`,\`
+\`,\`\\v\`,\`\\f\`,\`\\r\`,\` \`,\`\\xA0\`,\` \`,\` \`,\` \`,\` \`,\` \`,\` \`,\` \`,\` \`,\` \`,\` \`,\` \`,\` \`,\`\\u2028\`,\`\\u2029\`,\` \`,\` \`,\`　\`,\`﻿\`],RELEASE_TYPES:[\`major\`,\`premajor\`,\`minor\`,\`preminor\`,\`patch\`,\`prepatch\`,\`prerelease\`],SEMVER_SPEC_VERSION:\`2.0.0\`,FLAG_INCLUDE_PRERELEASE:1,FLAG_LOOSE:2}})),W=e(((e,t)=>{t.exports=typeof process==\`object\`&&{}.NODE_DEBUG&&/\\bsemver\\b/i.test({}.NODE_DEBUG)?(...e)=>console.error(\`SEMVER\`,...e):()=>{}})),G=e(((e,t)=>{var{MAX_SAFE_COMPONENT_LENGTH:n,MAX_SAFE_BUILD_LENGTH:r,MAX_LENGTH:i}=U(),a=W();e=t.exports={};var o=e.re=[],s=e.safeRe=[],c=e.src=[],l=e.safeSrc=[],u=e.t={},d=0,f=\`[a-zA-Z0-9-]\`,p=[[\`\\\\s\`,1],[\`\\\\d\`,i],[f,r]],m=e=>{for(let[t,n]of p)e=e.split(\`\${t}*\`).join(\`\${t}{0,\${n}}\`).split(\`\${t}+\`).join(\`\${t}{1,\${n}}\`);return e},h=(e,t,n)=>{let r=m(t),i=d++;a(e,i,t),u[e]=i,c[i]=t,l[i]=r,o[i]=new RegExp(t,n?\`g\`:void 0),s[i]=new RegExp(r,n?\`g\`:void 0)};h(\`NUMERICIDENTIFIER\`,\`0|[1-9]\\\\d*\`),h(\`NUMERICIDENTIFIERLOOSE\`,\`\\\\d+\`),h(\`NONNUMERICIDENTIFIER\`,\`\\\\d*[a-zA-Z-]\${f}*\`),h(\`MAINVERSION\`,\`(\${c[u.NUMERICIDENTIFIER]})\\\\.(\${c[u.NUMERICIDENTIFIER]})\\\\.(\${c[u.NUMERICIDENTIFIER]})\`),h(\`MAINVERSIONLOOSE\`,\`(\${c[u.NUMERICIDENTIFIERLOOSE]})\\\\.(\${c[u.NUMERICIDENTIFIERLOOSE]})\\\\.(\${c[u.NUMERICIDENTIFIERLOOSE]})\`),h(\`PRERELEASEIDENTIFIER\`,\`(?:\${c[u.NONNUMERICIDENTIFIER]}|\${c[u.NUMERICIDENTIFIER]})\`),h(\`PRERELEASEIDENTIFIERLOOSE\`,\`(?:\${c[u.NONNUMERICIDENTIFIER]}|\${c[u.NUMERICIDENTIFIERLOOSE]})\`),h(\`PRERELEASE\`,\`(?:-(\${c[u.PRERELEASEIDENTIFIER]}(?:\\\\.\${c[u.PRERELEASEIDENTIFIER]})*))\`),h(\`PRERELEASELOOSE\`,\`(?:-?(\${c[u.PRERELEASEIDENTIFIERLOOSE]}(?:\\\\.\${c[u.PRERELEASEIDENTIFIERLOOSE]})*))\`),h(\`BUILDIDENTIFIER\`,\`\${f}+\`),h(\`BUILD\`,\`(?:\\\\+(\${c[u.BUILDIDENTIFIER]}(?:\\\\.\${c[u.BUILDIDENTIFIER]})*))\`),h(\`FULLPLAIN\`,\`v?\${c[u.MAINVERSION]}\${c[u.PRERELEASE]}?\${c[u.BUILD]}?\`),h(\`FULL\`,\`^\${c[u.FULLPLAIN]}$\`),h(\`LOOSEPLAIN\`,\`[v=\\\\s]*\${c[u.MAINVERSIONLOOSE]}\${c[u.PRERELEASELOOSE]}?\${c[u.BUILD]}?\`),h(\`LOOSE\`,\`^\${c[u.LOOSEPLAIN]}$\`),h(\`GTLT\`,\`((?:<|>)?=?)\`),h(\`XRANGEIDENTIFIERLOOSE\`,\`\${c[u.NUMERICIDENTIFIERLOOSE]}|x|X|\\\\*\`),h(\`XRANGEIDENTIFIER\`,\`\${c[u.NUMERICIDENTIFIER]}|x|X|\\\\*\`),h(\`XRANGEPLAIN\`,\`[v=\\\\s]*(\${c[u.XRANGEIDENTIFIER]})(?:\\\\.(\${c[u.XRANGEIDENTIFIER]})(?:\\\\.(\${c[u.XRANGEIDENTIFIER]})(?:\${c[u.PRERELEASE]})?\${c[u.BUILD]}?)?)?\`),h(\`XRANGEPLAINLOOSE\`,\`[v=\\\\s]*(\${c[u.XRANGEIDENTIFIERLOOSE]})(?:\\\\.(\${c[u.XRANGEIDENTIFIERLOOSE]})(?:\\\\.(\${c[u.XRANGEIDENTIFIERLOOSE]})(?:\${c[u.PRERELEASELOOSE]})?\${c[u.BUILD]}?)?)?\`),h(\`XRANGE\`,\`^\${c[u.GTLT]}\\\\s*\${c[u.XRANGEPLAIN]}$\`),h(\`XRANGELOOSE\`,\`^\${c[u.GTLT]}\\\\s*\${c[u.XRANGEPLAINLOOSE]}$\`),h(\`COERCEPLAIN\`,\`(^|[^\\\\d])(\\\\d{1,\${n}})(?:\\\\.(\\\\d{1,\${n}}))?(?:\\\\.(\\\\d{1,\${n}}))?\`),h(\`COERCE\`,\`\${c[u.COERCEPLAIN]}(?:$|[^\\\\d])\`),h(\`COERCEFULL\`,c[u.COERCEPLAIN]+\`(?:\${c[u.PRERELEASE]})?(?:\${c[u.BUILD]})?(?:$|[^\\\\d])\`),h(\`COERCERTL\`,c[u.COERCE],!0),h(\`COERCERTLFULL\`,c[u.COERCEFULL],!0),h(\`LONETILDE\`,\`(?:~>?)\`),h(\`TILDETRIM\`,\`(\\\\s*)\${c[u.LONETILDE]}\\\\s+\`,!0),e.tildeTrimReplace=\`$1~\`,h(\`TILDE\`,\`^\${c[u.LONETILDE]}\${c[u.XRANGEPLAIN]}$\`),h(\`TILDELOOSE\`,\`^\${c[u.LONETILDE]}\${c[u.XRANGEPLAINLOOSE]}$\`),h(\`LONECARET\`,\`(?:\\\\^)\`),h(\`CARETTRIM\`,\`(\\\\s*)\${c[u.LONECARET]}\\\\s+\`,!0),e.caretTrimReplace=\`$1^\`,h(\`CARET\`,\`^\${c[u.LONECARET]}\${c[u.XRANGEPLAIN]}$\`),h(\`CARETLOOSE\`,\`^\${c[u.LONECARET]}\${c[u.XRANGEPLAINLOOSE]}$\`),h(\`COMPARATORLOOSE\`,\`^\${c[u.GTLT]}\\\\s*(\${c[u.LOOSEPLAIN]})$|^$\`),h(\`COMPARATOR\`,\`^\${c[u.GTLT]}\\\\s*(\${c[u.FULLPLAIN]})$|^$\`),h(\`COMPARATORTRIM\`,\`(\\\\s*)\${c[u.GTLT]}\\\\s*(\${c[u.LOOSEPLAIN]}|\${c[u.XRANGEPLAIN]})\`,!0),e.comparatorTrimReplace=\`$1$2$3\`,h(\`HYPHENRANGE\`,\`^\\\\s*(\${c[u.XRANGEPLAIN]})\\\\s+-\\\\s+(\${c[u.XRANGEPLAIN]})\\\\s*$\`),h(\`HYPHENRANGELOOSE\`,\`^\\\\s*(\${c[u.XRANGEPLAINLOOSE]})\\\\s+-\\\\s+(\${c[u.XRANGEPLAINLOOSE]})\\\\s*$\`),h(\`STAR\`,\`(<|>)?=?\\\\s*\\\\*\`),h(\`GTE0\`,\`^\\\\s*>=\\\\s*0\\\\.0\\\\.0\\\\s*$\`),h(\`GTE0PRE\`,\`^\\\\s*>=\\\\s*0\\\\.0\\\\.0-0\\\\s*$\`)})),Oe=e(((e,t)=>{var n=Object.freeze({loose:!0}),r=Object.freeze({});t.exports=e=>e?typeof e==\`object\`?e:n:r})),ke=e(((e,t)=>{var n=/^[0-9]+$/,r=(e,t)=>{if(typeof e==\`number\`&&typeof t==\`number\`)return e===t?0:e<t?-1:1;let r=n.test(e),i=n.test(t);return r&&i&&(e=+e,t=+t),e===t?0:r&&!i?-1:i&&!r?1:e<t?-1:1};t.exports={compareIdentifiers:r,rcompareIdentifiers:(e,t)=>r(t,e)}})),K=e(((e,t)=>{var n=W(),{MAX_LENGTH:r,MAX_SAFE_INTEGER:i}=U(),{safeRe:a,t:o}=G(),s=Oe(),{compareIdentifiers:c}=ke(),l=(e,t)=>{let n=t.split(\`.\`);if(n.length>e.length)return!1;for(let t=0;t<n.length;t++)if(c(e[t],n[t])!==0)return!1;return!0};t.exports=class e{constructor(t,c){if(c=s(c),t instanceof e){if(t.loose===!!c.loose&&t.includePrerelease===!!c.includePrerelease)return t;t=t.version}else if(typeof t!=\`string\`)throw TypeError(\`Invalid version. Must be a string. Got type "\${typeof t}".\`);if(t.length>r)throw TypeError(\`version is longer than \${r} characters\`);n(\`SemVer\`,t,c),this.options=c,this.loose=!!c.loose,this.includePrerelease=!!c.includePrerelease;let l=t.trim().match(c.loose?a[o.LOOSE]:a[o.FULL]);if(!l)throw TypeError(\`Invalid Version: \${t}\`);if(this.raw=t,this.major=+l[1],this.minor=+l[2],this.patch=+l[3],this.major>i||this.major<0)throw TypeError(\`Invalid major version\`);if(this.minor>i||this.minor<0)throw TypeError(\`Invalid minor version\`);if(this.patch>i||this.patch<0)throw TypeError(\`Invalid patch version\`);this.prerelease=l[4]?l[4].split(\`.\`).map(e=>{if(/^[0-9]+$/.test(e)){let t=+e;if(t>=0&&t<i)return t}return e}):[],this.build=l[5]?l[5].split(\`.\`):[],this.format()}format(){return this.version=\`\${this.major}.\${this.minor}.\${this.patch}\`,this.prerelease.length&&(this.version+=\`-\${this.prerelease.join(\`.\`)}\`),this.version}toString(){return this.version}compare(t){if(n(\`SemVer.compare\`,this.version,this.options,t),!(t instanceof e)){if(typeof t==\`string\`&&t===this.version)return 0;t=new e(t,this.options)}return t.version===this.version?0:this.compareMain(t)||this.comparePre(t)}compareMain(t){return t instanceof e||(t=new e(t,this.options)),this.major<t.major?-1:this.major>t.major?1:this.minor<t.minor?-1:this.minor>t.minor?1:this.patch<t.patch?-1:+(this.patch>t.patch)}comparePre(t){if(t instanceof e||(t=new e(t,this.options)),this.prerelease.length&&!t.prerelease.length)return-1;if(!this.prerelease.length&&t.prerelease.length)return 1;if(!this.prerelease.length&&!t.prerelease.length)return 0;let r=0;do{let e=this.prerelease[r],i=t.prerelease[r];if(n(\`prerelease compare\`,r,e,i),e===void 0&&i===void 0)return 0;if(i===void 0)return 1;if(e===void 0)return-1;if(e!==i)return c(e,i)}while(++r)}compareBuild(t){t instanceof e||(t=new e(t,this.options));let r=0;do{let e=this.build[r],i=t.build[r];if(n(\`build compare\`,r,e,i),e===void 0&&i===void 0)return 0;if(i===void 0)return 1;if(e===void 0)return-1;if(e!==i)return c(e,i)}while(++r)}inc(e,t,n){if(e.startsWith(\`pre\`)){if(!t&&n===!1)throw Error(\`invalid increment argument: identifier is empty\`);if(t){let e=\`-\${t}\`.match(this.options.loose?a[o.PRERELEASELOOSE]:a[o.PRERELEASE]);if(!e||e[1]!==t)throw Error(\`invalid identifier: \${t}\`)}}switch(e){case\`premajor\`:this.prerelease.length=0,this.patch=0,this.minor=0,this.major++,this.inc(\`pre\`,t,n);break;case\`preminor\`:this.prerelease.length=0,this.patch=0,this.minor++,this.inc(\`pre\`,t,n);break;case\`prepatch\`:this.prerelease.length=0,this.inc(\`patch\`,t,n),this.inc(\`pre\`,t,n);break;case\`prerelease\`:this.prerelease.length===0&&this.inc(\`patch\`,t,n),this.inc(\`pre\`,t,n);break;case\`release\`:if(this.prerelease.length===0)throw Error(\`version \${this.raw} is not a prerelease\`);this.prerelease.length=0;break;case\`major\`:(this.minor!==0||this.patch!==0||this.prerelease.length===0)&&this.major++,this.minor=0,this.patch=0,this.prerelease=[];break;case\`minor\`:(this.patch!==0||this.prerelease.length===0)&&this.minor++,this.patch=0,this.prerelease=[];break;case\`patch\`:this.prerelease.length===0&&this.patch++,this.prerelease=[];break;case\`pre\`:{let e=+!!Number(n);if(this.prerelease.length===0)this.prerelease=[e];else{let r=this.prerelease.length;for(;--r>=0;)typeof this.prerelease[r]==\`number\`&&(this.prerelease[r]++,r=-2);if(r===-1){if(t===this.prerelease.join(\`.\`)&&n===!1)throw Error(\`invalid increment argument: identifier already exists\`);this.prerelease.push(e)}}if(t){let r=[t,e];if(n===!1&&(r=[t]),l(this.prerelease,t)){let e=this.prerelease[t.split(\`.\`).length];isNaN(e)&&(this.prerelease=r)}else this.prerelease=r}break}default:throw Error(\`invalid increment argument: \${e}\`)}return this.raw=this.format(),this.build.length&&(this.raw+=\`+\${this.build.join(\`.\`)}\`),this}}})),q=e(((e,t)=>{var n=K();t.exports=(e,t,r=!1)=>{if(e instanceof n)return e;try{return new n(e,t)}catch(e){if(!r)return null;throw e}}})),Ae=e(((e,t)=>{var n=q();t.exports=(e,t)=>{let r=n(e,t);return r?r.version:null}})),je=e(((e,t)=>{var n=q();t.exports=(e,t)=>{let r=n(e.trim().replace(/^[=v]+/,\`\`),t);return r?r.version:null}})),Me=e(((e,t)=>{var n=K();t.exports=(e,t,r,i,a)=>{typeof r==\`string\`&&(a=i,i=r,r=void 0);try{return new n(e instanceof n?e.version:e,r).inc(t,i,a).version}catch{return null}}})),Ne=e(((e,t)=>{var n=q();t.exports=(e,t)=>{let r=n(e,null,!0),i=n(t,null,!0),a=r.compare(i);if(a===0)return null;let o=a>0,s=o?r:i,c=o?i:r,l=!!s.prerelease.length;if(c.prerelease.length&&!l){if(!c.patch&&!c.minor)return\`major\`;if(c.compareMain(s)===0)return c.minor&&!c.patch?\`minor\`:\`patch\`}let u=l?\`pre\`:\`\`;return r.major===i.major?r.minor===i.minor?r.patch===i.patch?\`prerelease\`:u+\`patch\`:u+\`minor\`:u+\`major\`}})),Pe=e(((e,t)=>{var n=K();t.exports=(e,t)=>new n(e,t).major})),Fe=e(((e,t)=>{var n=K();t.exports=(e,t)=>new n(e,t).minor})),Ie=e(((e,t)=>{var n=K();t.exports=(e,t)=>new n(e,t).patch})),Le=e(((e,t)=>{var n=q();t.exports=(e,t)=>{let r=n(e,t);return r&&r.prerelease.length?r.prerelease:null}})),J=e(((e,t)=>{var n=K();t.exports=(e,t,r)=>new n(e,r).compare(new n(t,r))})),Re=e(((e,t)=>{var n=J();t.exports=(e,t,r)=>n(t,e,r)})),ze=e(((e,t)=>{var n=J();t.exports=(e,t)=>n(e,t,!0)})),Be=e(((e,t)=>{var n=K();t.exports=(e,t,r)=>{let i=new n(e,r),a=new n(t,r);return i.compare(a)||i.compareBuild(a)}})),Ve=e(((e,t)=>{var n=Be();t.exports=(e,t)=>e.sort((e,r)=>n(e,r,t))})),He=e(((e,t)=>{var n=Be();t.exports=(e,t)=>e.sort((e,r)=>n(r,e,t))})),Y=e(((e,t)=>{var n=J();t.exports=(e,t,r)=>n(e,t,r)>0})),Ue=e(((e,t)=>{var n=J();t.exports=(e,t,r)=>n(e,t,r)<0})),We=e(((e,t)=>{var n=J();t.exports=(e,t,r)=>n(e,t,r)===0})),Ge=e(((e,t)=>{var n=J();t.exports=(e,t,r)=>n(e,t,r)!==0})),Ke=e(((e,t)=>{var n=J();t.exports=(e,t,r)=>n(e,t,r)>=0})),qe=e(((e,t)=>{var n=J();t.exports=(e,t,r)=>n(e,t,r)<=0})),Je=e(((e,t)=>{var n=We(),r=Ge(),i=Y(),a=Ke(),o=Ue(),s=qe();t.exports=(e,t,c,l)=>{switch(t){case\`===\`:return typeof e==\`object\`&&(e=e.version),typeof c==\`object\`&&(c=c.version),e===c;case\`!==\`:return typeof e==\`object\`&&(e=e.version),typeof c==\`object\`&&(c=c.version),e!==c;case\`\`:case\`=\`:case\`==\`:return n(e,c,l);case\`!=\`:return r(e,c,l);case\`>\`:return i(e,c,l);case\`>=\`:return a(e,c,l);case\`<\`:return o(e,c,l);case\`<=\`:return s(e,c,l);default:throw TypeError(\`Invalid operator: \${t}\`)}}})),Ye=e(((e,t)=>{var n=K(),r=q(),{safeRe:i,t:a}=G();t.exports=(e,t)=>{if(e instanceof n)return e;if(typeof e==\`number\`&&(e=String(e)),typeof e!=\`string\`)return null;t||={};let o=null;if(!t.rtl)o=e.match(t.includePrerelease?i[a.COERCEFULL]:i[a.COERCE]);else{let n=t.includePrerelease?i[a.COERCERTLFULL]:i[a.COERCERTL],r;for(;(r=n.exec(e))&&(!o||o.index+o[0].length!==e.length);)o&&r.index+r[0].length===o.index+o[0].length||(o=r),n.lastIndex=r.index+r[1].length+r[2].length;n.lastIndex=-1}return o===null?null:r(\`\${o[2]}.\${o[3]||\`0\`}.\${o[4]||\`0\`}\${t.includePrerelease&&o[5]?\`-\${o[5]}\`:\`\`}\${t.includePrerelease&&o[6]?\`+\${o[6]}\`:\`\`}\`,t)}})),Xe=e(((e,t)=>{var n=q(),r=U(),i=K(),a=(e,t,n)=>{if(!r.RELEASE_TYPES.includes(t))return null;let i=o(e,n);return i&&s(i,t)},o=(e,t)=>n(e instanceof i?e.version:e,t),s=(e,t)=>{if(c(t))return e.version;switch(e.prerelease=[],t){case\`major\`:e.minor=0,e.patch=0;break;case\`minor\`:e.patch=0}return e.format()},c=e=>e.startsWith(\`pre\`);t.exports=a})),Ze=e(((e,t)=>{t.exports=class{constructor(){this.max=1e3,this.map=new Map}get(e){let t=this.map.get(e);if(t!==void 0)return this.map.delete(e),this.map.set(e,t),t}delete(e){return this.map.delete(e)}set(e,t){if(!this.delete(e)&&t!==void 0){if(this.map.size>=this.max){let e=this.map.keys().next().value;this.delete(e)}this.map.set(e,t)}return this}}})),Qe=e(((e,t)=>{var{MAX_LENGTH:n,MAX_SAFE_BUILD_LENGTH:r,WHITESPACE_CHARACTERS:i}=U(),a=new Uint8Array(65536);for(let e of i)a[e.charCodeAt(0)]=1;var o=e=>e!==void 0&&a[e.charCodeAt(0)]===1,s=e=>e===\`v\`||e===\`=\`||o(e),c=e=>e!==void 0&&e>=\`0\`&&e<=\`9\`,l=e=>e!==void 0&&(e>=\`a\`&&e<=\`z\`||e>=\`A\`&&e<=\`Z\`),u=e=>c(e)||l(e)||e===\`-\`,d=e=>c(e)||e===\`x\`||e===\`X\`||e===\`*\`,f=(e,t,n,r)=>{if(!c(e[t]))return t;if(t>=r.start&&t<r.end)return Math.min(t+n,r.end);if(t>=r.previousStart&&t<r.previousEnd)return Math.min(t+n,r.previousEnd);let i=t+1;for(;c(e[i]);)i++;return r.previousStart=r.start,r.previousEnd=r.end,r.start=t,r.end=i,Math.min(t+n,i)},p=(e,t,r,i)=>!r&&e[t]===\`0\`?t+1:f(e,t,r?n:n+1,i),m=(e,t,i,a)=>{let o=f(e,t,n,a);if(l(e[o])||e[o]===\`-\`){let t=o+1,n=t+r;for(;t<n&&u(e[t]);)t++;return t}return p(e,t,i,a)},h=(e,t,n,r)=>{let i=e[t]===\`-\`;if(!n&&!i)return t;let a=t+ +!!i,o=m(e,a,n,r);if(o===a){if(!n||!i)return t;o=m(e,t,n,r)}for(;e[o]===\`.\`;){let t=m(e,o+1,n,r);if(t===o+1)break;o=t}return o},g=(e,t)=>{let n=t;for(;n-t<r&&u(e[n]);)n++;return n},_=(e,t)=>{if(e[t]!==\`+\`)return t;let n=g(e,t+1);if(n===t+1)return t;for(;e[n]===\`.\`;){let t=g(e,n+1);if(t===n+1)break;n=t}return n},v=(e,t,n)=>{let r=t;for(let i=0;i<3;i++){let a=p(e,r,!0,n);if(a===r)return t;if(r=a,i<2){if(e[r]!==\`.\`)return t;r++}}return _(e,h(e,r,!0,n))},y=(e,t,n)=>c(e[t])?p(e,t,!1,n):d(e[t])?t+1:t,b=(e,t,n)=>{let r=y(e,t,n);for(let t=0;t<2;t++){if(e[r]!==\`.\`)return r;let t=y(e,r+1,n);if(t===r+1)return r;r=t}return _(e,h(e,r,!1,n))},x=(e,t,n)=>{let r=v(e,t,n);return r===t?b(e,t,n):r},S=(e,t)=>{let n=t;return o(e[n])&&n++,(e[n]===\`<\`||e[n]===\`>\`)&&n++,e[n]===\`=\`&&n++,o(e[n])?n:-1};t.exports=e=>{let t=\`\`,n=0,r=0,i={start:-1,end:-1,previousStart:-1,previousEnd:-1};for(;r<e.length;){let a=r;if(e[r]===\`<\`||e[r]===\`>\`)r++;else if(!s(e[r])&&!d(e[r])){r++;continue}for(;r<e.length&&s(e[r]);)r++;if(!d(e[r]))continue;let o=S(e,a);o!==-1&&(t+=e.slice(n,o),n=o+1),r=x(e,r,i)}return t+e.slice(n)}})),X=e(((e,t)=>{var n=/\\s+/g;t.exports=class e{constructor(t,r){if(r=i(r),t instanceof e)return t.loose===!!r.loose&&t.includePrerelease===!!r.includePrerelease?t:new e(t.raw,r);if(t instanceof a)return this.raw=t.value,this.set=[[t]],this.formatted=void 0,this;if(this.options=r,this.loose=!!r.loose,this.includePrerelease=!!r.includePrerelease,this.raw=t.trim().replace(n,\` \`),this.set=this.raw.split(\`||\`).map(e=>this.parseRange(e.trim())).filter(e=>e.length),!this.set.length)throw TypeError(\`Invalid SemVer Range: \${this.raw}\`);if(this.set.length>1){let e=this.set[0];if(this.set=this.set.filter(e=>!_(e[0])),this.set.length===0)this.set=[e];else if(this.set.length>1){for(let e of this.set)if(e.length===1&&v(e[0])){this.set=[e];break}}}this.formatted=void 0}get range(){if(this.formatted===void 0){this.formatted=\`\`;for(let e=0;e<this.set.length;e++){e>0&&(this.formatted+=\`||\`);let t=this.set[e];for(let e=0;e<t.length;e++)e>0&&(this.formatted+=\` \`),this.formatted+=t[e].toString().trim()}}return this.formatted}format(){return this.range}toString(){return this.range}parseRange(e){e=e.replace(g,\`\`);let t=((this.options.includePrerelease&&m)|(this.options.loose&&h))+\`:\`+e,n=r.get(t);if(n)return n;let i=this.options.loose,s=i?l[d.HYPHENRANGELOOSE]:l[d.HYPHENRANGE];e=e.replace(s,D(this.options.includePrerelease)),o(\`hyphen replace\`,e),e=c(e),o(\`comparator trim\`,e),e=e.replace(l[d.TILDETRIM],f),o(\`tilde trim\`,e),e=e.replace(l[d.CARETTRIM],p),o(\`caret trim\`,e);let u=e.split(\` \`).map(e=>b(e,this.options)).join(\` \`).split(/\\s+/).map(e=>E(e,this.options));i&&(u=u.filter(e=>(o(\`loose invalid filter\`,e,this.options),!!e.match(l[d.COMPARATORLOOSE])))),o(\`range list\`,u);let v=new Map,y=u.map(e=>new a(e,this.options));for(let e of y){if(_(e))return[e];v.set(e.value,e)}v.size>1&&v.has(\`\`)&&v.delete(\`\`);let x=[...v.values()];return r.set(t,x),x}intersects(t,n){if(!(t instanceof e))throw TypeError(\`a Range is required\`);return this.set.some(e=>y(e,n)&&t.set.some(t=>y(t,n)&&e.every(e=>t.every(t=>e.intersects(t,n)))))}test(e){if(!e)return!1;if(typeof e==\`string\`)try{e=new s(e,this.options)}catch{return!1}for(let t=0;t<this.set.length;t++)if(ie(this.set[t],e,this.options))return!0;return!1}};var r=new(Ze()),i=Oe(),a=Z(),o=W(),s=K(),c=Qe(),{safeRe:l,src:u,t:d,tildeTrimReplace:f,caretTrimReplace:p}=G(),{FLAG_INCLUDE_PRERELEASE:m,FLAG_LOOSE:h}=U(),g=new RegExp(u[d.BUILD],\`g\`),_=e=>e.value===\`<0.0.0-0\`,v=e=>e.value===\`\`,y=(e,t)=>{let n=!0,r=e.slice(),i=r.pop();for(;n&&r.length;)n=r.every(e=>i.intersects(e,t)),i=r.pop();return n},b=(e,t)=>(e=e.replace(l[d.BUILD],\`\`),o(\`comp\`,e,t),e=te(e,t),o(\`caret\`,e),e=ee(e,t),o(\`tildes\`,e),e=re(e,t),o(\`xrange\`,e),e=T(e,t),o(\`stars\`,e),e),x=e=>!e||e.toLowerCase()===\`x\`||e===\`*\`,S=(e,t,n)=>x(e)&&!x(t)||x(t)&&n&&!x(n),ee=(e,t)=>e.trim().split(/\\s+/).map(e=>C(e,t)).join(\` \`),C=(e,t)=>{let n=t.loose?l[d.TILDELOOSE]:l[d.TILDE],r=t.includePrerelease?\`-0\`:\`\`;return e.replace(n,(t,n,i,a,s)=>{o(\`tilde\`,e,t,n,i,a,s);let c;return x(n)?c=\`\`:x(i)?c=\`>=\${n}.0.0\${r} <\${+n+1}.0.0-0\`:x(a)?c=\`>=\${n}.\${i}.0\${r} <\${n}.\${+i+1}.0-0\`:s?(o(\`replaceTilde pr\`,s),c=\`>=\${n}.\${i}.\${a}-\${s} <\${n}.\${+i+1}.0-0\`):c=\`>=\${n}.\${i}.\${a} <\${n}.\${+i+1}.0-0\`,o(\`tilde return\`,c),c})},te=(e,t)=>e.trim().split(/\\s+/).map(e=>ne(e,t)).join(\` \`),ne=(e,t)=>{o(\`caret\`,e,t);let n=t.loose?l[d.CARETLOOSE]:l[d.CARET],r=t.includePrerelease?\`-0\`:\`\`;return e.replace(n,(t,n,i,a,s)=>{o(\`caret\`,e,t,n,i,a,s);let c;return x(n)?c=\`\`:x(i)?c=\`>=\${n}.0.0\${r} <\${+n+1}.0.0-0\`:x(a)?c=n===\`0\`?\`>=\${n}.\${i}.0\${r} <\${n}.\${+i+1}.0-0\`:\`>=\${n}.\${i}.0\${r} <\${+n+1}.0.0-0\`:s?(o(\`replaceCaret pr\`,s),c=n===\`0\`?i===\`0\`?\`>=\${n}.\${i}.\${a}-\${s} <\${n}.\${i}.\${+a+1}-0\`:\`>=\${n}.\${i}.\${a}-\${s} <\${n}.\${+i+1}.0-0\`:\`>=\${n}.\${i}.\${a}-\${s} <\${+n+1}.0.0-0\`):(o(\`no pr\`),c=n===\`0\`?i===\`0\`?\`>=\${n}.\${i}.\${a} <\${n}.\${i}.\${+a+1}-0\`:\`>=\${n}.\${i}.\${a} <\${n}.\${+i+1}.0-0\`:\`>=\${n}.\${i}.\${a} <\${+n+1}.0.0-0\`),o(\`caret return\`,c),c})},re=(e,t)=>(o(\`replaceXRanges\`,e,t),e.split(/\\s+/).map(e=>w(e,t)).join(\` \`)),w=(e,t)=>{e=e.trim();let n=t.loose?l[d.XRANGELOOSE]:l[d.XRANGE];return e.replace(n,(n,r,i,a,s,c)=>{if(o(\`xRange\`,e,n,r,i,a,s,c),S(i,a,s))return e;let l=x(i),u=l||x(a),d=u||x(s),f=d;return r===\`=\`&&f&&(r=\`\`),c=t.includePrerelease?\`-0\`:\`\`,l?n=r===\`>\`||r===\`<\`?\`<0.0.0-0\`:\`*\`:r&&f?(u&&(a=0),s=0,r===\`>\`?(r=\`>=\`,u?(i=+i+1,a=0,s=0):(a=+a+1,s=0)):r===\`<=\`&&(r=\`<\`,u?i=+i+1:a=+a+1),r===\`<\`&&(c=\`-0\`),n=\`\${r+i}.\${a}.\${s}\${c}\`):u?n=\`>=\${i}.0.0\${c} <\${+i+1}.0.0-0\`:d&&(n=\`>=\${i}.\${a}.0\${c} <\${i}.\${+a+1}.0-0\`),o(\`xRange return\`,n),n})},T=(e,t)=>(o(\`replaceStars\`,e,t),e.trim().replace(l[d.STAR],\`\`)),E=(e,t)=>(o(\`replaceGTE0\`,e,t),e.trim().replace(l[t.includePrerelease?d.GTE0PRE:d.GTE0],\`\`)),D=e=>(t,n,r,i,a,o,s,c,l,u,d,f)=>(n=x(r)?\`\`:x(i)?\`>=\${r}.0.0\${e?\`-0\`:\`\`}\`:x(a)?\`>=\${r}.\${i}.0\${e?\`-0\`:\`\`}\`:o?\`>=\${n}\`:\`>=\${n}\${e?\`-0\`:\`\`}\`,c=x(l)?\`\`:x(u)?\`<\${+l+1}.0.0-0\`:x(d)?\`<\${l}.\${+u+1}.0-0\`:f?\`<=\${l}.\${u}.\${d}-\${f}\`:e?\`<\${l}.\${u}.\${+d+1}-0\`:\`<=\${c}\`,\`\${n} \${c}\`.trim()),ie=(e,t,n)=>{for(let n=0;n<e.length;n++)if(!e[n].test(t))return!1;if(t.prerelease.length&&!n.includePrerelease){for(let n=0;n<e.length;n++)if(o(e[n].semver),e[n].semver!==a.ANY&&e[n].semver.prerelease.length>0){let r=e[n].semver;if(r.major===t.major&&r.minor===t.minor&&r.patch===t.patch)return!0}return!1}return!0}})),Z=e(((e,t)=>{var n=Symbol(\`SemVer ANY\`);t.exports=class e{static get ANY(){return n}constructor(t,i){if(i=r(i),t instanceof e){if(t.loose===!!i.loose)return t;t=t.value}t=t.trim().split(/\\s+/).join(\` \`),s(\`comparator\`,t,i),this.options=i,this.loose=!!i.loose,this.parse(t),this.value=this.semver===n?\`\`:this.operator+this.semver.version,s(\`comp\`,this)}parse(e){let t=this.options.loose?i[a.COMPARATORLOOSE]:i[a.COMPARATOR],r=e.match(t);if(!r)throw TypeError(\`Invalid comparator: \${e}\`);this.operator=r[1]===void 0?\`\`:r[1],this.operator===\`=\`&&(this.operator=\`\`),this.semver=r[2]?new c(r[2],this.options.loose):n}toString(){return this.value}test(e){if(s(\`Comparator.test\`,e,this.options.loose),this.semver===n||e===n)return!0;if(typeof e==\`string\`)try{e=new c(e,this.options)}catch{return!1}return o(e,this.operator,this.semver,this.options)}intersects(t,n){if(!(t instanceof e))throw TypeError(\`a Comparator is required\`);return this.operator===\`\`?this.value===\`\`||new l(t.value,n).test(this.value):t.operator===\`\`?t.value===\`\`||new l(this.value,n).test(t.semver):(n=r(n),n.includePrerelease&&(this.value===\`<0.0.0-0\`||t.value===\`<0.0.0-0\`)||!n.includePrerelease&&(this.value.startsWith(\`<0.0.0\`)||t.value.startsWith(\`<0.0.0\`))?!1:!!(this.operator.startsWith(\`>\`)&&t.operator.startsWith(\`>\`)||this.operator.startsWith(\`<\`)&&t.operator.startsWith(\`<\`)||this.semver.version===t.semver.version&&this.operator.includes(\`=\`)&&t.operator.includes(\`=\`)||o(this.semver,\`<\`,t.semver,n)&&this.operator.startsWith(\`>\`)&&t.operator.startsWith(\`<\`)||o(this.semver,\`>\`,t.semver,n)&&this.operator.startsWith(\`<\`)&&t.operator.startsWith(\`>\`)))}};var r=Oe(),{safeRe:i,t:a}=G(),o=Je(),s=W(),c=K(),l=X()})),Q=e(((e,t)=>{var n=X();t.exports=(e,t,r)=>{try{t=new n(t,r)}catch{return!1}return t.test(e)}})),$e=e(((e,t)=>{var n=X();t.exports=(e,t)=>new n(e,t).set.map(e=>e.map(e=>e.value).join(\` \`).trim().split(\` \`))})),et=e(((e,t)=>{var n=K(),r=X();t.exports=(e,t,i)=>{let a=null,o=null,s=null;try{s=new r(t,i)}catch{return null}return e.forEach(e=>{s.test(e)&&(a&&o.compare(e)!==-1||(a=e,o=new n(a,i)))}),a}})),tt=e(((e,t)=>{var n=K(),r=X();t.exports=(e,t,i)=>{let a=null,o=null,s=null;try{s=new r(t,i)}catch{return null}return e.forEach(e=>{s.test(e)&&(a&&o.compare(e)!==1||(a=e,o=new n(a,i)))}),a}})),nt=e(((e,t)=>{var n=K(),r=X(),i=Y();t.exports=(e,t)=>{e=new r(e,t);let a=new n(\`0.0.0\`);if(e.test(a)||(a=new n(\`0.0.0-0\`),e.test(a)))return a;a=null;for(let t=0;t<e.set.length;++t){let r=e.set[t],o=null;r.forEach(e=>{let t=new n(e.semver.version);switch(e.operator){case\`>\`:t.prerelease.length===0?t.patch++:t.prerelease.push(0),t.raw=t.format();case\`\`:case\`>=\`:(!o||i(t,o))&&(o=t);break;case\`<\`:case\`<=\`:break;default:throw Error(\`Unexpected operation: \${e.operator}\`)}}),o&&(!a||i(a,o))&&(a=o)}return a&&e.test(a)?a:null}})),rt=e(((e,t)=>{var n=X();t.exports=(e,t)=>{try{return new n(e,t).range||\`*\`}catch{return null}}})),$=e(((e,t)=>{var n=K(),r=Z(),{ANY:i}=r,a=X(),o=Q(),s=Y(),c=Ue(),l=qe(),u=Ke();t.exports=(e,t,d,f)=>{e=new n(e,f),t=new a(t,f);let p,m,h,g,_;switch(d){case\`>\`:p=s,m=l,h=c,g=\`>\`,_=\`>=\`;break;case\`<\`:p=c,m=u,h=s,g=\`<\`,_=\`<=\`;break;default:throw TypeError(\`Must provide a hilo val of "<" or ">"\`)}if(o(e,t,f))return!1;for(let n=0;n<t.set.length;++n){let a=t.set[n],o=null,s=null;if(a.forEach(e=>{e.semver===i&&(e=new r(\`>=0.0.0\`)),o||=e,s||=e,p(e.semver,o.semver,f)?o=e:h(e.semver,s.semver,f)&&(s=e)}),o.operator===g||o.operator===_||(!s.operator||s.operator===g)&&m(e,s.semver)||s.operator===_&&h(e,s.semver))return!1}return!0}})),it=e(((e,t)=>{var n=$();t.exports=(e,t,r)=>n(e,t,\`>\`,r)})),at=e(((e,t)=>{var n=$();t.exports=(e,t,r)=>n(e,t,\`<\`,r)})),ot=e(((e,t)=>{var n=X();t.exports=(e,t,r)=>(e=new n(e,r),t=new n(t,r),e.intersects(t,r))})),st=e(((e,t)=>{var n=Q(),r=J();t.exports=(e,t,i)=>{let a=[],o=null,s=null,c=e.sort((e,t)=>r(e,t,i));for(let e of c)n(e,t,i)?(s=e,o||=e):(s&&a.push([o,s]),s=null,o=null);o&&a.push([o,null]);let l=[];for(let[e,t]of a)e===t?l.push(e):!t&&e===c[0]?l.push(\`*\`):t?e===c[0]?l.push(\`<=\${t}\`):l.push(\`\${e} - \${t}\`):l.push(\`>=\${e}\`);let u=l.join(\` || \`),d=typeof t.raw==\`string\`?t.raw:String(t);return u.length<d.length?u:t}})),ct=e(((e,t)=>{var n=X(),r=Z(),{ANY:i}=r,a=Q(),o=J(),s=(e,t,r={})=>{if(e===t)return!0;e=new n(e,r),t=new n(t,r);let i=!1;e:for(let n of e.set){for(let e of t.set){let t=u(n,e,r);if(i||=t!==null,t)continue e}if(i)return!1}return!0},c=[new r(\`>=0.0.0-0\`)],l=[new r(\`>=0.0.0\`)],u=(e,t,n)=>{if(e===t)return!0;if(e.length===1&&e[0].semver===i){if(t.length===1&&t[0].semver===i)return!0;e=n.includePrerelease?c:l}if(t.length===1&&t[0].semver===i){if(n.includePrerelease)return!0;t=l}let r=new Set,s,u;for(let t of e)t.operator===\`>\`||t.operator===\`>=\`?s=d(s,t,n):t.operator===\`<\`||t.operator===\`<=\`?u=f(u,t,n):r.add(t.semver);if(r.size>1)return null;let p;if(s&&u&&(p=o(s.semver,u.semver,n),p>0||p===0&&(s.operator!==\`>=\`||u.operator!==\`<=\`)))return null;for(let e of r){if(s&&!a(e,String(s),n)||u&&!a(e,String(u),n))return null;for(let r of t)if(!a(e,String(r),n))return!1;return!0}let m,h,g,_,v=u&&!n.includePrerelease&&u.semver.prerelease.length?u.semver:!1,y=s&&!n.includePrerelease&&s.semver.prerelease.length?s.semver:!1;v&&v.prerelease.length===1&&u.operator===\`<\`&&v.prerelease[0]===0&&(v=!1);for(let e of t){if(_=_||e.operator===\`>\`||e.operator===\`>=\`,g=g||e.operator===\`<\`||e.operator===\`<=\`,s){if(y&&e.semver.prerelease&&e.semver.prerelease.length&&e.semver.major===y.major&&e.semver.minor===y.minor&&e.semver.patch===y.patch&&(y=!1),e.operator===\`>\`||e.operator===\`>=\`){if(m=d(s,e,n),m===e&&m!==s)return!1}else if(s.operator===\`>=\`&&!e.test(s.semver))return!1}if(u){if(v&&e.semver.prerelease&&e.semver.prerelease.length&&e.semver.major===v.major&&e.semver.minor===v.minor&&e.semver.patch===v.patch&&(v=!1),e.operator===\`<\`||e.operator===\`<=\`){if(h=f(u,e,n),h===e&&h!==u)return!1}else if(u.operator===\`<=\`&&!e.test(u.semver))return!1}if(!e.operator&&(u||s)&&p!==0)return!1}return!(s&&g&&!u&&p!==0||u&&_&&!s&&p!==0||y||v)},d=(e,t,n)=>{if(!e)return t;let r=o(e.semver,t.semver,n);return r>0?e:r<0||t.operator===\`>\`&&e.operator===\`>=\`?t:e},f=(e,t,n)=>{if(!e)return t;let r=o(e.semver,t.semver,n);return r<0?e:r>0||t.operator===\`<\`&&e.operator===\`<=\`?t:e};t.exports=s}));e(((e,t)=>{var n=G(),r=U(),i=K(),a=ke();t.exports={parse:q(),valid:Ae(),clean:je(),inc:Me(),diff:Ne(),major:Pe(),minor:Fe(),patch:Ie(),prerelease:Le(),compare:J(),rcompare:Re(),compareLoose:ze(),compareBuild:Be(),sort:Ve(),rsort:He(),gt:Y(),lt:Ue(),eq:We(),neq:Ge(),gte:Ke(),lte:qe(),cmp:Je(),coerce:Ye(),truncate:Xe(),Comparator:Z(),Range:X(),satisfies:Q(),toComparators:$e(),maxSatisfying:et(),minSatisfying:tt(),minVersion:nt(),validRange:rt(),outside:$(),gtr:it(),ltr:at(),intersects:ot(),simplifyRange:st(),subset:ct(),SemVer:i,re:n.re,src:n.src,tokens:n.t,SEMVER_SPEC_VERSION:r.SEMVER_SPEC_VERSION,RELEASE_TYPES:r.RELEASE_TYPES,compareIdentifiers:a.compareIdentifiers,rcompareIdentifiers:a.rcompareIdentifiers}}))(),new Map(Object.entries({title:[\`title\`],slug:[\`slug\`],content:[\`content\`,\`html\`],excerpt:[\`excerpt\`],featured_image:[\`featured_image\`,\`featuredImageId\`,\`featured_image_id\`],seo_title:[\`seo_title\`,\`seoTitle\`],seo_description:[\`seo_description\`,\`seoDescription\`],status:[\`status\`],author:[\`author\`,\`authorId\`,\`author_id\`]}).flatMap(([e,t])=>t.map(t=>[t,e])));var lt=\`okcms-theme-hydration\`;function ut(e){let t=e??globalThis.document;if(!t)return null;let n=t.getElementById(lt);if(!n?.textContent)return null;try{let e=JSON.parse(n.textContent);return!e||typeof e!=\`object\`||typeof e.buildId!=\`string\`||typeof e.templateKey!=\`string\`||!e.data||typeof e.data!=\`object\`?null:e}catch{return null}}var dt=N(\`<main class=site><header class=site-header><div class=container><h1></h1><p></p></div></header><section class=hero><div class=hero-content><h1>Welcome to <!$><!/></h1><p class=hero-subtitle></p><a href=/blog class="btn btn-primary">Read the Blog</a></div></section><section class=about-preview><div class=container><div class=about-content><h2>About This Site</h2><p>This is the default OkCMS theme, built with Solid SSR.</p><a href=/about class="btn btn-secondary">Learn More</a></div></div></section><section class=posts><div class=container><header class=section-header><h2>Latest Posts</h2></header><div class=posts-grid>\`),ft=N(\`<article class=post-card><div class=post-card__content><div class=post-card__header><time class=post-card__date></time></div><h2 class=post-card__title><a></a></h2><!$><!/><a class="btn btn-outline">Read More\`),pt=N(\`<p class=post-card__excerpt>\`);function mt(e){return typeof e.url==\`string\`&&e.url?e.url:\`/\${String(e.slug??\`\`)}\`}function ht(e){let t=e.publishedAt??e.published_at;return typeof t==\`string\`||t instanceof Date?String(t):void 0}function gt(e,t,n){return new Intl.DateTimeFormat(n||\`en\`,{dateStyle:\`medium\`,timeZone:t||\`UTC\`}).format(new Date(e))}function _t(e){let t=e.site,n=e.items;return(()=>{var e=L(dt),r=e.firstChild,i=r.firstChild.firstChild,a=i.nextSibling,o=r.nextSibling,s=o.firstChild.firstChild,[c,l]=R(s.firstChild.nextSibling.nextSibling),u=s.nextSibling,d=o.nextSibling.nextSibling.firstChild.firstChild.nextSibling;return I(i,()=>t.title),I(a,()=>t.description),I(s,()=>t.title,c,l),I(u,()=>t.description||\`A modern CMS built with Solid and TypeScript.\`),I(d,ye(be,{each:n,children:e=>(()=>{var n=L(ft),r=n.firstChild,i=r.firstChild,a=i.firstChild,o=i.nextSibling,s=o.firstChild,[c,l]=R(o.nextSibling.nextSibling),u=c.nextSibling;return I(a,(()=>{var n=M(()=>!!ht(e));return()=>n()?gt(ht(e),t.timezone,t.language):\`\`})()),I(s,()=>String(e.title??\`\`)),I(r,(()=>{var t=M(()=>!!e.excerpt);return()=>t()?(()=>{var t=L(pt);return I(t,()=>String(e.excerpt)),t})():null})(),c,l),S(t=>{var n=mt(e),r=mt(e);return n!==t.e&&F(s,\`href\`,t.e=n),r!==t.t&&F(u,\`href\`,t.t=r),t},{e:void 0,t:void 0}),n})()})),e})()}var vt=N(\`<main class="site page"><header class=page-header><div class=container><h1></h1><!$><!/></div></header><div class=page-content><div class=container><div class=entry-content>\`),yt=N(\`<p class=page-excerpt>\`);function bt(e){let t=e.page,n=e.content;return(()=>{var e=L(vt),r=e.firstChild,i=r.firstChild,a=i.firstChild,[o,s]=R(a.nextSibling.nextSibling),c=r.nextSibling.firstChild.firstChild;return I(a,()=>t.title),I(i,(()=>{var e=M(()=>!!t.excerpt);return()=>e()&&(()=>{var e=L(yt);return I(e,()=>t.excerpt),e})()})(),o,s),S(()=>P(c,\`innerHTML\`,String(n.html??\`\`))),e})()}var xt=N(\`<article class="site single post-single"><div class=container><header class=post-header><h1 class=post-title></h1><div class=post-meta><time class=post-date></time></div></header><div class=post-body></div><footer class=post-footer><nav class=post-nav aria-label="Post navigation"><!$><!/><!$><!/>\`),St=N(\`<a class=post-nav__prev><span class=post-nav__label>Previous</span><span class=post-nav__title>\`),Ct=N(\`<a class=post-nav__next><span class=post-nav__label>Next</span><span class=post-nav__title>\`);function wt(e){return typeof e.url==\`string\`&&e.url?e.url:\`/\${String(e.slug??\`\`)}\`}function Tt(e,t,n){return new Intl.DateTimeFormat(n||\`en\`,{dateStyle:\`medium\`,timeZone:t||\`UTC\`}).format(new Date(e))}function Et(e){let t=e.page,n=e.site,r=e.content;return(()=>{var e=L(xt),i=e.firstChild.firstChild,a=i.firstChild,o=a.nextSibling.firstChild,s=i.nextSibling,c=s.nextSibling.firstChild,[l,u]=R(c.firstChild.nextSibling),[d,f]=R(l.nextSibling.nextSibling);return I(a,()=>t.title),I(o,(()=>{var e=M(()=>!!t.publishedAt);return()=>e()?Tt(t.publishedAt,n.timezone,n.language):\`\`})()),I(c,(()=>{var e=M(()=>!!t.previous);return()=>e()&&(()=>{var e=L(St);return I(e.firstChild.nextSibling,()=>String(t.previous.title)),S(()=>F(e,\`href\`,wt(t.previous))),e})()})(),l,u),I(c,(()=>{var e=M(()=>!!t.next);return()=>e()&&(()=>{var e=L(Ct);return I(e.firstChild.nextSibling,()=>String(t.next.title)),S(()=>F(e,\`href\`,wt(t.next))),e})()})(),d,f),S(()=>P(s,\`innerHTML\`,String(r.html??\`\`))),e})()}var Dt=N(\`<main class="site page"><header class=page-header><div class=container><h1></h1><!$><!/></div></header><div class=page-content><div class=container><div class=entry-content>\`),Ot=N(\`<p class=page-excerpt>\`);function kt(e){let t=e.page,n=e.content;return(()=>{var e=L(Dt),r=e.firstChild,i=r.firstChild,a=i.firstChild,[o,s]=R(a.nextSibling.nextSibling),c=r.nextSibling.firstChild.firstChild;return I(a,()=>t.title),I(i,(()=>{var e=M(()=>!!t.excerpt);return()=>e()&&(()=>{var e=L(Ot);return I(e,()=>t.excerpt),e})()})(),o,s),S(()=>P(c,\`innerHTML\`,String(n.html??\`\`))),e})()}var At=N(\`<main class="site archive"><header class=archive-header><div class=container><h1 class=archive-title></h1><!$><!/></div></header><div class=container><section class=posts><div class=posts-grid>\`),jt=N(\`<p class=archive-description>\`),Mt=N(\`<article class=post-card><div class=post-card__content><div class=post-card__header><time class=post-card__date></time></div><h2 class=post-card__title><a></a></h2><!$><!/><a class="btn btn-outline">Read More\`),Nt=N(\`<p class=post-card__excerpt>\`);function Pt(e){return typeof e.url==\`string\`&&e.url?e.url:\`/\${String(e.slug??\`\`)}\`}function Ft(e){let t=e.publishedAt??e.published_at;return typeof t==\`string\`||t instanceof Date?String(t):void 0}function It(e,t,n){return new Intl.DateTimeFormat(n||\`en\`,{dateStyle:\`medium\`,timeZone:t||\`UTC\`}).format(new Date(e))}function Lt(e){let t=e.page,n=e.site,r=e.items;return(()=>{var e=L(At),i=e.firstChild,a=i.firstChild,o=a.firstChild,[s,c]=R(o.nextSibling.nextSibling),l=i.nextSibling.firstChild.firstChild;return I(o,()=>t.title),I(a,(()=>{var e=M(()=>!!t.excerpt);return()=>e()&&(()=>{var e=L(jt);return I(e,()=>t.excerpt),e})()})(),s,c),I(l,ye(be,{each:r,children:e=>(()=>{var t=L(Mt),r=t.firstChild,i=r.firstChild,a=i.firstChild,o=i.nextSibling,s=o.firstChild,[c,l]=R(o.nextSibling.nextSibling),u=c.nextSibling;return I(a,(()=>{var t=M(()=>!!Ft(e));return()=>t()?It(Ft(e),n.timezone,n.language):\`\`})()),I(s,()=>String(e.title??\`\`)),I(r,(()=>{var t=M(()=>!!e.excerpt);return()=>t()?(()=>{var t=L(Nt);return I(t,()=>String(e.excerpt)),t})():null})(),c,l),S(t=>{var n=Pt(e),r=Pt(e);return n!==t.e&&F(s,\`href\`,t.e=n),r!==t.t&&F(u,\`href\`,t.t=r),t},{e:void 0,t:void 0}),t})()})),e})()}var Rt=N(\`<main class="site error-404"><h1>404</h1><h2>Page Not Found</h2><p>Sorry, we couldn't find the page you're looking for.</p><a href=/ class="btn btn-primary">Go Home\`);function zt(){return L(Rt)}var Bt={home:_t,index:bt,single:Et,page:kt,archive:Lt,404:zt},Vt=ut();if(!Vt)throw Error(\`Theme hydration payload not found\`);var{templateKey:Ht,data:Ut}=Vt,Wt=Bt[Ht]??Bt[404],Gt=document.getElementById(\`root\`);if(!Gt)throw Error(\`Root element not found\`);De(()=>ye(Wt,Ut),Gt);`,
+  "dist/.versions/sha256_d6cc4e5e275dd3bbd14f18cacdf7b660a77708e31c32fd2eab7aa653cc9d0de1/server/entry.js": `// node_modules/.bun/solid-js@1.9.20/node_modules/solid-js/dist/server.js
+var ERROR = Symbol("error");
+function castError(err) {
+	if (err instanceof Error) return err;
+	return new Error(typeof err === "string" ? err : "Unknown error", { cause: err });
+}
+function handleError(err, owner = Owner) {
+	const fns = owner && owner.context && owner.context[ERROR];
+	const error = castError(err);
+	if (!fns) throw error;
+	try {
+		for (const f of fns) f(error);
+	} catch (e) {
+		handleError(e, owner && owner.owner || null);
+	}
+}
+var UNOWNED = {
+	context: null,
+	owner: null,
+	owned: null,
+	cleanups: null
+};
+var Owner = null;
+function createOwner() {
+	const o = {
+		owner: Owner,
+		context: Owner ? Owner.context : null,
+		owned: null,
+		cleanups: null
+	};
+	if (Owner) {
+		if (!Owner.owned) Owner.owned = [o];
+		else Owner.owned.push(o);
+	}
+	return o;
+}
+function createRoot(fn, detachedOwner) {
+	const owner = Owner, current = detachedOwner === void 0 ? owner : detachedOwner, root = fn.length === 0 ? UNOWNED : {
+		context: current ? current.context : null,
+		owner: current,
+		owned: null,
+		cleanups: null
+	};
+	Owner = root;
+	let result;
+	try {
+		result = fn(fn.length === 0 ? () => {} : () => cleanNode(root));
+	} catch (err) {
+		handleError(err);
+	} finally {
+		Owner = owner;
+	}
+	return result;
+}
+function createMemo(fn, value) {
+	Owner = createOwner();
+	let v;
+	try {
+		v = fn(value);
+	} catch (err) {
+		handleError(err);
+	} finally {
+		Owner = Owner.owner;
+	}
+	return () => v;
+}
+function cleanNode(node) {
+	if (node.owned) {
+		for (let i = 0; i < node.owned.length; i++) cleanNode(node.owned[i]);
+		node.owned = null;
+	}
+	if (node.cleanups) {
+		for (let i = 0; i < node.cleanups.length; i++) node.cleanups[i]();
+		node.cleanups = null;
+	}
+}
+function createContext(defaultValue) {
+	const id = Symbol("context");
+	return {
+		id,
+		Provider: createProvider(id),
+		defaultValue
+	};
+}
+function children(fn) {
+	const memo = createMemo(() => resolveChildren(fn()));
+	memo.toArray = () => {
+		const c = memo();
+		return Array.isArray(c) ? c : c != null ? [c] : [];
+	};
+	return memo;
+}
+function resolveChildren(children) {
+	if (typeof children === "function" && !children.length) return resolveChildren(children());
+	if (Array.isArray(children)) {
+		const results = [];
+		for (let i = 0; i < children.length; i++) {
+			const result = resolveChildren(children[i]);
+			if (Array.isArray(result)) {
+				if (result.length < 32768) results.push.apply(results, result);
+				else for (let j = 0; j < result.length; j++) results.push(result[j]);
+			} else results.push(result);
+		}
+		return results;
+	}
+	return children;
+}
+function createProvider(id) {
+	return function provider(props) {
+		return createMemo(() => {
+			Owner.context = {
+				...Owner.context,
+				[id]: props.value
+			};
+			return children(() => props.children);
+		});
+	};
+}
+var sharedConfig = {
+	context: void 0,
+	getContextId() {
+		if (!this.context) throw new Error(\`getContextId cannot be used under non-hydrating context\`);
+		return getContextId(this.context.count);
+	},
+	getNextContextId() {
+		if (!this.context) throw new Error(\`getNextContextId cannot be used under non-hydrating context\`);
+		return getContextId(this.context.count++);
+	}
+};
+function getContextId(count) {
+	const num = String(count), len = num.length - 1;
+	return sharedConfig.context.id + (len ? String.fromCharCode(96 + len) : "") + num;
+}
+function setHydrateContext(context) {
+	sharedConfig.context = context;
+}
+function nextHydrateContext() {
+	return sharedConfig.context ? {
+		...sharedConfig.context,
+		id: sharedConfig.getNextContextId(),
+		count: 0
+	} : void 0;
+}
+function createComponent(Comp, props) {
+	if (sharedConfig.context && !sharedConfig.context.noHydrate) {
+		const c = sharedConfig.context;
+		setHydrateContext(nextHydrateContext());
+		const r = Comp(props || {});
+		setHydrateContext(c);
+		return r;
+	}
+	return Comp(props || {});
+}
+function simpleMap(props, wrap) {
+	const list = props.each || [], len = list.length, fn = props.children;
+	if (len) {
+		let mapped = Array(len);
+		for (let i = 0; i < len; i++) mapped[i] = wrap(fn, list[i], i);
+		return mapped;
+	}
+	return props.fallback;
+}
+function For(props) {
+	return simpleMap(props, (fn, item, i) => fn(item, () => i));
+}
+createContext();
+// node_modules/.bun/seroval@1.6.12/node_modules/seroval/dist/index.js
+/**
+* References
+* - https://compat-table.github.io/compat-table/es6/
+* - MDN
+*/
+var Feature = /* @__PURE__ */ function(Feature) {
+	Feature[Feature["AggregateError"] = 1] = "AggregateError";
+	Feature[Feature["ArrowFunction"] = 2] = "ArrowFunction";
+	Feature[Feature["ErrorPrototypeStack"] = 4] = "ErrorPrototypeStack";
+	Feature[Feature["ObjectAssign"] = 8] = "ObjectAssign";
+	Feature[Feature["BigIntTypedArray"] = 16] = "BigIntTypedArray";
+	Feature[Feature["RegExp"] = 32] = "RegExp";
+	Feature[Feature["Temporal"] = 64] = "Temporal";
+	return Feature;
+}({});
+var SYM_ASYNC_ITERATOR = Symbol.asyncIterator;
+var SYM_HAS_INSTANCE = Symbol.hasInstance;
+var SYM_IS_CONCAT_SPREADABLE = Symbol.isConcatSpreadable;
+var SYM_ITERATOR = Symbol.iterator;
+var SYM_MATCH = Symbol.match;
+var SYM_MATCH_ALL = Symbol.matchAll;
+var SYM_REPLACE = Symbol.replace;
+var SYM_SEARCH = Symbol.search;
+var SYM_SPECIES = Symbol.species;
+var SYM_SPLIT = Symbol.split;
+var SYM_TO_PRIMITIVE = Symbol.toPrimitive;
+var SYM_TO_STRING_TAG = Symbol.toStringTag;
+var SYM_UNSCOPABLES = Symbol.unscopables;
+var SYMBOL_STRING = {
+	[0]: "Symbol.asyncIterator",
+	[1]: "Symbol.hasInstance",
+	[2]: "Symbol.isConcatSpreadable",
+	[3]: "Symbol.iterator",
+	[4]: "Symbol.match",
+	[5]: "Symbol.matchAll",
+	[6]: "Symbol.replace",
+	[7]: "Symbol.search",
+	[8]: "Symbol.species",
+	[9]: "Symbol.split",
+	[10]: "Symbol.toPrimitive",
+	[11]: "Symbol.toStringTag",
+	[12]: "Symbol.unscopables"
+};
+var INV_SYMBOL_REF = {
+	[SYM_ASYNC_ITERATOR]: 0,
+	[SYM_HAS_INSTANCE]: 1,
+	[SYM_IS_CONCAT_SPREADABLE]: 2,
+	[SYM_ITERATOR]: 3,
+	[SYM_MATCH]: 4,
+	[SYM_MATCH_ALL]: 5,
+	[SYM_REPLACE]: 6,
+	[SYM_SEARCH]: 7,
+	[SYM_SPECIES]: 8,
+	[SYM_SPLIT]: 9,
+	[SYM_TO_PRIMITIVE]: 10,
+	[SYM_TO_STRING_TAG]: 11,
+	[SYM_UNSCOPABLES]: 12
+};
+var CONSTANT_STRING = {
+	[2]: "!0",
+	[3]: "!1",
+	[1]: "void 0",
+	[0]: "null",
+	[4]: "-0",
+	[5]: "1/0",
+	[6]: "-1/0",
+	[7]: "0/0"
+};
+var ERROR_CONSTRUCTOR_STRING = {
+	[0]: "Error",
+	[1]: "EvalError",
+	[2]: "RangeError",
+	[3]: "ReferenceError",
+	[4]: "SyntaxError",
+	[5]: "TypeError",
+	[6]: "URIError"
+};
+function createSerovalNode(t, i, s, c, m, p, e, a, f, b, o, l) {
+	return {
+		t,
+		i,
+		s,
+		c,
+		m,
+		p,
+		e,
+		a,
+		f,
+		b,
+		o,
+		l
+	};
+}
+function createConstantNode(value) {
+	return createSerovalNode(2, void 0, value, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+var TRUE_NODE = /* @__PURE__ */ createConstantNode(2);
+var FALSE_NODE = /* @__PURE__ */ createConstantNode(3);
+var UNDEFINED_NODE = /* @__PURE__ */ createConstantNode(1);
+var NULL_NODE = /* @__PURE__ */ createConstantNode(0);
+var NEG_ZERO_NODE = /* @__PURE__ */ createConstantNode(4);
+var INFINITY_NODE = /* @__PURE__ */ createConstantNode(5);
+var NEG_INFINITY_NODE = /* @__PURE__ */ createConstantNode(6);
+var NAN_NODE = /* @__PURE__ */ createConstantNode(7);
+var MIN_JSON_STRINGIFY_LENGTH = 64;
+var JSON_ESCAPE_DIFFERENCES = /[\\x00-\\x07\\x0b\\x0e-\\x1f<\\u2028\\u2029\\ud800-\\udfff]/;
+function serializeChar(str) {
+	switch (str) {
+		case "\\"": return "\\\\\\"";
+		case "\\\\": return "\\\\\\\\";
+		case "\\n": return "\\\\n";
+		case "\\r": return "\\\\r";
+		case "\\b": return "\\\\b";
+		case "	": return "\\\\t";
+		case "\\f": return "\\\\f";
+		case "<": return "\\\\x3C";
+		case "\\u2028": return "\\\\u2028";
+		case "\\u2029": return "\\\\u2029";
+		default: return;
+	}
+}
+function serializeString(str) {
+	if (str.length >= MIN_JSON_STRINGIFY_LENGTH && !JSON_ESCAPE_DIFFERENCES.test(str)) return JSON.stringify(str).slice(1, -1);
+	let result = "";
+	let lastPos = 0;
+	let replacement;
+	for (let i = 0, len = str.length; i < len; i++) {
+		replacement = serializeChar(str[i]);
+		if (replacement) {
+			result += str.slice(lastPos, i) + replacement;
+			lastPos = i + 1;
+		}
+	}
+	if (lastPos === 0) result = str;
+	else result += str.slice(lastPos);
+	return result;
+}
+function deserializeReplacer(str) {
+	switch (str) {
+		case "\\\\\\\\": return "\\\\";
+		case "\\\\\\"": return "\\"";
+		case "\\\\n": return "\\n";
+		case "\\\\r": return "\\r";
+		case "\\\\b": return "\\b";
+		case "\\\\t": return "	";
+		case "\\\\f": return "\\f";
+		case "\\\\x3C": return "<";
+		case "\\\\u2028": return "\\u2028";
+		case "\\\\u2029": return "\\u2029";
+		default: return str;
+	}
+}
+function deserializeString(str) {
+	if (typeof str === "string" && !str.includes("\\\\")) return str;
+	return str.replace(/(\\\\\\\\|\\\\"|\\\\n|\\\\r|\\\\b|\\\\t|\\\\f|\\\\u2028|\\\\u2029|\\\\x3C)/g, deserializeReplacer);
+}
+var { toString: objectToString } = Object.prototype;
+var STEP_ERROR_CODES = {
+	parsing: 1,
+	serialization: 2,
+	deserialization: 3
+};
+function getErrorMessageProd(type) {
+	return \`Seroval Error (step: \${STEP_ERROR_CODES[type]})\`;
+}
+var getErrorMessage = (type, cause) => getErrorMessageProd(type);
+var SerovalError = class extends Error {
+	constructor(type, cause) {
+		super(getErrorMessage(type, cause));
+		this.cause = cause;
+	}
+};
+var SerovalParserError = class extends SerovalError {
+	constructor(cause) {
+		super("parsing", cause);
+	}
+};
+function getSpecificErrorMessage(code) {
+	return \`Seroval Error (specific: \${code})\`;
+}
+var SerovalUnsupportedTypeError = class extends Error {
+	constructor(value) {
+		super(getSpecificErrorMessage(1));
+		this.value = value;
+	}
+};
+var SerovalUnsupportedNodeError = class extends Error {
+	constructor(node) {
+		super(getSpecificErrorMessage(2));
+	}
+};
+var SerovalMissingPluginError = class extends Error {
+	constructor(tag) {
+		super(getSpecificErrorMessage(3));
+	}
+};
+var SerovalMissingReferenceError = class extends Error {
+	constructor(value) {
+		super(getSpecificErrorMessage(5));
+		this.value = value;
+	}
+};
+var SerovalUnknownTypedArrayError = class extends Error {
+	constructor(name) {
+		super(getSpecificErrorMessage(7));
+	}
+};
+var SerovalDepthLimitError = class extends Error {
+	constructor(limit) {
+		super(getSpecificErrorMessage(9));
+	}
+};
+var REFERENCES_KEY = "__SEROVAL_REFS__";
+var GLOBAL_CONTEXT_R = \`self.\\$R\`;
+function getCrossReferenceHeader(id) {
+	if (id == null) return \`\${GLOBAL_CONTEXT_R}=\${GLOBAL_CONTEXT_R}||[]\`;
+	return \`(\${GLOBAL_CONTEXT_R}=\${GLOBAL_CONTEXT_R}||{})["\${serializeString(id)}"]=[]\`;
+}
+var REFERENCE = /* @__PURE__ */ new Map();
+var INV_REFERENCE = /* @__PURE__ */ new Map();
+function hasReferenceID(value) {
+	return REFERENCE.has(value);
+}
+function getReferenceID(value) {
+	if (hasReferenceID(value)) return REFERENCE.get(value);
+	throw new SerovalMissingReferenceError(value);
+}
+if (typeof globalThis !== "undefined") Object.defineProperty(globalThis, REFERENCES_KEY, {
+	value: INV_REFERENCE,
+	configurable: true,
+	writable: false,
+	enumerable: false
+});
+else if (typeof window !== "undefined") Object.defineProperty(window, REFERENCES_KEY, {
+	value: INV_REFERENCE,
+	configurable: true,
+	writable: false,
+	enumerable: false
+});
+else if (typeof self !== "undefined") Object.defineProperty(self, REFERENCES_KEY, {
+	value: INV_REFERENCE,
+	configurable: true,
+	writable: false,
+	enumerable: false
+});
+else if (typeof global !== "undefined") Object.defineProperty(global, REFERENCES_KEY, {
+	value: INV_REFERENCE,
+	configurable: true,
+	writable: false,
+	enumerable: false
+});
+function getErrorConstructor(error) {
+	if (error instanceof EvalError) return 1;
+	if (error instanceof RangeError) return 2;
+	if (error instanceof ReferenceError) return 3;
+	if (error instanceof SyntaxError) return 4;
+	if (error instanceof TypeError) return 5;
+	if (error instanceof URIError) return 6;
+	return 0;
+}
+function getInitialErrorOptions(error) {
+	const construct = ERROR_CONSTRUCTOR_STRING[getErrorConstructor(error)];
+	if (error.name !== construct) return { name: error.name };
+	if (error.constructor.name !== construct) return { name: error.constructor.name };
+	return {};
+}
+function getErrorOptions(error, features) {
+	let options = getInitialErrorOptions(error);
+	const names = Object.getOwnPropertyNames(error);
+	for (let i = 0, len = names.length, name; i < len; i++) {
+		name = names[i];
+		if (name !== "name" && name !== "message") {
+			if (name === "stack") {
+				if (features & 4) {
+					options = options || {};
+					options[name] = error[name];
+				}
+			} else {
+				options = options || {};
+				options[name] = error[name];
+			}
+		}
+	}
+	return options;
+}
+function getObjectFlag(obj) {
+	if (Object.isFrozen(obj)) return 3;
+	if (Object.isSealed(obj)) return 2;
+	if (Object.isExtensible(obj)) return 0;
+	return 1;
+}
+function getTypedArrayConstructor(name) {
+	switch (name) {
+		case "Int8Array": return Int8Array;
+		case "Int16Array": return Int16Array;
+		case "Int32Array": return Int32Array;
+		case "Uint8Array": return Uint8Array;
+		case "Uint16Array": return Uint16Array;
+		case "Uint32Array": return Uint32Array;
+		case "Uint8ClampedArray": return Uint8ClampedArray;
+		case "Float32Array": return Float32Array;
+		case "Float64Array": return Float64Array;
+		case "BigInt64Array": return BigInt64Array;
+		case "BigUint64Array": return BigUint64Array;
+		default: throw new SerovalUnknownTypedArrayError(name);
+	}
+}
+var typedArrayNameGetter;
+function getTypedArrayName(value) {
+	if (!typedArrayNameGetter) typedArrayNameGetter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Int8Array.prototype), Symbol.toStringTag).get;
+	return typedArrayNameGetter.call(value);
+}
+function createNumberNode(value) {
+	switch (value) {
+		case Number.POSITIVE_INFINITY: return INFINITY_NODE;
+		case Number.NEGATIVE_INFINITY: return NEG_INFINITY_NODE;
+	}
+	if (value !== value) return NAN_NODE;
+	if (Object.is(value, -0)) return NEG_ZERO_NODE;
+	return createSerovalNode(0, void 0, value, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createStringNode(value) {
+	return createSerovalNode(1, void 0, serializeString(value), void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createBigIntNode(current) {
+	return createSerovalNode(3, void 0, "" + current, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createIndexedValueNode(id) {
+	return createSerovalNode(4, id, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createDateNode(id, current) {
+	const timestamp = current.valueOf();
+	return createSerovalNode(5, id, timestamp !== timestamp ? "" : current.toISOString(), void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createTemporalNode(id, type, current) {
+	return createSerovalNode(36, id, current.toString(), type, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createRegExpNode(id, current) {
+	return createSerovalNode(6, id, void 0, serializeString(current.source), current.flags, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createWKSymbolNode(id, current) {
+	return createSerovalNode(17, id, INV_SYMBOL_REF[current], void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createReferenceNode(id, ref) {
+	return createSerovalNode(18, id, serializeString(getReferenceID(ref)), void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createPluginNode(id, tag, value) {
+	return createSerovalNode(25, id, value, serializeString(tag), void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createArrayNode(id, current, parsedItems) {
+	return createSerovalNode(9, id, void 0, void 0, void 0, void 0, void 0, parsedItems, void 0, void 0, getObjectFlag(current), void 0);
+}
+function createBoxedNode(id, boxed) {
+	return createSerovalNode(21, id, void 0, void 0, void 0, void 0, void 0, void 0, boxed, void 0, void 0, void 0);
+}
+var MAX_TYPED_ARRAY_LENGTH = 1e6;
+function createTypedArrayNode(id, current, buffer) {
+	if (current.length > MAX_TYPED_ARRAY_LENGTH) throw new SerovalUnsupportedTypeError(current);
+	return createSerovalNode(15, id, void 0, getTypedArrayName(current), void 0, void 0, void 0, void 0, buffer, current.byteOffset, void 0, current.length);
+}
+function createBigIntTypedArrayNode(id, current, buffer) {
+	if (current.length > MAX_TYPED_ARRAY_LENGTH) throw new SerovalUnsupportedTypeError(current);
+	return createSerovalNode(16, id, void 0, getTypedArrayName(current), void 0, void 0, void 0, void 0, buffer, current.byteOffset, void 0, current.length);
+}
+function createDataViewNode(id, current, buffer) {
+	if (current.byteLength > MAX_TYPED_ARRAY_LENGTH) throw new SerovalUnsupportedTypeError(current);
+	return createSerovalNode(20, id, void 0, void 0, void 0, void 0, void 0, void 0, buffer, current.byteOffset, void 0, current.byteLength);
+}
+function createErrorNode(id, current, options) {
+	return createSerovalNode(13, id, getErrorConstructor(current), void 0, serializeString(current.message), options, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createAggregateErrorNode(id, current, options) {
+	return createSerovalNode(14, id, getErrorConstructor(current), void 0, serializeString(current.message), options, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function createSetNode(id, items) {
+	return createSerovalNode(7, id, void 0, void 0, void 0, void 0, void 0, items, void 0, void 0, void 0, void 0);
+}
+function createIteratorFactoryInstanceNode(factory, items) {
+	return createSerovalNode(28, void 0, void 0, void 0, void 0, void 0, void 0, [factory, items], void 0, void 0, void 0, void 0);
+}
+function createAsyncIteratorFactoryInstanceNode(factory, items) {
+	return createSerovalNode(30, void 0, void 0, void 0, void 0, void 0, void 0, [factory, items], void 0, void 0, void 0, void 0);
+}
+function createStreamConstructorNode(id, factory, sequence) {
+	return createSerovalNode(31, id, void 0, void 0, void 0, void 0, void 0, sequence, factory, void 0, void 0, void 0);
+}
+function createStreamNextNode(id, parsed) {
+	return createSerovalNode(32, id, void 0, void 0, void 0, void 0, void 0, void 0, parsed, void 0, void 0, void 0);
+}
+function createStreamThrowNode(id, parsed) {
+	return createSerovalNode(33, id, void 0, void 0, void 0, void 0, void 0, void 0, parsed, void 0, void 0, void 0);
+}
+function createStreamReturnNode(id, parsed) {
+	return createSerovalNode(34, id, void 0, void 0, void 0, void 0, void 0, void 0, parsed, void 0, void 0, void 0);
+}
+function createSequenceNode(id, sequence, throwAt, doneAt) {
+	return createSerovalNode(35, id, throwAt, void 0, void 0, void 0, void 0, sequence, void 0, void 0, void 0, doneAt);
+}
+/**
+* An opaque reference allows hiding values from the serializer.
+*/
+var OpaqueReference = class {
+	constructor(value, replacement) {
+		this.value = value;
+		this.replacement = replacement;
+	}
+};
+var PROMISE_CONSTRUCTOR = () => {
+	const resolver = {
+		p: 0,
+		s: 0,
+		f: 0
+	};
+	resolver.p = new Promise((resolve, reject) => {
+		resolver.s = resolve;
+		resolver.f = reject;
+	});
+	return resolver;
+};
+var PROMISE_SUCCESS = (resolver, data) => {
+	resolver.s(data);
+	resolver.p.s = 1;
+	resolver.p.v = data;
+};
+var PROMISE_FAILURE = (resolver, data) => {
+	resolver.f(data);
+	resolver.p.s = 2;
+	resolver.p.v = data;
+};
+var SERIALIZED_PROMISE_CONSTRUCTOR = /* @__PURE__ */ PROMISE_CONSTRUCTOR.toString();
+var SERIALIZED_PROMISE_SUCCESS = /* @__PURE__ */ PROMISE_SUCCESS.toString();
+var SERIALIZED_PROMISE_FAILURE = /* @__PURE__ */ PROMISE_FAILURE.toString();
+var STREAM_CONSTRUCTOR = () => {
+	const buffer = [];
+	const listeners = [];
+	let alive = true;
+	let success = false;
+	let count = 0;
+	const internal = {
+		flush(value, mode, x) {
+			for (x = 0; x < count; x++) {
+				const listener = listeners[x];
+				if (listener) listener[mode](value);
+			}
+		},
+		up(listener, x, z, current) {
+			for (x = 0, z = buffer.length; x < z; x++) {
+				current = buffer[x];
+				if (!alive && x === z - 1) listener[success ? "return" : "throw"](current);
+				else listener.next(current);
+			}
+		},
+		on(listener, temp = 0) {
+			let subscribed = alive;
+			if (alive) {
+				for (temp = 0; temp < count; temp++) if (!listeners[temp]) break;
+				if (temp === count) count++;
+				listeners[temp] = listener;
+			}
+			internal.up(listener);
+			return () => {
+				if (alive && subscribed) {
+					subscribed = false;
+					listeners[temp] = void 0;
+					while (count > 0 && !listeners[count - 1]) count--;
+					listeners.length = count;
+				}
+			};
+		}
+	};
+	return {
+		__SEROVAL_STREAM__: true,
+		on(listener) {
+			return internal.on(listener);
+		},
+		next(value) {
+			if (alive) {
+				buffer.push(value);
+				internal.flush(value, "next");
+			}
+		},
+		throw(value) {
+			if (alive) {
+				buffer.push(value);
+				internal.flush(value, "throw");
+				alive = false;
+				success = false;
+				listeners.length = 0;
+			}
+		},
+		return(value) {
+			if (alive) {
+				buffer.push(value);
+				internal.flush(value, "return");
+				alive = false;
+				success = true;
+				listeners.length = 0;
+			}
+		}
+	};
+};
+var SERIALIZED_STREAM_CONSTRUCTOR = /* @__PURE__ */ STREAM_CONSTRUCTOR.toString();
+var ITERATOR_CONSTRUCTOR = (symbol) => (sequence) => () => {
+	let index = 0;
+	const instance = {
+		[symbol]() {
+			return instance;
+		},
+		next() {
+			if (index > sequence.d) return {
+				done: true,
+				value: void 0
+			};
+			const currentIndex = index++;
+			const data = sequence.v[currentIndex];
+			if (currentIndex === sequence.t) throw data;
+			return {
+				done: currentIndex === sequence.d,
+				value: data
+			};
+		}
+	};
+	return instance;
+};
+var SERIALIZED_ITERATOR_CONSTRUCTOR = /* @__PURE__ */ ITERATOR_CONSTRUCTOR.toString();
+var ASYNC_ITERATOR_CONSTRUCTOR = (symbol, createPromise) => (stream) => () => {
+	let count = 0;
+	let doneAt = -1;
+	let isThrow = false;
+	const buffer = [];
+	const pending = [];
+	const internal = { finalize(i = 0, len = pending.length) {
+		for (; i < len; i++) pending[i].s({
+			done: true,
+			value: void 0
+		});
+	} };
+	stream.on({
+		next(value) {
+			const temp = pending.shift();
+			if (temp) temp.s({
+				done: false,
+				value
+			});
+			buffer.push(value);
+		},
+		throw(value) {
+			const temp = pending.shift();
+			if (temp) temp.f(value);
+			internal.finalize();
+			doneAt = buffer.length;
+			isThrow = true;
+			buffer.push(value);
+		},
+		return(value) {
+			const temp = pending.shift();
+			if (temp) temp.s({
+				done: true,
+				value
+			});
+			internal.finalize();
+			doneAt = buffer.length;
+			buffer.push(value);
+		}
+	});
+	const instance = {
+		[symbol]() {
+			return instance;
+		},
+		next() {
+			if (doneAt === -1) {
+				const index = count++;
+				if (index >= buffer.length) {
+					const temp = createPromise();
+					pending.push(temp);
+					return temp.p;
+				}
+				return {
+					done: false,
+					value: buffer[index]
+				};
+			}
+			if (count > doneAt) return {
+				done: true,
+				value: void 0
+			};
+			const index = count++;
+			const value = buffer[index];
+			if (index !== doneAt) return {
+				done: false,
+				value
+			};
+			if (isThrow) throw value;
+			return {
+				done: true,
+				value
+			};
+		}
+	};
+	return instance;
+};
+var SERIALIZED_ASYNC_ITERATOR_CONSTRUCTOR = /* @__PURE__ */ ASYNC_ITERATOR_CONSTRUCTOR.toString();
+var ARRAY_BUFFER_CONSTRUCTOR = (b64) => {
+	const decoded = atob(b64);
+	const length = decoded.length;
+	const arr = new Uint8Array(length);
+	for (let i = 0; i < length; i++) arr[i] = decoded.charCodeAt(i);
+	return arr.buffer;
+};
+var SERIALIZED_ARRAY_BUFFER_CONSTRUCTOR = /* @__PURE__ */ ARRAY_BUFFER_CONSTRUCTOR.toString();
+/**
+* An internal class rather than a tagged POJO: identity is checked with
+* \`instanceof\`, which untrusted input cannot forge (the class is not exported).
+* The eval-based \`deserialize\` path still rebuilds a \`{__SEROVAL_SEQUENCE__…}\`
+* POJO from embedded source - it has no access to this class - so a value read
+* back through \`deserialize\` is not an instance and, by design, is not treated
+* as a genuine Sequence on re-serialization.
+*/
+var Sequence = class {
+	constructor(values, throwAt, doneAt) {
+		this.v = values;
+		this.t = throwAt;
+		this.d = doneAt;
+	}
+};
+function isSequence(value) {
+	return value instanceof Sequence;
+}
+function createSequence(values, throwAt, doneAt) {
+	return new Sequence(values, throwAt, doneAt);
+}
+function createSequenceFromIterable(source) {
+	const values = [];
+	let throwsAt = -1;
+	let doneAt = -1;
+	const iterator = source[SYM_ITERATOR]();
+	while (true) try {
+		const value = iterator.next();
+		values.push(value.value);
+		if (value.done) {
+			doneAt = values.length - 1;
+			break;
+		}
+	} catch (error) {
+		throwsAt = values.length;
+		doneAt = throwsAt;
+		values.push(error);
+		break;
+	}
+	return createSequence(values, throwsAt, doneAt);
+}
+var ITERATOR = {};
+var ASYNC_ITERATOR = {};
+/**
+* Placeholder references
+*/
+var SPECIAL_REFS = {
+	[0]: {},
+	[1]: {},
+	[2]: {},
+	[3]: {},
+	[4]: {},
+	[5]: {}
+};
+var SPECIAL_REF_STRING = {
+	[0]: "[]",
+	[1]: SERIALIZED_PROMISE_CONSTRUCTOR,
+	[2]: SERIALIZED_PROMISE_SUCCESS,
+	[3]: SERIALIZED_PROMISE_FAILURE,
+	[4]: SERIALIZED_STREAM_CONSTRUCTOR,
+	[5]: SERIALIZED_ARRAY_BUFFER_CONSTRUCTOR
+};
+/**
+* An internal class rather than a tagged POJO: identity is checked with
+* \`instanceof\`, which untrusted input cannot forge (the class is not exported).
+*
+* The behavior is intentionally duplicated from \`STREAM_CONSTRUCTOR\`. That
+* constructor's source is embedded verbatim into the eval-based \`deserialize\`
+* output, which has no access to this class, so the two cannot be shared. A
+* stream read back through \`deserialize\` is therefore a plain POJO and, by
+* design, is not treated as a genuine Stream on re-serialization. Keep the two
+* implementations in sync.
+*/
+var Stream = class {
+	constructor() {
+		this.buffer = [];
+		this.listeners = [];
+		this.alive = true;
+		this.success = false;
+		this.count = 0;
+	}
+	flush(value, mode) {
+		for (let x = 0; x < this.count; x++) {
+			var _this$listeners$x;
+			(_this$listeners$x = this.listeners[x]) === null || _this$listeners$x === void 0 || _this$listeners$x[mode](value);
+		}
+	}
+	replay(listener) {
+		for (let x = 0, z = this.buffer.length; x < z; x++) {
+			const current = this.buffer[x];
+			if (!this.alive && x === z - 1) listener[this.success ? "return" : "throw"](current);
+			else listener.next(current);
+		}
+	}
+	on(listener) {
+		let subscribed = this.alive;
+		let temp = 0;
+		if (subscribed) {
+			for (; temp < this.count; temp++) if (!this.listeners[temp]) break;
+			if (temp === this.count) this.count++;
+			this.listeners[temp] = listener;
+		}
+		this.replay(listener);
+		return () => {
+			if (this.alive && subscribed) {
+				subscribed = false;
+				this.listeners[temp] = void 0;
+				while (this.count > 0 && !this.listeners[this.count - 1]) this.count--;
+				this.listeners.length = this.count;
+			}
+		};
+	}
+	next(value) {
+		if (this.alive) {
+			this.buffer.push(value);
+			this.flush(value, "next");
+		}
+	}
+	throw(value) {
+		if (this.alive) {
+			this.buffer.push(value);
+			this.flush(value, "throw");
+			this.alive = false;
+			this.success = false;
+			this.listeners.length = 0;
+		}
+	}
+	return(value) {
+		if (this.alive) {
+			this.buffer.push(value);
+			this.flush(value, "return");
+			this.alive = false;
+			this.success = true;
+			this.listeners.length = 0;
+		}
+	}
+};
+function isStream(value) {
+	return value instanceof Stream;
+}
+function createStream() {
+	return new Stream();
+}
+function createStreamFromAsyncIterable(iterable, cleanups) {
+	const stream = createStream();
+	const iterator = iterable[SYM_ASYNC_ITERATOR]();
+	let cancelled = false;
+	let done = false;
+	cleanups === null || cleanups === void 0 || cleanups.push(() => {
+		if (!(done || cancelled)) {
+			cancelled = true;
+			Promise.resolve().then(() => {
+				var _iterator$return;
+				return (_iterator$return = iterator.return) === null || _iterator$return === void 0 ? void 0 : _iterator$return.call(iterator);
+			}).catch(() => {});
+		}
+	});
+	async function push() {
+		try {
+			while (!cancelled) {
+				const value = await iterator.next();
+				if (cancelled) return;
+				if (value.done) {
+					done = true;
+					stream.return(value.value);
+					break;
+				}
+				stream.next(value.value);
+			}
+		} catch (error) {
+			done = true;
+			if (!cancelled) stream.throw(error);
+		}
+	}
+	push().catch(() => {});
+	return stream;
+}
+function createBaseParserContext(mode, options) {
+	var _options$compactArray;
+	return {
+		plugins: options.plugins,
+		mode,
+		marked: /* @__PURE__ */ new Set(),
+		features: 127 ^ (options.disabledFeatures || 0),
+		refs: options.refs || /* @__PURE__ */ new Map(),
+		depthLimit: options.depthLimit || 1e3,
+		compactArrayBufferViews: (_options$compactArray = options.compactArrayBufferViews) !== null && _options$compactArray !== void 0 ? _options$compactArray : false
+	};
+}
+/**
+* Ensures that the value (based on an identifier) has been visited by the parser.
+* @param ctx
+* @param id
+*/
+function markParserRef(ctx, id) {
+	ctx.marked.add(id);
+}
+/**
+* Creates an identifier for a value
+* @param ctx
+* @param current
+*/
+function createIndexForValue(ctx, current) {
+	const id = ctx.refs.size;
+	ctx.refs.set(current, id);
+	return id;
+}
+function getNodeForIndexedValue(ctx, current) {
+	const registeredId = ctx.refs.get(current);
+	if (registeredId != null) {
+		markParserRef(ctx, registeredId);
+		return {
+			type: 1,
+			value: createIndexedValueNode(registeredId)
+		};
+	}
+	return {
+		type: 0,
+		value: createIndexForValue(ctx, current)
+	};
+}
+function getReferenceNode(ctx, current) {
+	const indexed = getNodeForIndexedValue(ctx, current);
+	if (indexed.type === 1) return indexed;
+	if (hasReferenceID(current)) return {
+		type: 2,
+		value: createReferenceNode(indexed.value, current)
+	};
+	return indexed;
+}
+/**
+* Parsing methods
+*/
+function parseWellKnownSymbol(ctx, current) {
+	const ref = getReferenceNode(ctx, current);
+	if (ref.type !== 0) return ref.value;
+	if (current in INV_SYMBOL_REF) return createWKSymbolNode(ref.value, current);
+	throw new SerovalUnsupportedTypeError(current);
+}
+function parseSpecialReference(ctx, ref) {
+	const result = getNodeForIndexedValue(ctx, SPECIAL_REFS[ref]);
+	if (result.type === 1) return result.value;
+	return createSerovalNode(26, result.value, ref, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0, void 0);
+}
+function parseIteratorFactory(ctx) {
+	const result = getNodeForIndexedValue(ctx, ITERATOR);
+	if (result.type === 1) return result.value;
+	return createSerovalNode(27, result.value, void 0, void 0, void 0, void 0, void 0, void 0, parseWellKnownSymbol(ctx, SYM_ITERATOR), void 0, void 0, void 0);
+}
+function parseAsyncIteratorFactory(ctx) {
+	const result = getNodeForIndexedValue(ctx, ASYNC_ITERATOR);
+	if (result.type === 1) return result.value;
+	return createSerovalNode(29, result.value, void 0, void 0, void 0, void 0, void 0, [parseSpecialReference(ctx, 1), parseWellKnownSymbol(ctx, SYM_ASYNC_ITERATOR)], void 0, void 0, void 0, void 0);
+}
+function createObjectNode(id, current, empty, record) {
+	return createSerovalNode(empty ? 11 : 10, id, void 0, void 0, void 0, record, void 0, void 0, void 0, void 0, getObjectFlag(current), void 0);
+}
+/**
+* Gets the sentinel node for a Map. Call it before parsing the entries, so
+* that an outer Map declares the sentinel before any Map inside it uses it.
+*/
+function parseMapSentinel(ctx) {
+	return parseSpecialReference(ctx, 0);
+}
+function createMapNode(id, sentinel, k, v) {
+	return createSerovalNode(8, id, void 0, void 0, void 0, void 0, {
+		k,
+		v
+	}, void 0, sentinel, void 0, void 0, void 0);
+}
+function createPromiseConstructorNode(ctx, id, resolver) {
+	return createSerovalNode(22, id, resolver, void 0, void 0, void 0, void 0, void 0, parseSpecialReference(ctx, 1), void 0, void 0, void 0);
+}
+function getArrayBufferView(ctx, current) {
+	if (!ctx.compactArrayBufferViews) return current;
+	const buffer = new Uint8Array(current.buffer, current.byteOffset, current.byteLength).slice().buffer;
+	return new (current instanceof DataView ? DataView : getTypedArrayConstructor(getTypedArrayName(current)))(buffer);
+}
+function encodeArrayBuffer(current) {
+	if (typeof Buffer !== "undefined") return Buffer.from(current).toString("base64");
+	const bytes = new Uint8Array(current);
+	if (typeof bytes.toBase64 === "function") return bytes.toBase64();
+	let result = "";
+	for (let i = 0, len = bytes.length; i < len; i++) result += String.fromCharCode(bytes[i]);
+	return btoa(result);
+}
+function createArrayBufferNode(ctx, id, current) {
+	return createSerovalNode(19, id, encodeArrayBuffer(current), void 0, void 0, void 0, void 0, void 0, parseSpecialReference(ctx, 5), void 0, void 0, void 0);
+}
+function createPlugin(plugin) {
+	return plugin;
+}
+function dedupePlugins(deduped, plugins) {
+	for (let i = 0, len = plugins.length; i < len; i++) {
+		const current = plugins[i];
+		if (!deduped.has(current)) {
+			deduped.add(current);
+			if (current.extends) dedupePlugins(deduped, current.extends);
+		}
+	}
+}
+function resolvePlugins(plugins) {
+	if (plugins) {
+		const deduped = /* @__PURE__ */ new Set();
+		dedupePlugins(deduped, plugins);
+		return [...deduped];
+	}
+}
+function isValidKey(key) {
+	switch (key) {
+		case "constructor":
+		case "__proto__":
+		case "prototype":
+		case "__defineGetter__":
+		case "__defineSetter__":
+		case "__lookupGetter__":
+		case "__lookupSetter__": return false;
+		default: return true;
+	}
+}
+var RETURN = () => T;
+var SERIALIZED_RETURN = /* @__PURE__ */ RETURN.toString();
+var IS_MODERN = /* @__PURE__ */ /=>/.test(SERIALIZED_RETURN);
+function createFunction(parameters, body) {
+	if (IS_MODERN) return (parameters.length === 1 ? parameters[0] : "(" + parameters.join(",") + ")") + "=>" + (body.startsWith("{") ? "(" + body + ")" : body);
+	return "function(" + parameters.join(",") + "){return " + body + "}";
+}
+function createEffectfulFunction(parameters, body) {
+	if (IS_MODERN) return (parameters.length === 1 ? parameters[0] : "(" + parameters.join(",") + ")") + "=>{" + body + "}";
+	return "function(" + parameters.join(",") + "){" + body + "}";
+}
+var REF_START_CHARS = "hjkmoquxzABCDEFGHIJKLNPQRTUVWXYZ$_";
+var REF_START_CHARS_LEN = 34;
+var REF_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$_";
+var REF_CHARS_LEN = 64;
+function getIdentifier(index) {
+	let mod = index % REF_START_CHARS_LEN;
+	let ref = REF_START_CHARS[mod];
+	index = (index - mod) / REF_START_CHARS_LEN;
+	while (index > 0) {
+		mod = index % REF_CHARS_LEN;
+		ref += REF_CHARS[mod];
+		index = (index - mod) / REF_CHARS_LEN;
+	}
+	return ref;
+}
+var IDENTIFIER_CHECK = /^[$A-Z_][0-9A-Z_$]*$/i;
+function isValidIdentifier(name) {
+	const char = name[0];
+	return (char === "$" || char === "_" || char >= "A" && char <= "Z" || char >= "a" && char <= "z") && IDENTIFIER_CHECK.test(name);
+}
+function getAssignmentExpression(assignment) {
+	switch (assignment.t) {
+		case 0: return assignment.s + "=" + assignment.v;
+		case 2: return assignment.s + ".set(" + assignment.k + "," + assignment.v + ")";
+		case 1: return assignment.s + ".add(" + assignment.v + ")";
+		case 3: return assignment.s + ".delete(" + assignment.k + ")";
+		case 4: return "Object.defineProperty(" + assignment.s + ",\\"__proto__\\",{value:" + assignment.k + ",configurable:!0,enumerable:!0,writable:!0})";
+	}
+}
+var MAX_ASSIGNMENT_CHAIN_LENGTH = 100;
+function mergeAssignments(assignments) {
+	const newAssignments = [];
+	let current = assignments[0];
+	let chainLength = 1;
+	for (let i = 1, len = assignments.length, item, prev = current; i < len; i++) {
+		item = assignments[i];
+		if (chainLength === MAX_ASSIGNMENT_CHAIN_LENGTH) {
+			newAssignments.push(current);
+			current = item;
+			chainLength = 0;
+		} else if (item.t === 0 && prev.t === 0 && item.v === prev.v) current = {
+			t: 0,
+			s: item.s,
+			k: void 0,
+			v: getAssignmentExpression(current)
+		};
+		else if (item.t === 2 && prev.t === 2 && item.s === prev.s) current = {
+			t: 2,
+			s: getAssignmentExpression(current),
+			k: item.k,
+			v: item.v
+		};
+		else if (item.t === 1 && prev.t === 1 && item.s === prev.s) current = {
+			t: 1,
+			s: getAssignmentExpression(current),
+			k: void 0,
+			v: item.v
+		};
+		else if (item.t === 3 && prev.t === 2 && item.s === prev.s) current = {
+			t: 3,
+			s: getAssignmentExpression(current),
+			k: item.k,
+			v: void 0
+		};
+		else {
+			newAssignments.push(current);
+			current = item;
+			chainLength = 0;
+		}
+		chainLength++;
+		prev = item;
+	}
+	newAssignments.push(current);
+	return newAssignments;
+}
+function resolveAssignments(assignments) {
+	if (assignments.length) {
+		let result = "";
+		const merged = mergeAssignments(assignments);
+		for (let i = 0, len = merged.length; i < len; i++) result += getAssignmentExpression(merged[i]) + ",";
+		return result;
+	}
+}
+var NULL_CONSTRUCTOR = "Object.create(null)";
+var SET_CONSTRUCTOR = "new Set";
+var MAP_CONSTRUCTOR = "new Map";
+var PROMISE_RESOLVE = "Promise.resolve";
+var PROMISE_REJECT = "Promise.reject";
+var OBJECT_FLAG_CONSTRUCTOR = {
+	[3]: "Object.freeze",
+	[2]: "Object.seal",
+	[1]: "Object.preventExtensions",
+	[0]: void 0
+};
+function createBaseSerializerContext(mode, options) {
+	return {
+		mode,
+		plugins: options.plugins,
+		features: options.features,
+		marked: new Set(options.markedRefs),
+		stack: [],
+		flags: [],
+		assignments: []
+	};
+}
+function createCrossSerializerContext(options) {
+	return {
+		mode: 2,
+		base: createBaseSerializerContext(2, options),
+		state: options,
+		child: void 0
+	};
+}
+var SerializePluginContext = class {
+	constructor(_p) {
+		this._p = _p;
+	}
+	serialize(node) {
+		return serialize$1(this._p, node);
+	}
+};
+/**
+* Creates the reference param (identifier) from the given reference ID
+* Calling this function means the value has been referenced somewhere
+*/
+function getVanillaRefParam(state, index) {
+	/**
+	* Creates a new reference ID from a given reference ID
+	* This new reference ID means that the reference itself
+	* has been referenced at least once, and is used to generate
+	* the variables
+	*/
+	let actualIndex = state.valid.get(index);
+	if (actualIndex == null) {
+		actualIndex = state.valid.size;
+		state.valid.set(index, actualIndex);
+	}
+	let identifier = state.vars[actualIndex];
+	if (identifier == null) {
+		identifier = getIdentifier(actualIndex);
+		state.vars[actualIndex] = identifier;
+	}
+	return identifier;
+}
+function getCrossRefParam(id) {
+	return "$R[" + id + "]";
+}
+/**
+* Converts the ID of a reference into a identifier string
+* that is used to refer to the object instance in the
+* generated script.
+*/
+function getRefParam(ctx, id) {
+	return ctx.mode === 1 ? getVanillaRefParam(ctx.state, id) : getCrossRefParam(id);
+}
+function markSerializerRef(ctx, id) {
+	ctx.marked.add(id);
+}
+function isSerializerRefMarked(ctx, id) {
+	return ctx.marked.has(id);
+}
+function pushObjectFlag(ctx, flag, id) {
+	if (flag !== 0) {
+		markSerializerRef(ctx.base, id);
+		ctx.base.flags.push({
+			type: flag,
+			value: getRefParam(ctx, id)
+		});
+	}
+}
+function resolveFlags(ctx) {
+	let result = "";
+	for (let i = 0, current = ctx.flags, len = current.length; i < len; i++) {
+		const flag = current[i];
+		result += OBJECT_FLAG_CONSTRUCTOR[flag.type] + "(" + flag.value + "),";
+	}
+	return result;
+}
+function resolvePatches(ctx) {
+	const assignments = resolveAssignments(ctx.assignments);
+	const flags = resolveFlags(ctx);
+	if (assignments) {
+		if (flags) return assignments + flags;
+		return assignments;
+	}
+	return flags;
+}
+/**
+* Generates the inlined assignment for the reference
+* This is different from the assignments array as this one
+* signifies creation rather than mutation
+*/
+function createAssignment(ctx, source, value) {
+	ctx.assignments.push({
+		t: 0,
+		s: source,
+		k: void 0,
+		v: value
+	});
+}
+function createAddAssignment(ctx, ref, value) {
+	ctx.base.assignments.push({
+		t: 1,
+		s: getRefParam(ctx, ref),
+		k: void 0,
+		v: value
+	});
+}
+function createSetAssignment(ctx, ref, key, value) {
+	ctx.base.assignments.push({
+		t: 2,
+		s: getRefParam(ctx, ref),
+		k: key,
+		v: value
+	});
+}
+function createDeleteAssignment(ctx, ref, key) {
+	ctx.base.assignments.push({
+		t: 3,
+		s: getRefParam(ctx, ref),
+		k: key,
+		v: void 0
+	});
+}
+function createArrayAssign(ctx, ref, index, value) {
+	createAssignment(ctx.base, getRefParam(ctx, ref) + "[" + index + "]", value);
+}
+function createObjectAssign(ctx, ref, key, value) {
+	if (!isValidKey(key)) {
+		ctx.base.assignments.push({
+			t: 4,
+			s: getRefParam(ctx, ref),
+			k: value,
+			v: void 0
+		});
+		return;
+	}
+	createAssignment(ctx.base, getRefParam(ctx, ref) + "." + key, value);
+}
+function createSequenceAssign(ctx, ref, index, value) {
+	createAssignment(ctx.base, getRefParam(ctx, ref) + ".v[" + index + "]", value);
+}
+/**
+* Checks if the value is in the stack. Stack here is a reference
+* structure to know if a object is to be accessed in a TDZ.
+*/
+function isIndexedValueInStack(ctx, node) {
+	return node.t === 4 && ctx.stack.includes(node.i);
+}
+/**
+* Checks if the node, or any node inside it, is read from more than one
+* place. Such a node must not be created inside a deferred assignment,
+* because the places that read it may run before the assignment does.
+*/
+function hasMarkedNode(ctx, node) {
+	if (Array.isArray(node)) {
+		for (let i = 0, len = node.length; i < len; i++) if (hasMarkedNode(ctx, node[i])) return true;
+		return false;
+	}
+	if (node == null || typeof node !== "object") return false;
+	const current = node;
+	if (current.t !== 4 && typeof current.i === "number" && isSerializerRefMarked(ctx, current.i)) return true;
+	for (const key in current) if (hasMarkedNode(ctx, current[key])) return true;
+	return false;
+}
+/**
+* Produces an assignment expression. \`id\` generates a reference
+* parameter (through \`getRefParam\`) and has the option to
+* return the reference parameter directly or assign a value to
+* it.
+*/
+function assignIndexedValue(ctx, index, value) {
+	if (ctx.mode === 1 && !isSerializerRefMarked(ctx.base, index)) return value;
+	/**
+	* In cross-reference, we have to assume that
+	* every reference are going to be referenced
+	* in the future, and so we need to store
+	* all of it into the reference array.
+	*
+	* otherwise in vanilla, we only do this if it
+	* is actually referenced
+	*/
+	return getRefParam(ctx, index) + "=" + value;
+}
+function serializeReference(node) {
+	return "__SEROVAL_REFS__.get(\\"" + node.s + "\\")";
+}
+function serializeArrayItem(ctx, id, item, index) {
+	if (item) {
+		if (isIndexedValueInStack(ctx.base, item)) {
+			markSerializerRef(ctx.base, id);
+			createArrayAssign(ctx, id, index, getRefParam(ctx, item.i));
+			return "";
+		}
+		return serialize$1(ctx, item);
+	}
+	return "";
+}
+function serializeArray(ctx, node) {
+	const id = node.i;
+	const list = node.a;
+	const len = list.length;
+	if (len > 0) {
+		ctx.base.stack.push(id);
+		let values = serializeArrayItem(ctx, id, list[0], 0);
+		let isHoley = values === "";
+		for (let i = 1, item; i < len; i++) {
+			item = serializeArrayItem(ctx, id, list[i], i);
+			values += "," + item;
+			isHoley = item === "";
+		}
+		ctx.base.stack.pop();
+		pushObjectFlag(ctx, node.o, node.i);
+		return "[" + values + (isHoley ? ",]" : "]");
+	}
+	return "[]";
+}
+function serializeProperty(ctx, source, key, val) {
+	if (typeof key === "string") {
+		const check = Number(key);
+		const isIdentifier = check >= 0 && check.toString() === key || isValidIdentifier(key);
+		if (isIndexedValueInStack(ctx.base, val)) {
+			const refParam = getRefParam(ctx, val.i);
+			markSerializerRef(ctx.base, source.i);
+			if (isIdentifier && check !== check) createObjectAssign(ctx, source.i, key, refParam);
+			else createArrayAssign(ctx, source.i, isIdentifier ? key : "\\"" + key + "\\"", refParam);
+			return "";
+		}
+		if (isValidKey(key)) return (isIdentifier ? key : "\\"" + key + "\\"") + ":" + serialize$1(ctx, val);
+		return "[\\"" + key + "\\"]:" + serialize$1(ctx, val);
+	}
+	return "[" + serialize$1(ctx, key) + "]:" + serialize$1(ctx, val);
+}
+function serializeProperties(ctx, source, record) {
+	const keys = record.k;
+	const len = keys.length;
+	if (len > 0) {
+		const values = record.v;
+		ctx.base.stack.push(source.i);
+		let result = serializeProperty(ctx, source, keys[0], values[0]);
+		for (let i = 1, item = result; i < len; i++) {
+			item = serializeProperty(ctx, source, keys[i], values[i]);
+			result += (item && result && ",") + item;
+		}
+		ctx.base.stack.pop();
+		return "{" + result + "}";
+	}
+	return "{}";
+}
+function serializeObject(ctx, node) {
+	pushObjectFlag(ctx, node.o, node.i);
+	return serializeProperties(ctx, node, node.p);
+}
+function serializeWithObjectAssign(ctx, source, value, serialized) {
+	const fields = serializeProperties(ctx, source, value);
+	if (fields !== "{}") return "Object.assign(" + serialized + "," + fields + ")";
+	return serialized;
+}
+function serializeStringKeyAssignment(ctx, source, mainAssignments, key, value) {
+	const base = ctx.base;
+	const serialized = serialize$1(ctx, value);
+	const check = Number(key);
+	const isIdentifier = check >= 0 && check.toString() === key || isValidIdentifier(key);
+	if (isIndexedValueInStack(base, value)) {
+		if (isIdentifier && check !== check) createObjectAssign(ctx, source.i, key, serialized);
+		else createArrayAssign(ctx, source.i, isIdentifier ? key : "\\"" + key + "\\"", serialized);
+	} else {
+		const parentAssignment = base.assignments;
+		base.assignments = mainAssignments;
+		if (isIdentifier && check !== check) createObjectAssign(ctx, source.i, key, serialized);
+		else createArrayAssign(ctx, source.i, isIdentifier ? key : "\\"" + key + "\\"", serialized);
+		base.assignments = parentAssignment;
+	}
+}
+function serializeAssignment(ctx, source, mainAssignments, key, value) {
+	if (typeof key === "string") serializeStringKeyAssignment(ctx, source, mainAssignments, key, value);
+	else {
+		const base = ctx.base;
+		const parent = base.stack;
+		base.stack = [];
+		const serialized = serialize$1(ctx, value);
+		base.stack = parent;
+		const parentAssignment = base.assignments;
+		base.assignments = mainAssignments;
+		createArrayAssign(ctx, source.i, serialize$1(ctx, key), serialized);
+		base.assignments = parentAssignment;
+	}
+}
+function serializeAssignments(ctx, source, node) {
+	const keys = node.k;
+	const len = keys.length;
+	if (len > 0) {
+		const mainAssignments = [];
+		const values = node.v;
+		ctx.base.stack.push(source.i);
+		for (let i = 0; i < len; i++) serializeAssignment(ctx, source, mainAssignments, keys[i], values[i]);
+		ctx.base.stack.pop();
+		return resolveAssignments(mainAssignments);
+	}
+}
+function serializeDictionary(ctx, node, init) {
+	if (node.p) {
+		const base = ctx.base;
+		if (base.features & 8) init = serializeWithObjectAssign(ctx, node, node.p, init);
+		else {
+			markSerializerRef(base, node.i);
+			const assignments = serializeAssignments(ctx, node, node.p);
+			if (assignments) return "(" + assignIndexedValue(ctx, node.i, init) + "," + assignments + getRefParam(ctx, node.i) + ")";
+		}
+	}
+	return init;
+}
+function serializeNullConstructor(ctx, node) {
+	pushObjectFlag(ctx, node.o, node.i);
+	return serializeDictionary(ctx, node, NULL_CONSTRUCTOR);
+}
+function serializeDate(node) {
+	return "new Date(\\"" + node.s + "\\")";
+}
+var TEMPORAL_CONSTRUCTOR = {
+	[0]: "Temporal.Instant",
+	[1]: "Temporal.Duration",
+	[2]: "Temporal.PlainDate",
+	[3]: "Temporal.PlainDateTime",
+	[4]: "Temporal.PlainMonthDay",
+	[5]: "Temporal.PlainTime",
+	[6]: "Temporal.PlainYearMonth",
+	[7]: "Temporal.ZonedDateTime"
+};
+function serializeTemporal(ctx, node) {
+	if (ctx.base.features & 64) return TEMPORAL_CONSTRUCTOR[node.c] + ".from(\\"" + node.s + "\\")";
+	throw new SerovalUnsupportedNodeError(node);
+}
+function serializeRegExp(ctx, node) {
+	if (ctx.base.features & 32) {
+		if (node.c.includes("\\\\x3C")) return "new RegExp(\\"" + node.c + "\\",\\"" + node.m + "\\")";
+		return "/" + deserializeString(node.c) + "/" + node.m;
+	}
+	throw new SerovalUnsupportedNodeError(node);
+}
+function serializeSetItem(ctx, id, item) {
+	const base = ctx.base;
+	if (isIndexedValueInStack(base, item)) {
+		markSerializerRef(base, id);
+		createAddAssignment(ctx, id, getRefParam(ctx, item.i));
+		return "";
+	}
+	return serialize$1(ctx, item);
+}
+function serializeSet(ctx, node) {
+	let serialized = SET_CONSTRUCTOR;
+	const items = node.a;
+	const size = items.length;
+	const id = node.i;
+	if (size > 0) {
+		ctx.base.stack.push(id);
+		let result = serializeSetItem(ctx, id, items[0]);
+		for (let i = 1, item = result; i < size; i++) {
+			item = serializeSetItem(ctx, id, items[i]);
+			result += (item && result && ",") + item;
+		}
+		ctx.base.stack.pop();
+		if (result) serialized += "([" + result + "])";
+	}
+	return serialized;
+}
+function serializeMapEntry(ctx, id, key, val, sentinel) {
+	const base = ctx.base;
+	if (isIndexedValueInStack(base, key)) {
+		const keyRef = getRefParam(ctx, key.i);
+		markSerializerRef(base, id);
+		if (isIndexedValueInStack(base, val)) {
+			createSetAssignment(ctx, id, keyRef, getRefParam(ctx, val.i));
+			return "";
+		}
+		if (val.t !== 4 && val.i != null && hasMarkedNode(base, val)) {
+			markSerializerRef(base, val.i);
+			const serialized = "(" + serialize$1(ctx, val) + ",[" + sentinel + "," + sentinel + "])";
+			createSetAssignment(ctx, id, keyRef, getRefParam(ctx, val.i));
+			createDeleteAssignment(ctx, id, sentinel);
+			return serialized;
+		}
+		const parent = base.stack;
+		base.stack = [];
+		createSetAssignment(ctx, id, keyRef, serialize$1(ctx, val));
+		base.stack = parent;
+		return "";
+	}
+	if (isIndexedValueInStack(base, val)) {
+		const valueRef = getRefParam(ctx, val.i);
+		markSerializerRef(base, id);
+		if (key.t !== 4 && key.i != null && hasMarkedNode(base, key)) {
+			markSerializerRef(base, key.i);
+			const serialized = "(" + serialize$1(ctx, key) + ",[" + sentinel + "," + sentinel + "])";
+			createSetAssignment(ctx, id, getRefParam(ctx, key.i), valueRef);
+			createDeleteAssignment(ctx, id, sentinel);
+			return serialized;
+		}
+		const parent = base.stack;
+		base.stack = [];
+		createSetAssignment(ctx, id, serialize$1(ctx, key), valueRef);
+		base.stack = parent;
+		return "";
+	}
+	return "[" + serialize$1(ctx, key) + "," + serialize$1(ctx, val) + "]";
+}
+function serializeMap(ctx, node) {
+	let serialized = MAP_CONSTRUCTOR;
+	const keys = node.e.k;
+	const size = keys.length;
+	const id = node.i;
+	const sentinel = node.f;
+	const sentinelId = getRefParam(ctx, sentinel.i);
+	const base = ctx.base;
+	if (size > 0) {
+		const vals = node.e.v;
+		base.stack.push(id);
+		let result = serializeMapEntry(ctx, id, keys[0], vals[0], sentinelId);
+		for (let i = 1, item = result; i < size; i++) {
+			item = serializeMapEntry(ctx, id, keys[i], vals[i], sentinelId);
+			result += (item && result && ",") + item;
+		}
+		base.stack.pop();
+		if (result) serialized += "([" + result + "])";
+	}
+	if (sentinel.t === 26) {
+		markSerializerRef(base, sentinel.i);
+		serialized = "(" + serialize$1(ctx, sentinel) + "," + serialized + ")";
+	}
+	return serialized;
+}
+function serializeArrayBuffer(ctx, node) {
+	return getConstructor(ctx, node.f) + "(\\"" + node.s + "\\")";
+}
+function serializeTypedArray(ctx, node) {
+	return "new " + node.c + "(" + serialize$1(ctx, node.f) + "," + node.b + "," + node.l + ")";
+}
+function serializeDataView(ctx, node) {
+	return "new DataView(" + serialize$1(ctx, node.f) + "," + node.b + "," + node.l + ")";
+}
+function serializeAggregateError(ctx, node) {
+	const id = node.i;
+	ctx.base.stack.push(id);
+	const serialized = serializeDictionary(ctx, node, "new AggregateError([],\\"" + node.m + "\\")");
+	ctx.base.stack.pop();
+	return serialized;
+}
+function serializeError(ctx, node) {
+	return serializeDictionary(ctx, node, "new " + ERROR_CONSTRUCTOR_STRING[node.s] + "(\\"" + node.m + "\\")");
+}
+function serializePromise(ctx, node) {
+	let serialized;
+	const fulfilled = node.f;
+	const id = node.i;
+	const promiseConstructor = node.s ? PROMISE_RESOLVE : PROMISE_REJECT;
+	const base = ctx.base;
+	if (isIndexedValueInStack(base, fulfilled)) {
+		const ref = getRefParam(ctx, fulfilled.i);
+		serialized = promiseConstructor + (node.s ? "().then(" + createFunction([], ref) + ")" : "().catch(" + createEffectfulFunction([], "throw " + ref) + ")");
+	} else {
+		base.stack.push(id);
+		const result = serialize$1(ctx, fulfilled);
+		base.stack.pop();
+		serialized = promiseConstructor + "(" + result + ")";
+	}
+	return serialized;
+}
+function serializeBoxed(ctx, node) {
+	return "Object(" + serialize$1(ctx, node.f) + ")";
+}
+function getConstructor(ctx, node) {
+	const current = serialize$1(ctx, node);
+	return node.t === 4 ? current : "(" + current + ")";
+}
+function serializePromiseConstructor(ctx, node) {
+	if (ctx.mode === 1) throw new SerovalUnsupportedNodeError(node);
+	return "(" + assignIndexedValue(ctx, node.s, getConstructor(ctx, node.f) + "()") + ").p";
+}
+function serializePromiseResolve(ctx, node) {
+	if (ctx.mode === 1) throw new SerovalUnsupportedNodeError(node);
+	return getConstructor(ctx, node.a[0]) + "(" + getRefParam(ctx, node.i) + "," + serialize$1(ctx, node.a[1]) + ")";
+}
+function serializePromiseReject(ctx, node) {
+	if (ctx.mode === 1) throw new SerovalUnsupportedNodeError(node);
+	return getConstructor(ctx, node.a[0]) + "(" + getRefParam(ctx, node.i) + "," + serialize$1(ctx, node.a[1]) + ")";
+}
+function serializePlugin(ctx, node) {
+	const currentPlugins = ctx.base.plugins;
+	if (currentPlugins) for (let i = 0, len = currentPlugins.length; i < len; i++) {
+		const plugin = currentPlugins[i];
+		if (plugin.tag === node.c) {
+			if (ctx.child == null) ctx.child = new SerializePluginContext(ctx);
+			return plugin.serialize(node.s, ctx.child, { id: node.i });
+		}
+	}
+	throw new SerovalMissingPluginError(node.c);
+}
+function serializeIteratorFactory(ctx, node) {
+	let result = "";
+	let initialized = false;
+	if (node.f.t !== 4) {
+		markSerializerRef(ctx.base, node.f.i);
+		result = "(" + serialize$1(ctx, node.f) + ",";
+		initialized = true;
+	}
+	result += assignIndexedValue(ctx, node.i, "(" + SERIALIZED_ITERATOR_CONSTRUCTOR + ")(" + getRefParam(ctx, node.f.i) + ")");
+	if (initialized) result += ")";
+	return result;
+}
+function serializeIteratorFactoryInstance(ctx, node) {
+	return getConstructor(ctx, node.a[0]) + "(" + serialize$1(ctx, node.a[1]) + ")";
+}
+function serializeAsyncIteratorFactory(ctx, node) {
+	const promise = node.a[0];
+	const symbol = node.a[1];
+	const base = ctx.base;
+	let result = "";
+	if (promise.t !== 4) {
+		markSerializerRef(base, promise.i);
+		result += "(" + serialize$1(ctx, promise);
+	}
+	if (symbol.t !== 4) {
+		markSerializerRef(base, symbol.i);
+		result += (result ? "," : "(") + serialize$1(ctx, symbol);
+	}
+	if (result) result += ",";
+	const iterator = assignIndexedValue(ctx, node.i, "(" + SERIALIZED_ASYNC_ITERATOR_CONSTRUCTOR + ")(" + getRefParam(ctx, symbol.i) + "," + getRefParam(ctx, promise.i) + ")");
+	if (result) return result + iterator + ")";
+	return iterator;
+}
+function serializeAsyncIteratorFactoryInstance(ctx, node) {
+	return getConstructor(ctx, node.a[0]) + "(" + serialize$1(ctx, node.a[1]) + ")";
+}
+function serializeStreamConstructor(ctx, node) {
+	const result = assignIndexedValue(ctx, node.i, getConstructor(ctx, node.f) + "()");
+	const len = node.a.length;
+	if (len) {
+		let values = serialize$1(ctx, node.a[0]);
+		for (let i = 1; i < len; i++) values += "," + serialize$1(ctx, node.a[i]);
+		return "(" + result + "," + values + "," + getRefParam(ctx, node.i) + ")";
+	}
+	return result;
+}
+function serializeStreamNext(ctx, node) {
+	return getRefParam(ctx, node.i) + ".next(" + serialize$1(ctx, node.f) + ")";
+}
+function serializeStreamThrow(ctx, node) {
+	return getRefParam(ctx, node.i) + ".throw(" + serialize$1(ctx, node.f) + ")";
+}
+function serializeStreamReturn(ctx, node) {
+	return getRefParam(ctx, node.i) + ".return(" + serialize$1(ctx, node.f) + ")";
+}
+function serializeSequenceItem(ctx, id, index, item) {
+	const base = ctx.base;
+	if (isIndexedValueInStack(base, item)) {
+		markSerializerRef(base, id);
+		createSequenceAssign(ctx, id, index, getRefParam(ctx, item.i));
+		return "";
+	}
+	return serialize$1(ctx, item);
+}
+function serializeSequence(ctx, node) {
+	const items = node.a;
+	const size = items.length;
+	const id = node.i;
+	if (size > 0) {
+		ctx.base.stack.push(id);
+		let result = serializeSequenceItem(ctx, id, 0, items[0]);
+		for (let i = 1, item = result; i < size; i++) {
+			item = serializeSequenceItem(ctx, id, i, items[i]);
+			result += (item && result && ",") + item;
+		}
+		ctx.base.stack.pop();
+		if (result) return "{__SEROVAL_SEQUENCE__:!0,v:[" + result + "],t:" + node.s + ",d:" + node.l + "}";
+	}
+	return "{__SEROVAL_SEQUENCE__:!0,v:[],t:-1,d:0}";
+}
+function serializeAssignable(ctx, node) {
+	switch (node.t) {
+		case 17: return SYMBOL_STRING[node.s];
+		case 18: return serializeReference(node);
+		case 9: return serializeArray(ctx, node);
+		case 10: return serializeObject(ctx, node);
+		case 11: return serializeNullConstructor(ctx, node);
+		case 5: return serializeDate(node);
+		case 6: return serializeRegExp(ctx, node);
+		case 7: return serializeSet(ctx, node);
+		case 8: return serializeMap(ctx, node);
+		case 19: return serializeArrayBuffer(ctx, node);
+		case 16:
+		case 15: return serializeTypedArray(ctx, node);
+		case 20: return serializeDataView(ctx, node);
+		case 14: return serializeAggregateError(ctx, node);
+		case 13: return serializeError(ctx, node);
+		case 12: return serializePromise(ctx, node);
+		case 21: return serializeBoxed(ctx, node);
+		case 22: return serializePromiseConstructor(ctx, node);
+		case 25: return serializePlugin(ctx, node);
+		case 26: return SPECIAL_REF_STRING[node.s];
+		case 35: return serializeSequence(ctx, node);
+		case 36: return serializeTemporal(ctx, node);
+		default: throw new SerovalUnsupportedNodeError(node);
+	}
+}
+function serialize$1(ctx, node) {
+	switch (node.t) {
+		case 2: return CONSTANT_STRING[node.s];
+		case 0: return "" + node.s;
+		case 1: return "\\"" + node.s + "\\"";
+		case 3: return node.s + "n";
+		case 4: return getRefParam(ctx, node.i);
+		case 23: return serializePromiseResolve(ctx, node);
+		case 24: return serializePromiseReject(ctx, node);
+		case 27: return serializeIteratorFactory(ctx, node);
+		case 28: return serializeIteratorFactoryInstance(ctx, node);
+		case 29: return serializeAsyncIteratorFactory(ctx, node);
+		case 30: return serializeAsyncIteratorFactoryInstance(ctx, node);
+		case 31: return serializeStreamConstructor(ctx, node);
+		case 32: return serializeStreamNext(ctx, node);
+		case 33: return serializeStreamThrow(ctx, node);
+		case 34: return serializeStreamReturn(ctx, node);
+		default: return assignIndexedValue(ctx, node.i, serializeAssignable(ctx, node));
+	}
+}
+function serializeTopCross(ctx, tree) {
+	const result = serialize$1(ctx, tree);
+	const id = tree.i;
+	if (id == null) return result;
+	const patches = resolvePatches(ctx.base);
+	const ref = getRefParam(ctx, id);
+	const scopeId = ctx.state.scopeId;
+	const params = scopeId == null ? "" : "$R";
+	const body = patches ? "(" + result + "," + patches + ref + ")" : result;
+	if (params === "") {
+		if (tree.t === 10 && !patches) return "(" + body + ")";
+		return body;
+	}
+	const args = scopeId == null ? "()" : "($R[\\"" + serializeString(scopeId) + "\\"])";
+	return "(" + createFunction([params], body) + ")" + args;
+}
+var SyncParsePluginContext = class {
+	constructor(_p, depth) {
+		this._p = _p;
+		this.depth = depth;
+	}
+	parse(current) {
+		return parseSOS(this._p, this.depth, current);
+	}
+};
+var StreamParsePluginContext = class {
+	constructor(_p, depth) {
+		this._p = _p;
+		this.depth = depth;
+	}
+	parse(current) {
+		return parseSOS(this._p, this.depth, current);
+	}
+	parseWithError(current) {
+		return parseWithError(this._p, this.depth, current);
+	}
+	isAlive() {
+		return this._p.state.alive;
+	}
+	pushPendingState() {
+		pushPendingState(this._p);
+	}
+	popPendingState() {
+		popPendingState(this._p);
+	}
+	onParse(node) {
+		onParse(this._p, node);
+	}
+	onError(error) {
+		onError(this._p, error);
+	}
+	addCleanup(callback) {
+		this._p.state.cleanups.push(callback);
+	}
+};
+function createStreamParserState(options) {
+	return {
+		alive: true,
+		pending: 0,
+		initial: true,
+		buffer: [],
+		onParse: options.onParse,
+		onError: options.onError,
+		onDone: options.onDone,
+		cleanups: []
+	};
+}
+function createStreamParserContext(options) {
+	return {
+		type: 2,
+		base: createBaseParserContext(2, options),
+		state: createStreamParserState(options)
+	};
+}
+function parseItems(ctx, depth, current) {
+	const nodes = [];
+	for (let i = 0, len = current.length; i < len; i++) if (i in current) nodes[i] = parseSOS(ctx, depth, current[i]);
+	else nodes[i] = 0;
+	return nodes;
+}
+function parseArray(ctx, depth, id, current) {
+	return createArrayNode(id, current, parseItems(ctx, depth, current));
+}
+function parseProperties(ctx, depth, properties) {
+	const entries = Object.entries(properties);
+	const keyNodes = [];
+	const valueNodes = [];
+	for (let i = 0, len = entries.length; i < len; i++) {
+		keyNodes.push(serializeString(entries[i][0]));
+		valueNodes.push(parseSOS(ctx, depth, entries[i][1]));
+	}
+	if (SYM_ITERATOR in properties) {
+		keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_ITERATOR));
+		valueNodes.push(createIteratorFactoryInstanceNode(parseIteratorFactory(ctx.base), parseSOS(ctx, depth, createSequenceFromIterable(properties))));
+	}
+	if (SYM_ASYNC_ITERATOR in properties) {
+		keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_ASYNC_ITERATOR));
+		valueNodes.push(createAsyncIteratorFactoryInstanceNode(parseAsyncIteratorFactory(ctx.base), parseSOS(ctx, depth, ctx.type === 1 ? createStream() : createStreamFromAsyncIterable(properties, ctx.state.cleanups))));
+	}
+	if (SYM_TO_STRING_TAG in properties) {
+		keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_TO_STRING_TAG));
+		valueNodes.push(createStringNode(properties[SYM_TO_STRING_TAG]));
+	}
+	if (SYM_IS_CONCAT_SPREADABLE in properties) {
+		keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_IS_CONCAT_SPREADABLE));
+		valueNodes.push(properties[SYM_IS_CONCAT_SPREADABLE] ? TRUE_NODE : FALSE_NODE);
+	}
+	return {
+		k: keyNodes,
+		v: valueNodes
+	};
+}
+function parsePlainObject(ctx, depth, id, current, empty) {
+	return createObjectNode(id, current, empty, parseProperties(ctx, depth, current));
+}
+function parseBoxed(ctx, depth, id, current) {
+	return createBoxedNode(id, parseSOS(ctx, depth, current.valueOf()));
+}
+function parseTypedArray(ctx, depth, id, current) {
+	current = getArrayBufferView(ctx.base, current);
+	return createTypedArrayNode(id, current, parseSOS(ctx, depth, current.buffer));
+}
+function parseBigIntTypedArray(ctx, depth, id, current) {
+	current = getArrayBufferView(ctx.base, current);
+	return createBigIntTypedArrayNode(id, current, parseSOS(ctx, depth, current.buffer));
+}
+function parseDataView(ctx, depth, id, current) {
+	current = getArrayBufferView(ctx.base, current);
+	return createDataViewNode(id, current, parseSOS(ctx, depth, current.buffer));
+}
+function parseError(ctx, depth, id, current) {
+	const options = getErrorOptions(current, ctx.base.features);
+	return createErrorNode(id, current, options ? parseProperties(ctx, depth, options) : void 0);
+}
+function parseAggregateError(ctx, depth, id, current) {
+	const options = getErrorOptions(current, ctx.base.features);
+	return createAggregateErrorNode(id, current, options ? parseProperties(ctx, depth, options) : void 0);
+}
+function parseMap(ctx, depth, id, current) {
+	const sentinel = parseMapSentinel(ctx.base);
+	const keyNodes = [];
+	const valueNodes = [];
+	for (const [key, value] of current.entries()) {
+		keyNodes.push(parseSOS(ctx, depth, key));
+		valueNodes.push(parseSOS(ctx, depth, value));
+	}
+	return createMapNode(id, sentinel, keyNodes, valueNodes);
+}
+function parseSet(ctx, depth, id, current) {
+	const items = [];
+	for (const item of current.keys()) items.push(parseSOS(ctx, depth, item));
+	return createSetNode(id, items);
+}
+function parseStream(ctx, depth, id, current) {
+	const result = createStreamConstructorNode(id, parseSpecialReference(ctx.base, 4), []);
+	if (ctx.type === 1) return result;
+	pushPendingState(ctx);
+	current.on({
+		next: (value) => {
+			if (ctx.state.alive) {
+				const parsed = parseWithError(ctx, depth, value);
+				if (parsed) onParse(ctx, createStreamNextNode(id, parsed));
+			}
+		},
+		throw: (value) => {
+			if (ctx.state.alive) {
+				const parsed = parseWithError(ctx, depth, value);
+				if (parsed) onParse(ctx, createStreamThrowNode(id, parsed));
+			}
+			popPendingState(ctx);
+		},
+		return: (value) => {
+			if (ctx.state.alive) {
+				const parsed = parseWithError(ctx, depth, value);
+				if (parsed) onParse(ctx, createStreamReturnNode(id, parsed));
+			}
+			popPendingState(ctx);
+		}
+	});
+	return result;
+}
+function handlePromiseSuccess(id, depth, data) {
+	if (this.state.alive) {
+		const parsed = parseWithError(this, depth, data);
+		if (parsed) onParse(this, createSerovalNode(23, id, void 0, void 0, void 0, void 0, void 0, [parseSpecialReference(this.base, 2), parsed], void 0, void 0, void 0, void 0));
+		popPendingState(this);
+	}
+}
+function handlePromiseFailure(id, depth, data) {
+	if (this.state.alive) {
+		const parsed = parseWithError(this, depth, data);
+		if (parsed) onParse(this, createSerovalNode(24, id, void 0, void 0, void 0, void 0, void 0, [parseSpecialReference(this.base, 3), parsed], void 0, void 0, void 0, void 0));
+	}
+	popPendingState(this);
+}
+function parsePromise(ctx, depth, id, current) {
+	const resolver = createIndexForValue(ctx.base, {});
+	if (ctx.type === 2) {
+		pushPendingState(ctx);
+		current.then(handlePromiseSuccess.bind(ctx, resolver, depth), handlePromiseFailure.bind(ctx, resolver, depth));
+	}
+	return createPromiseConstructorNode(ctx.base, id, resolver);
+}
+function parsePluginSync(ctx, depth, id, current, currentPlugins) {
+	for (let i = 0, len = currentPlugins.length; i < len; i++) {
+		const plugin = currentPlugins[i];
+		if (plugin.parse.sync && plugin.test(current)) return createPluginNode(id, plugin.tag, plugin.parse.sync(current, new SyncParsePluginContext(ctx, depth), { id }));
+	}
+}
+function parsePluginStream(ctx, depth, id, current, currentPlugins) {
+	for (let i = 0, len = currentPlugins.length; i < len; i++) {
+		const plugin = currentPlugins[i];
+		if (plugin.parse.stream && plugin.test(current)) return createPluginNode(id, plugin.tag, plugin.parse.stream(current, new StreamParsePluginContext(ctx, depth), { id }));
+	}
+}
+function parsePlugin(ctx, depth, id, current) {
+	const currentPlugins = ctx.base.plugins;
+	if (currentPlugins) return ctx.type === 1 ? parsePluginSync(ctx, depth, id, current, currentPlugins) : parsePluginStream(ctx, depth, id, current, currentPlugins);
+}
+function parseSequence(ctx, depth, id, current) {
+	const nodes = [];
+	for (let i = 0, len = current.v.length; i < len; i++) nodes[i] = parseSOS(ctx, depth, current.v[i]);
+	return createSequenceNode(id, nodes, current.t, current.d);
+}
+function parseObjectPhase2(ctx, depth, id, current, currentClass) {
+	switch (currentClass) {
+		case Object: return parsePlainObject(ctx, depth, id, current, false);
+		case void 0: return parsePlainObject(ctx, depth, id, current, true);
+		case Date: return createDateNode(id, current);
+		case Error:
+		case EvalError:
+		case RangeError:
+		case ReferenceError:
+		case SyntaxError:
+		case TypeError:
+		case URIError: return parseError(ctx, depth, id, current);
+		case Number:
+		case Boolean:
+		case String:
+		case BigInt: return parseBoxed(ctx, depth, id, current);
+		case ArrayBuffer: return createArrayBufferNode(ctx.base, id, current);
+		case Int8Array:
+		case Int16Array:
+		case Int32Array:
+		case Uint8Array:
+		case Uint16Array:
+		case Uint32Array:
+		case Uint8ClampedArray:
+		case Float32Array:
+		case Float64Array: return parseTypedArray(ctx, depth, id, current);
+		case DataView: return parseDataView(ctx, depth, id, current);
+		case Map: return parseMap(ctx, depth, id, current);
+		case Set: return parseSet(ctx, depth, id, current);
+	}
+	if (currentClass === Promise || current instanceof Promise) return parsePromise(ctx, depth, id, current);
+	const currentFeatures = ctx.base.features;
+	if (currentFeatures & 32 && currentClass === RegExp) return createRegExpNode(id, current);
+	if (currentFeatures & 16) switch (currentClass) {
+		case BigInt64Array:
+		case BigUint64Array: return parseBigIntTypedArray(ctx, depth, id, current);
+	}
+	if (currentFeatures & 1 && typeof AggregateError !== "undefined" && (currentClass === AggregateError || current instanceof AggregateError)) return parseAggregateError(ctx, depth, id, current);
+	if (currentFeatures & 64 && typeof Temporal !== "undefined") switch (currentClass) {
+		case Temporal.Instant: return createTemporalNode(id, 0, current);
+		case Temporal.Duration: return createTemporalNode(id, 1, current);
+		case Temporal.PlainDate: return createTemporalNode(id, 2, current);
+		case Temporal.PlainDateTime: return createTemporalNode(id, 3, current);
+		case Temporal.PlainMonthDay: return createTemporalNode(id, 4, current);
+		case Temporal.PlainTime: return createTemporalNode(id, 5, current);
+		case Temporal.PlainYearMonth: return createTemporalNode(id, 6, current);
+		case Temporal.ZonedDateTime: return createTemporalNode(id, 7, current);
+	}
+	if (current instanceof Error) return parseError(ctx, depth, id, current);
+	if (SYM_ITERATOR in current || SYM_ASYNC_ITERATOR in current) return parsePlainObject(ctx, depth, id, current, !!currentClass);
+	throw new SerovalUnsupportedTypeError(current);
+}
+function parseObject(ctx, depth, id, current) {
+	if (Array.isArray(current)) return parseArray(ctx, depth, id, current);
+	if (isStream(current)) return parseStream(ctx, depth, id, current);
+	if (isSequence(current)) return parseSequence(ctx, depth, id, current);
+	let currentClass = current.constructor;
+	if (currentClass !== void 0 && typeof currentClass !== "function") {
+		const proto = Object.getPrototypeOf(current);
+		currentClass = proto === null ? void 0 : proto.constructor;
+	}
+	if (currentClass === OpaqueReference) return parseSOS(ctx, depth, current.replacement);
+	const parsed = parsePlugin(ctx, depth, id, current);
+	if (parsed) return parsed;
+	return parseObjectPhase2(ctx, depth, id, current, currentClass);
+}
+function parseFunction(ctx, depth, current) {
+	const ref = getReferenceNode(ctx.base, current);
+	if (ref.type !== 0) return ref.value;
+	const plugin = parsePlugin(ctx, depth, ref.value, current);
+	if (plugin) return plugin;
+	throw new SerovalUnsupportedTypeError(current);
+}
+function parseSOS(ctx, depth, current) {
+	if (depth >= ctx.base.depthLimit) throw new SerovalDepthLimitError(ctx.base.depthLimit);
+	switch (typeof current) {
+		case "boolean": return current ? TRUE_NODE : FALSE_NODE;
+		case "undefined": return UNDEFINED_NODE;
+		case "string": return createStringNode(current);
+		case "number": return createNumberNode(current);
+		case "bigint": return createBigIntNode(current);
+		case "object":
+			if (current) {
+				const ref = getReferenceNode(ctx.base, current);
+				return ref.type === 0 ? parseObject(ctx, depth + 1, ref.value, current) : ref.value;
+			}
+			return NULL_NODE;
+		case "symbol": return parseWellKnownSymbol(ctx.base, current);
+		case "function": return parseFunction(ctx, depth, current);
+		default: throw new SerovalUnsupportedTypeError(current);
+	}
+}
+function onParse(ctx, node) {
+	if (ctx.state.initial) ctx.state.buffer.push(node);
+	else onParseInternal(ctx, node, false);
+}
+function onError(ctx, error) {
+	if (ctx.state.onError) ctx.state.onError(error);
+	else throw error instanceof SerovalParserError ? error : new SerovalParserError(error);
+}
+function onDone(ctx) {
+	if (ctx.state.onDone) ctx.state.onDone();
+	for (let i = 0, len = ctx.state.cleanups.length; i < len; i++) ctx.state.cleanups[i]();
+}
+function onParseInternal(ctx, node, initial) {
+	try {
+		ctx.state.onParse(node, initial);
+	} catch (error) {
+		onError(ctx, error);
+	}
+}
+function pushPendingState(ctx) {
+	ctx.state.pending++;
+}
+function popPendingState(ctx) {
+	if (--ctx.state.pending <= 0) onDone(ctx);
+}
+function parseWithError(ctx, depth, current) {
+	try {
+		return parseSOS(ctx, depth, current);
+	} catch (err) {
+		onError(ctx, err);
+		return;
+	}
+}
+function startStreamParse(ctx, current) {
+	const parsed = parseWithError(ctx, 0, current);
+	if (parsed) {
+		onParseInternal(ctx, parsed, true);
+		ctx.state.initial = false;
+		flushStreamParse(ctx, ctx.state);
+		if (ctx.state.pending <= 0) destroyStreamParse(ctx);
+	}
+}
+function flushStreamParse(ctx, state) {
+	for (let i = 0, len = state.buffer.length; i < len; i++) onParseInternal(ctx, state.buffer[i], false);
+}
+function destroyStreamParse(ctx) {
+	if (ctx.state.alive) {
+		onDone(ctx);
+		ctx.state.alive = false;
+	}
+}
+function crossSerializeStream(source, options) {
+	const plugins = resolvePlugins(options.plugins);
+	const ctx = createStreamParserContext({
+		compactArrayBufferViews: options.compactArrayBufferViews,
+		plugins,
+		refs: options.refs,
+		disabledFeatures: options.disabledFeatures,
+		onParse(node, initial) {
+			const serial = createCrossSerializerContext({
+				plugins,
+				features: ctx.base.features,
+				scopeId: options.scopeId,
+				markedRefs: ctx.base.marked
+			});
+			let serialized;
+			try {
+				serialized = serializeTopCross(serial, node);
+			} catch (err) {
+				if (options.onError) options.onError(err);
+				return;
+			}
+			options.onSerialize(serialized, initial);
+		},
+		onError: options.onError,
+		onDone: options.onDone
+	});
+	startStreamParse(ctx, source);
+	return destroyStreamParse.bind(null, ctx);
+}
+var Serializer = class {
+	constructor(options) {
+		this.options = options;
+		this.alive = true;
+		this.flushed = false;
+		this.done = false;
+		this.pending = 0;
+		this.cleanups = [];
+		this.refs = /* @__PURE__ */ new Map();
+		this.keys = /* @__PURE__ */ new Set();
+		this.ids = 0;
+		this.plugins = resolvePlugins(options.plugins);
+	}
+	write(key, value) {
+		if (this.alive && !this.flushed) {
+			this.pending++;
+			this.keys.add(key);
+			this.cleanups.push(crossSerializeStream(value, {
+				plugins: this.plugins,
+				scopeId: this.options.scopeId,
+				refs: this.refs,
+				disabledFeatures: this.options.disabledFeatures,
+				compactArrayBufferViews: this.options.compactArrayBufferViews,
+				onError: this.options.onError,
+				onSerialize: (data, initial) => {
+					if (this.alive) this.options.onData(initial ? this.options.globalIdentifier + "[\\"" + serializeString(key) + "\\"]=" + data : data);
+				},
+				onDone: () => {
+					if (this.alive) {
+						this.pending--;
+						if (this.pending <= 0 && this.flushed && !this.done && this.options.onDone) {
+							this.options.onDone();
+							this.done = true;
+						}
+					}
+				}
+			}));
+		}
+	}
+	getNextID() {
+		while (this.keys.has("" + this.ids)) this.ids++;
+		return "" + this.ids;
+	}
+	push(value) {
+		const newID = this.getNextID();
+		this.write(newID, value);
+		return newID;
+	}
+	flush() {
+		if (this.alive) {
+			this.flushed = true;
+			if (this.pending <= 0 && !this.done && this.options.onDone) {
+				this.options.onDone();
+				this.done = true;
+			}
+		}
+	}
+	close() {
+		if (this.alive) {
+			for (let i = 0, len = this.cleanups.length; i < len; i++) this.cleanups[i]();
+			if (!this.done && this.options.onDone) {
+				this.options.onDone();
+				this.done = true;
+			}
+			this.alive = false;
+		}
+	}
+};
+// node_modules/.bun/seroval-plugins@1.6.12+dfb759f1b409c809/node_modules/seroval-plugins/dist/web-CDQeyEaf.js
+var PROMISE_TO_ABORT_SIGNAL = (promise) => {
+	const controller = new AbortController();
+	const abort = controller.abort.bind(controller);
+	promise.then(abort, abort);
+	return controller;
+};
+function resolveAbortSignalResult(resolve) {
+	resolve(this.reason);
+}
+function resolveAbortSignal(resolve) {
+	this.addEventListener("abort", resolveAbortSignalResult.bind(this, resolve), { once: true });
+}
+function abortSignalToPromise(signal) {
+	return new Promise(resolveAbortSignal.bind(signal));
+}
+var ABORT_CONTROLLER = {};
+var AbortSignalPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/AbortSignal",
+	extends: [/* @__PURE__ */ createPlugin({
+		tag: "seroval-plugins/web/AbortControllerFactoryPlugin",
+		test(value) {
+			return value === ABORT_CONTROLLER;
+		},
+		parse: {
+			sync() {
+				return ABORT_CONTROLLER;
+			},
+			async async() {
+				return await Promise.resolve(ABORT_CONTROLLER);
+			},
+			stream() {
+				return ABORT_CONTROLLER;
+			}
+		},
+		serialize() {
+			return PROMISE_TO_ABORT_SIGNAL.toString();
+		},
+		deserialize() {
+			throw new Error("seroval-plugins/web/AbortControllerFactoryPlugin cannot be deserialized directly.");
+		}
+	})],
+	test(value) {
+		if (typeof AbortSignal === "undefined") return false;
+		return value instanceof AbortSignal;
+	},
+	parse: {
+		sync(value, ctx) {
+			if (value.aborted) return { reason: ctx.parse(value.reason) };
+			return {};
+		},
+		async async(value, ctx) {
+			if (value.aborted) return { reason: await ctx.parse(value.reason) };
+			const result = await abortSignalToPromise(value);
+			return { reason: await ctx.parse(result) };
+		},
+		stream(value, ctx) {
+			if (value.aborted) return { reason: ctx.parse(value.reason) };
+			const promise = abortSignalToPromise(value);
+			return {
+				factory: ctx.parse(ABORT_CONTROLLER),
+				controller: ctx.parse(promise)
+			};
+		}
+	},
+	serialize(node, ctx) {
+		if (node.reason) return "AbortSignal.abort(" + ctx.serialize(node.reason) + ")";
+		if (node.controller && node.factory) return "(" + ctx.serialize(node.factory) + ")(" + ctx.serialize(node.controller) + ").signal";
+		return "(new AbortController).signal";
+	},
+	deserialize(node, ctx) {
+		if (node.reason) return AbortSignal.abort(ctx.deserialize(node.reason));
+		if (node.controller) {
+			const controller = ctx.deserialize(node.controller);
+			if (!(controller instanceof Promise)) throw new Error("Expected a Promise source.");
+			return PROMISE_TO_ABORT_SIGNAL(controller).signal;
+		}
+		return new AbortController().signal;
+	}
+});
+function expectString(value) {
+	if (typeof value !== "string") throw new Error("Expected a string.");
+	return value;
+}
+function expectArrayBuffer(value) {
+	if (!(value instanceof ArrayBuffer)) throw new Error("Expected an ArrayBuffer.");
+	return value;
+}
+function createCustomEventOptions(current) {
+	return {
+		detail: current.detail,
+		bubbles: current.bubbles,
+		cancelable: current.cancelable,
+		composed: current.composed
+	};
+}
+var CustomEventPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/CustomEvent",
+	test(value) {
+		if (typeof CustomEvent === "undefined") return false;
+		return value instanceof CustomEvent;
+	},
+	parse: {
+		sync(value, ctx) {
+			return {
+				type: ctx.parse(value.type),
+				options: ctx.parse(createCustomEventOptions(value))
+			};
+		},
+		async async(value, ctx) {
+			return {
+				type: await ctx.parse(value.type),
+				options: await ctx.parse(createCustomEventOptions(value))
+			};
+		},
+		stream(value, ctx) {
+			return {
+				type: ctx.parse(value.type),
+				options: ctx.parse(createCustomEventOptions(value))
+			};
+		}
+	},
+	serialize(node, ctx) {
+		return "new CustomEvent(" + ctx.serialize(node.type) + "," + ctx.serialize(node.options) + ")";
+	},
+	deserialize(node, ctx) {
+		return new CustomEvent(expectString(ctx.deserialize(node.type)), ctx.deserialize(node.options));
+	}
+});
+var DOMExceptionPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/DOMException",
+	test(value) {
+		if (typeof DOMException === "undefined") return false;
+		return value instanceof DOMException;
+	},
+	parse: {
+		sync(value, ctx) {
+			return {
+				name: ctx.parse(value.name),
+				message: ctx.parse(value.message)
+			};
+		},
+		async async(value, ctx) {
+			return {
+				name: await ctx.parse(value.name),
+				message: await ctx.parse(value.message)
+			};
+		},
+		stream(value, ctx) {
+			return {
+				name: ctx.parse(value.name),
+				message: ctx.parse(value.message)
+			};
+		}
+	},
+	serialize(node, ctx) {
+		return "new DOMException(" + ctx.serialize(node.message) + "," + ctx.serialize(node.name) + ")";
+	},
+	deserialize(node, ctx) {
+		return new DOMException(expectString(ctx.deserialize(node.message)), expectString(ctx.deserialize(node.name)));
+	}
+});
+function createEventOptions(current) {
+	return {
+		bubbles: current.bubbles,
+		cancelable: current.cancelable,
+		composed: current.composed
+	};
+}
+var EventPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/Event",
+	test(value) {
+		if (typeof Event === "undefined") return false;
+		return value instanceof Event;
+	},
+	parse: {
+		sync(value, ctx) {
+			return {
+				type: ctx.parse(value.type),
+				options: ctx.parse(createEventOptions(value))
+			};
+		},
+		async async(value, ctx) {
+			return {
+				type: await ctx.parse(value.type),
+				options: await ctx.parse(createEventOptions(value))
+			};
+		},
+		stream(value, ctx) {
+			return {
+				type: ctx.parse(value.type),
+				options: ctx.parse(createEventOptions(value))
+			};
+		}
+	},
+	serialize(node, ctx) {
+		return "new Event(" + ctx.serialize(node.type) + "," + ctx.serialize(node.options) + ")";
+	},
+	deserialize(node, ctx) {
+		return new Event(expectString(ctx.deserialize(node.type)), ctx.deserialize(node.options));
+	}
+});
+var FilePlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/File",
+	test(value) {
+		if (typeof File === "undefined") return false;
+		return value instanceof File;
+	},
+	parse: { async async(value, ctx) {
+		return {
+			name: await ctx.parse(value.name),
+			options: await ctx.parse({
+				type: value.type,
+				lastModified: value.lastModified
+			}),
+			buffer: await ctx.parse(await value.arrayBuffer())
+		};
+	} },
+	serialize(node, ctx) {
+		return "new File([" + ctx.serialize(node.buffer) + "]," + ctx.serialize(node.name) + "," + ctx.serialize(node.options) + ")";
+	},
+	deserialize(node, ctx) {
+		return new File([expectArrayBuffer(ctx.deserialize(node.buffer))], expectString(ctx.deserialize(node.name)), ctx.deserialize(node.options));
+	}
+});
+function convertFormData(instance) {
+	const items = [];
+	instance.forEach((value, key) => {
+		items.push([key, value]);
+	});
+	return items;
+}
+var FORM_DATA_FACTORY = {};
+var FORM_DATA_FACTORY_CONSTRUCTOR = (e, f = new FormData(), i = 0, s = e.length, t) => {
+	for (; i < s; i++) {
+		t = e[i];
+		f.append(t[0], t[1]);
+	}
+	return f;
+};
+var FormDataPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/FormData",
+	extends: [FilePlugin, /* @__PURE__ */ createPlugin({
+		tag: "seroval-plugins/web/FormDataFactory",
+		test(value) {
+			return value === FORM_DATA_FACTORY;
+		},
+		parse: {
+			sync() {
+				return FORM_DATA_FACTORY;
+			},
+			async async() {
+				return await Promise.resolve(FORM_DATA_FACTORY);
+			},
+			stream() {
+				return FORM_DATA_FACTORY;
+			}
+		},
+		serialize() {
+			return FORM_DATA_FACTORY_CONSTRUCTOR.toString();
+		},
+		deserialize() {
+			return FORM_DATA_FACTORY;
+		}
+	})],
+	test(value) {
+		if (typeof FormData === "undefined") return false;
+		return value instanceof FormData;
+	},
+	parse: {
+		sync(value, ctx) {
+			return {
+				factory: ctx.parse(FORM_DATA_FACTORY),
+				entries: ctx.parse(convertFormData(value))
+			};
+		},
+		async async(value, ctx) {
+			return {
+				factory: await ctx.parse(FORM_DATA_FACTORY),
+				entries: await ctx.parse(convertFormData(value))
+			};
+		},
+		stream(value, ctx) {
+			return {
+				factory: ctx.parse(FORM_DATA_FACTORY),
+				entries: ctx.parse(convertFormData(value))
+			};
+		}
+	},
+	serialize(node, ctx) {
+		return "(" + ctx.serialize(node.factory) + ")(" + ctx.serialize(node.entries) + ")";
+	},
+	deserialize(node, ctx) {
+		return FORM_DATA_FACTORY_CONSTRUCTOR(ctx.deserialize(node.entries));
+	}
+});
+function convertHeaders(instance) {
+	const items = [];
+	instance.forEach((value, key) => {
+		items.push([key, value]);
+	});
+	return items;
+}
+var HeadersPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/Headers",
+	test(value) {
+		if (typeof Headers === "undefined") return false;
+		return value instanceof Headers;
+	},
+	parse: {
+		sync(value, ctx) {
+			return { value: ctx.parse(convertHeaders(value)) };
+		},
+		async async(value, ctx) {
+			return { value: await ctx.parse(convertHeaders(value)) };
+		},
+		stream(value, ctx) {
+			return { value: ctx.parse(convertHeaders(value)) };
+		}
+	},
+	serialize(node, ctx) {
+		return "new Headers(" + ctx.serialize(node.value) + ")";
+	},
+	deserialize(node, ctx) {
+		return new Headers(ctx.deserialize(node.value));
+	}
+});
+var READABLE_STREAM_FACTORY = {};
+var READABLE_STREAM_FACTORY_CONSTRUCTOR = (stream) => new ReadableStream({ start(controller) {
+	stream.on({
+		next(value) {
+			try {
+				controller.enqueue(value);
+			} catch (_error) {}
+		},
+		throw(value) {
+			controller.error(value);
+		},
+		return() {
+			try {
+				controller.close();
+			} catch (_error) {}
+		}
+	});
+} });
+var ReadableStreamFactoryPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/ReadableStreamFactory",
+	test(value) {
+		return value === READABLE_STREAM_FACTORY;
+	},
+	parse: {
+		sync() {
+			return READABLE_STREAM_FACTORY;
+		},
+		async async() {
+			return await Promise.resolve(READABLE_STREAM_FACTORY);
+		},
+		stream() {
+			return READABLE_STREAM_FACTORY;
+		}
+	},
+	serialize() {
+		return READABLE_STREAM_FACTORY_CONSTRUCTOR.toString();
+	},
+	deserialize() {
+		return READABLE_STREAM_FACTORY;
+	}
+});
+async function drainStream(stream, reader) {
+	try {
+		while (true) {
+			const result = await reader.read();
+			if (result.done) {
+				stream.return(result.value);
+				reader.releaseLock();
+				break;
+			}
+			stream.next(result.value);
+		}
+	} catch (error) {
+		reader.releaseLock();
+		stream.throw(error);
+	}
+}
+function cleanupStream(reader) {
+	reader.cancel().catch(() => {});
+	reader.releaseLock();
+}
+function toStream(value) {
+	const stream = createStream();
+	const reader = value.getReader();
+	const cleanup = cleanupStream.bind(null, reader);
+	drainStream(stream, reader).catch(cleanup);
+	return [stream, cleanup];
+}
+var ReadableStreamPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval/plugins/web/ReadableStream",
+	extends: [ReadableStreamFactoryPlugin],
+	test(value) {
+		if (typeof ReadableStream === "undefined") return false;
+		return value instanceof ReadableStream;
+	},
+	parse: {
+		sync(_value, ctx) {
+			return {
+				factory: ctx.parse(READABLE_STREAM_FACTORY),
+				stream: ctx.parse(createStream())
+			};
+		},
+		async async(value, ctx) {
+			return {
+				factory: await ctx.parse(READABLE_STREAM_FACTORY),
+				stream: await ctx.parse(toStream(value)[0])
+			};
+		},
+		stream(value, ctx) {
+			const [stream, cleanup] = toStream(value);
+			ctx.addCleanup(cleanup);
+			return {
+				factory: ctx.parse(READABLE_STREAM_FACTORY),
+				stream: ctx.parse(stream)
+			};
+		}
+	},
+	serialize(node, ctx) {
+		return "(" + ctx.serialize(node.factory) + ")(" + ctx.serialize(node.stream) + ")";
+	},
+	deserialize(node, ctx) {
+		const stream = ctx.deserialize(node.stream);
+		if (!stream || typeof stream !== "object" || !isStream(stream)) throw new Error("Expected a stream source.");
+		return READABLE_STREAM_FACTORY_CONSTRUCTOR(stream);
+	}
+});
+function createRequestOptions(current, body) {
+	return {
+		body,
+		cache: current.cache,
+		credentials: current.credentials,
+		headers: current.headers,
+		integrity: current.integrity,
+		keepalive: current.keepalive,
+		method: current.method,
+		mode: current.mode,
+		redirect: current.redirect,
+		referrer: current.referrer,
+		referrerPolicy: current.referrerPolicy
+	};
+}
+var RequestPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/Request",
+	extends: [ReadableStreamPlugin, HeadersPlugin],
+	test(value) {
+		if (typeof Request === "undefined") return false;
+		return value instanceof Request;
+	},
+	parse: {
+		async async(value, ctx) {
+			return {
+				url: await ctx.parse(value.url),
+				options: await ctx.parse(createRequestOptions(value, value.body && !value.bodyUsed ? await value.clone().arrayBuffer() : null))
+			};
+		},
+		stream(value, ctx) {
+			return {
+				url: ctx.parse(value.url),
+				options: ctx.parse(createRequestOptions(value, value.body && !value.bodyUsed ? value.clone().body : null))
+			};
+		}
+	},
+	serialize(node, ctx) {
+		return "new Request(" + ctx.serialize(node.url) + "," + ctx.serialize(node.options) + ")";
+	},
+	deserialize(node, ctx) {
+		return new Request(expectString(ctx.deserialize(node.url)), ctx.deserialize(node.options));
+	}
+});
+function createResponseOptions(current) {
+	return {
+		headers: current.headers,
+		status: current.status,
+		statusText: current.statusText
+	};
+}
+var ResponsePlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/Response",
+	extends: [ReadableStreamPlugin, HeadersPlugin],
+	test(value) {
+		if (typeof Response === "undefined") return false;
+		return value instanceof Response;
+	},
+	parse: {
+		async async(value, ctx) {
+			return {
+				body: await ctx.parse(value.body && !value.bodyUsed ? await value.clone().arrayBuffer() : null),
+				options: await ctx.parse(createResponseOptions(value))
+			};
+		},
+		stream(value, ctx) {
+			return {
+				body: ctx.parse(value.body && !value.bodyUsed ? value.clone().body : null),
+				options: ctx.parse(createResponseOptions(value))
+			};
+		}
+	},
+	serialize(node, ctx) {
+		return "new Response(" + ctx.serialize(node.body) + "," + ctx.serialize(node.options) + ")";
+	},
+	deserialize(node, ctx) {
+		return new Response(ctx.deserialize(node.body), ctx.deserialize(node.options));
+	}
+});
+var URLPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/URL",
+	test(value) {
+		if (typeof URL === "undefined") return false;
+		return value instanceof URL;
+	},
+	parse: {
+		sync(value, ctx) {
+			return { value: ctx.parse(value.href) };
+		},
+		async async(value, ctx) {
+			return { value: await ctx.parse(value.href) };
+		},
+		stream(value, ctx) {
+			return { value: ctx.parse(value.href) };
+		}
+	},
+	serialize(node, ctx) {
+		return "new URL(" + ctx.serialize(node.value) + ")";
+	},
+	deserialize(node, ctx) {
+		return new URL(expectString(ctx.deserialize(node.value)));
+	}
+});
+var URLSearchParamsPlugin = /* @__PURE__ */ createPlugin({
+	tag: "seroval-plugins/web/URLSearchParams",
+	test(value) {
+		if (typeof URLSearchParams === "undefined") return false;
+		return value instanceof URLSearchParams;
+	},
+	parse: {
+		sync(value, ctx) {
+			return { value: ctx.parse(value.toString()) };
+		},
+		async async(value, ctx) {
+			return { value: await ctx.parse(value.toString()) };
+		},
+		stream(value, ctx) {
+			return { value: ctx.parse(value.toString()) };
+		}
+	},
+	serialize(node, ctx) {
+		return "new URLSearchParams(" + ctx.serialize(node.value) + ")";
+	},
+	deserialize(node, ctx) {
+		return new URLSearchParams(expectString(ctx.deserialize(node.value)));
+	}
+});
+var ES2017FLAG = Feature.AggregateError | Feature.BigIntTypedArray;
+var GLOBAL_IDENTIFIER = "_$HY.r";
+function createSerializer({ onData, onDone, scopeId, onError, plugins: customPlugins }) {
+	const defaultPlugins = [
+		AbortSignalPlugin,
+		CustomEventPlugin,
+		DOMExceptionPlugin,
+		EventPlugin,
+		FormDataPlugin,
+		HeadersPlugin,
+		ReadableStreamPlugin,
+		RequestPlugin,
+		ResponsePlugin,
+		URLSearchParamsPlugin,
+		URLPlugin
+	];
+	return new Serializer({
+		scopeId,
+		plugins: customPlugins ? [...customPlugins, ...defaultPlugins] : defaultPlugins,
+		globalIdentifier: GLOBAL_IDENTIFIER,
+		disabledFeatures: ES2017FLAG,
+		onData,
+		onDone,
+		onError
+	});
+}
+function getLocalHeaderScript(id) {
+	return getCrossReferenceHeader(id) + ";";
+}
+function renderToString(code, options = {}) {
+	const { renderId } = options;
+	let scripts = "";
+	const serializer = createSerializer({
+		scopeId: renderId,
+		plugins: options.plugins,
+		onData(script) {
+			if (!scripts) scripts = getLocalHeaderScript(renderId);
+			scripts += script + ";";
+		},
+		onError: options.onError
+	});
+	sharedConfig.context = {
+		id: renderId || "",
+		count: 0,
+		suspense: {},
+		lazy: {},
+		assets: [],
+		nonce: options.nonce,
+		serialize(id, p) {
+			!sharedConfig.context.noHydrate && serializer.write(id, p);
+		},
+		roots: 0,
+		nextRoot() {
+			return this.renderId + "i-" + this.roots++;
+		}
+	};
+	let html = createRoot((d) => {
+		setTimeout(d);
+		return resolveSSRNode(escape(code()));
+	});
+	sharedConfig.context.noHydrate = true;
+	serializer.close();
+	html = injectAssets(sharedConfig.context.assets, html);
+	if (scripts.length) html = injectScripts(html, scripts, options.nonce);
+	return html;
+}
+function ssr(t, ...nodes) {
+	if (nodes.length) {
+		let result = "";
+		for (let i = 0; i < nodes.length; i++) {
+			result += t[i];
+			const node = nodes[i];
+			if (node !== void 0) result += resolveSSRNode(node);
+		}
+		t = result + t[nodes.length];
+	}
+	return { t };
+}
+function ssrAttribute(key, value, isBoolean) {
+	return isBoolean ? value ? " " + key : "" : value != null ? \` \${key}="\${value}"\` : "";
+}
+function ssrHydrationKey() {
+	const hk = getHydrationKey();
+	return hk ? \` data-hk="\${hk}"\` : "";
+}
+function escape(s, attr) {
+	const t = typeof s;
+	if (t !== "string") {
+		if (!attr && t === "function") return escape(s());
+		if (!attr && Array.isArray(s)) {
+			s = s.slice();
+			for (let i = 0; i < s.length; i++) s[i] = escape(s[i]);
+			return s;
+		}
+		if (attr) {
+			if (t === "boolean") return String(s);
+			if (s == null || t === "number") return s;
+			return escape(String(s), attr);
+		}
+		return s;
+	}
+	const delim = attr ? "\\"" : "<";
+	const escDelim = attr ? "&quot;" : "&lt;";
+	let iDelim = s.indexOf(delim);
+	let iAmp = s.indexOf("&");
+	if (iDelim < 0 && iAmp < 0) return s;
+	let left = 0, out = "";
+	while (iDelim >= 0 && iAmp >= 0) if (iDelim < iAmp) {
+		if (left < iDelim) out += s.substring(left, iDelim);
+		out += escDelim;
+		left = iDelim + 1;
+		iDelim = s.indexOf(delim, left);
+	} else {
+		if (left < iAmp) out += s.substring(left, iAmp);
+		out += "&amp;";
+		left = iAmp + 1;
+		iAmp = s.indexOf("&", left);
+	}
+	if (iDelim >= 0) do {
+		if (left < iDelim) out += s.substring(left, iDelim);
+		out += escDelim;
+		left = iDelim + 1;
+		iDelim = s.indexOf(delim, left);
+	} while (iDelim >= 0);
+	else while (iAmp >= 0) {
+		if (left < iAmp) out += s.substring(left, iAmp);
+		out += "&amp;";
+		left = iAmp + 1;
+		iAmp = s.indexOf("&", left);
+	}
+	return left < s.length ? out + s.substring(left) : out;
+}
+function resolveSSRNode(node, top) {
+	const t = typeof node;
+	if (t === "string") return node;
+	if (node == null || t === "boolean") return "";
+	if (Array.isArray(node)) {
+		let prev = {};
+		let mapped = "";
+		for (let i = 0, len = node.length; i < len; i++) {
+			if (!top && typeof prev !== "object" && typeof node[i] !== "object") mapped += \`<!--!$-->\`;
+			mapped += resolveSSRNode(prev = node[i]);
+		}
+		return mapped;
+	}
+	if (t === "object") return node.t;
+	if (t === "function") return resolveSSRNode(node());
+	return String(node);
+}
+function getHydrationKey() {
+	const hydrate = sharedConfig.context;
+	return hydrate && !hydrate.noHydrate && sharedConfig.getNextContextId();
+}
+function injectAssets(assets, html) {
+	if (!assets || !assets.length) return html;
+	let out = "";
+	for (let i = 0, len = assets.length; i < len; i++) out += assets[i]();
+	const index = html.indexOf("</head>");
+	if (index === -1) return html;
+	return html.slice(0, index) + out + html.slice(index);
+}
+function injectScripts(html, scripts, nonce) {
+	const tag = \`<script\${nonce ? \` nonce="\${nonce}"\` : ""}>\${scripts}<\\/script>\`;
+	const index = html.indexOf("<!--xs-->");
+	if (index > -1) return html.slice(0, index) + tag + html.slice(index);
+	return html + tag;
+}
+// themes/default/home.tsx
+var _tmpl$$5 = [
+	"<main",
+	" class=\\"site\\"><header class=\\"site-header\\"><div class=\\"container\\"><h1>",
+	"</h1><p>",
+	"</p></div></header><section class=\\"hero\\"><div class=\\"hero-content\\"><h1>Welcome to <!--$-->",
+	"<!--/--></h1><p class=\\"hero-subtitle\\">",
+	"</p><a href=\\"/blog\\" class=\\"btn btn-primary\\">Read the Blog</a></div></section><section class=\\"about-preview\\"><div class=\\"container\\"><div class=\\"about-content\\"><h2>About This Site</h2><p>This is the default OkCMS theme, built with Solid SSR.</p><a href=\\"/about\\" class=\\"btn btn-secondary\\">Learn More</a></div></div></section><section class=\\"posts\\"><div class=\\"container\\"><header class=\\"section-header\\"><h2>Latest Posts</h2></header><div class=\\"posts-grid\\">",
+	"</div></div></section></main>"
+];
+var _tmpl$2$4 = [
+	"<article",
+	" class=\\"post-card\\"><div class=\\"post-card__content\\"><div class=\\"post-card__header\\"><time class=\\"post-card__date\\">",
+	"</time></div><h2 class=\\"post-card__title\\"><a",
+	">",
+	"</a></h2><!--$-->",
+	"<!--/--><a",
+	" class=\\"btn btn-outline\\">Read More</a></div></article>"
+];
+var _tmpl$3$2 = [
+	"<p",
+	" class=\\"post-card__excerpt\\">",
+	"</p>"
+];
+function itemUrl$1(item) {
+	return typeof item.url === "string" && item.url ? item.url : \`/\${String(item.slug ?? "")}\`;
+}
+function itemDate$1(item) {
+	const value = item.publishedAt ?? item.published_at;
+	return typeof value === "string" || value instanceof Date ? String(value) : void 0;
+}
+function formatDate$2(value, timezone, language) {
+	return new Intl.DateTimeFormat(language || "en", {
+		dateStyle: "medium",
+		timeZone: timezone || "UTC"
+	}).format(new Date(value));
+}
+function Home(props) {
+	const site = props.site;
+	const items = props.items;
+	return ssr(_tmpl$$5, ssrHydrationKey(), escape(site.title), escape(site.description), escape(site.title), escape(site.description || "A modern CMS built with Solid and TypeScript."), escape(createComponent(For, {
+		each: items,
+		children: (item) => ssr(_tmpl$2$4, ssrHydrationKey(), itemDate$1(item) ? escape(formatDate$2(itemDate$1(item), site.timezone, site.language)) : "", ssrAttribute("href", escape(itemUrl$1(item), true), false), escape(String(item.title ?? "")), item.excerpt ? ssr(_tmpl$3$2, ssrHydrationKey(), escape(String(item.excerpt))) : escape(null), ssrAttribute("href", escape(itemUrl$1(item), true), false))
+	})));
+}
+// themes/default/index.tsx
+var _tmpl$$4 = [
+	"<main",
+	" class=\\"site page\\"><header class=\\"page-header\\"><div class=\\"container\\"><h1>",
+	"</h1><!--$-->",
+	"<!--/--></div></header><div class=\\"page-content\\"><div class=\\"container\\"><div class=\\"entry-content\\">",
+	"</div></div></div></main>"
+];
+var _tmpl$2$3 = [
+	"<p",
+	" class=\\"page-excerpt\\">",
+	"</p>"
+];
+function Index(props) {
+	const page = props.page;
+	const content = props.content;
+	return ssr(_tmpl$$4, ssrHydrationKey(), escape(page.title), page.excerpt && ssr(_tmpl$2$3, ssrHydrationKey(), escape(page.excerpt)), String(content.html ?? ""));
+}
+// themes/default/single.tsx
+var _tmpl$$3 = [
+	"<article",
+	" class=\\"site single post-single\\"><div class=\\"container\\"><header class=\\"post-header\\"><h1 class=\\"post-title\\">",
+	"</h1><div class=\\"post-meta\\"><time class=\\"post-date\\">",
+	"</time></div></header><div class=\\"post-body\\">",
+	"</div><footer class=\\"post-footer\\"><nav class=\\"post-nav\\" aria-label=\\"Post navigation\\"><!--$-->",
+	"<!--/--><!--$-->",
+	"<!--/--></nav></footer></div></article>"
+];
+var _tmpl$2$2 = [
+	"<a",
+	" class=\\"post-nav__prev\\"><span class=\\"post-nav__label\\">Previous</span><span class=\\"post-nav__title\\">",
+	"</span></a>"
+];
+var _tmpl$3$1 = [
+	"<a",
+	" class=\\"post-nav__next\\"><span class=\\"post-nav__label\\">Next</span><span class=\\"post-nav__title\\">",
+	"</span></a>"
+];
+function relatedUrl(item) {
+	return typeof item.url === "string" && item.url ? item.url : \`/\${String(item.slug ?? "")}\`;
+}
+function formatDate$1(value, timezone, language) {
+	return new Intl.DateTimeFormat(language || "en", {
+		dateStyle: "medium",
+		timeZone: timezone || "UTC"
+	}).format(new Date(value));
+}
+function Single(props) {
+	const page = props.page;
+	const site = props.site;
+	const content = props.content;
+	return ssr(_tmpl$$3, ssrHydrationKey(), escape(page.title), page.publishedAt ? escape(formatDate$1(page.publishedAt, site.timezone, site.language)) : "", String(content.html ?? ""), page.previous && ssr(_tmpl$2$2, ssrHydrationKey() + ssrAttribute("href", escape(relatedUrl(page.previous), true), false), escape(String(page.previous.title))), page.next && ssr(_tmpl$3$1, ssrHydrationKey() + ssrAttribute("href", escape(relatedUrl(page.next), true), false), escape(String(page.next.title))));
+}
+// themes/default/page.tsx
+var _tmpl$$2 = [
+	"<main",
+	" class=\\"site page\\"><header class=\\"page-header\\"><div class=\\"container\\"><h1>",
+	"</h1><!--$-->",
+	"<!--/--></div></header><div class=\\"page-content\\"><div class=\\"container\\"><div class=\\"entry-content\\">",
+	"</div></div></div></main>"
+];
+var _tmpl$2$1 = [
+	"<p",
+	" class=\\"page-excerpt\\">",
+	"</p>"
+];
+function Page(props) {
+	const page = props.page;
+	const content = props.content;
+	return ssr(_tmpl$$2, ssrHydrationKey(), escape(page.title), page.excerpt && ssr(_tmpl$2$1, ssrHydrationKey(), escape(page.excerpt)), String(content.html ?? ""));
+}
+// themes/default/archive.tsx
+var _tmpl$$1 = [
+	"<main",
+	" class=\\"site archive\\"><header class=\\"archive-header\\"><div class=\\"container\\"><h1 class=\\"archive-title\\">",
+	"</h1><!--$-->",
+	"<!--/--></div></header><div class=\\"container\\"><section class=\\"posts\\"><div class=\\"posts-grid\\">",
+	"</div></section></div></main>"
+];
+var _tmpl$2 = [
+	"<p",
+	" class=\\"archive-description\\">",
+	"</p>"
+];
+var _tmpl$3 = [
+	"<article",
+	" class=\\"post-card\\"><div class=\\"post-card__content\\"><div class=\\"post-card__header\\"><time class=\\"post-card__date\\">",
+	"</time></div><h2 class=\\"post-card__title\\"><a",
+	">",
+	"</a></h2><!--$-->",
+	"<!--/--><a",
+	" class=\\"btn btn-outline\\">Read More</a></div></article>"
+];
+var _tmpl$4 = [
+	"<p",
+	" class=\\"post-card__excerpt\\">",
+	"</p>"
+];
+function itemUrl(item) {
+	return typeof item.url === "string" && item.url ? item.url : \`/\${String(item.slug ?? "")}\`;
+}
+function itemDate(item) {
+	const value = item.publishedAt ?? item.published_at;
+	return typeof value === "string" || value instanceof Date ? String(value) : void 0;
+}
+function formatDate(value, timezone, language) {
+	return new Intl.DateTimeFormat(language || "en", {
+		dateStyle: "medium",
+		timeZone: timezone || "UTC"
+	}).format(new Date(value));
+}
+function Archive(props) {
+	const page = props.page;
+	const site = props.site;
+	const items = props.items;
+	return ssr(_tmpl$$1, ssrHydrationKey(), escape(page.title), page.excerpt && ssr(_tmpl$2, ssrHydrationKey(), escape(page.excerpt)), escape(createComponent(For, {
+		each: items,
+		children: (item) => ssr(_tmpl$3, ssrHydrationKey(), itemDate(item) ? escape(formatDate(itemDate(item), site.timezone, site.language)) : "", ssrAttribute("href", escape(itemUrl(item), true), false), escape(String(item.title ?? "")), item.excerpt ? ssr(_tmpl$4, ssrHydrationKey(), escape(String(item.excerpt))) : escape(null), ssrAttribute("href", escape(itemUrl(item), true), false))
+	})));
+}
+// themes/default/404.tsx
+var _tmpl$ = ["<main", " class=\\"site error-404\\"><h1>404</h1><h2>Page Not Found</h2><p>Sorry, we couldn't find the page you're looking for.</p><a href=\\"/\\" class=\\"btn btn-primary\\">Go Home</a></main>"];
+function NotFound() {
+	return ssr(_tmpl$, ssrHydrationKey());
+}
+// themes/default/src/entry-server.tsx
+var templates = {
+	"home": Home,
+	"index": Index,
+	"single": Single,
+	"page": Page,
+	"archive": Archive,
+	"404": NotFound
+};
+var templateKeys = Object.keys(templates);
+function render(key, data, _ctx, _sdk) {
+	const Component = templates[key] ?? templates["404"];
+	return { html: renderToString(() => createComponent(Component, data)) };
+}
+export { render, templateKeys };
+`,
+  "dist/.versions/sha256_d6cc4e5e275dd3bbd14f18cacdf7b660a77708e31c32fd2eab7aa653cc9d0de1/theme.css": `/**
+ * Tema Default do OkCMS — Design System CSS
+ * Engine: css | Isolation: manual
+ * Source: src/theme.css → dist/theme.css
+ */
+
+/* ==========================================================================
+   CSS Custom Properties (Design Tokens)
+   ========================================================================== */
+
+[data-theme="default"]{
+  /* Colors - Light theme */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-light: #dbeafe;
+  --color-primary-contrast: #ffffff;
+
+  --color-success: #16a34a;
+  --color-success-hover: #15803d;
+  --color-success-light: #dcfce7;
+
+  --color-warning: #f59e0b;
+  --color-warning-hover: #d97706;
+  --color-warning-light: #fef3c7;
+
+  --color-error: #dc2626;
+  --color-error-hover: #b91c1c;
+  --color-error-light: #fee2e2;
+
+  --color-ink: #111827;
+  --color-ink-muted: #6b7280;
+  --color-ink-subtle: #9ca3af;
+
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f9fafb;
+  --color-surface-hover: #f3f4f6;
+
+  --color-border: #e5e7eb;
+  --color-border-strong: #d1d5db;
+
+  --color-focus: #2563eb;
+  --color-focus-ring: rgba(37, 99, 235, 0.4);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.5rem;     /* 24px */
+  --text-3xl: 1.875rem;   /* 30px */
+  --text-4xl: 2.25rem;    /* 36px */
+
+  --leading-tight: 1.1;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+
+  /* Spacing */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+
+  /* Border Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+
+  /* Container */
+  --container-max: 1200px;
+  --container-padding: var(--space-4);
+
+  /* Header height */
+  --header-height: 72px;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  [data-theme="default"]{
+    --color-primary: #3b82f6;
+    --color-primary-hover: #60a5fa;
+    --color-primary-light: #1e3a5f;
+
+    --color-success: #22c55e;
+    --color-success-light: #14532d;
+
+    --color-warning: #fbbf24;
+    --color-warning-light: #422006;
+
+    --color-error: #ef4444;
+    --color-error-light: #7f1d1d;
+
+    --color-ink: #f9fafb;
+    --color-ink-muted: #9ca3af;
+    --color-ink-subtle: #6b7280;
+
+    --color-surface: #111827;
+    --color-surface-elevated: #1f2937;
+    --color-surface-hover: #374151;
+
+    --color-border: #374151;
+    --color-border-strong: #4b5563;
+
+    --color-focus: #3b82f6;
+    --color-focus-ring: rgba(59, 130, 246, 0.4);
+  }
+}
+
+/* ==========================================================================
+   Reset & Base
+   ========================================================================== */
+
+[data-theme="default"] *, [data-theme="default"] *::before, [data-theme="default"] *::after{
+  box-sizing: border-box;
+}
+
+[data-theme="default"]{
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-theme="default"] html{
+  scroll-behavior: smooth;
+}
+
+[data-theme="default"] body{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   Typography
+   ========================================================================== */
+
+[data-theme="default"] h1, [data-theme="default"] h2, [data-theme="default"] h3, [data-theme="default"] h4, [data-theme="default"] h5, [data-theme="default"] h6{
+  margin: 0 0 var(--space-4);
+  line-height: var(--leading-tight);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+[data-theme="default"] h1{ font-size: var(--text-4xl); }
+[data-theme="default"] h2{ font-size: var(--text-3xl); }
+[data-theme="default"] h3{ font-size: var(--text-2xl); }
+[data-theme="default"] h4{ font-size: var(--text-xl); }
+[data-theme="default"] h5{ font-size: var(--text-lg); }
+[data-theme="default"] h6{ font-size: var(--text-base); }
+
+[data-theme="default"] p{
+  margin: 0 0 var(--space-4);
+  line-height: var(--leading-relaxed);
+}
+
+[data-theme="default"] a{
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+[data-theme="default"] a:hover{
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+[data-theme="default"] strong{ font-weight: 600; }
+[data-theme="default"] em{ font-style: italic; }
+
+[data-theme="default"] code{
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-surface-hover);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+}
+
+[data-theme="default"] pre{
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  margin: var(--space-4) 0;
+}
+
+[data-theme="default"] pre code{
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+[data-theme="default"] blockquote{
+  margin: var(--space-6) 0;
+  padding: var(--space-4) var(--space-6);
+  border-left: 4px solid var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-ink);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+[data-theme="default"] ul, [data-theme="default"] ol{
+  margin: var(--space-4) 0;
+  padding-left: var(--space-6);
+}
+
+[data-theme="default"] li{ margin: var(--space-2) 0; }
+
+[data-theme="default"] hr{
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: var(--space-8) 0;
+}
+
+/* ==========================================================================
+   Layout Utilities
+   ========================================================================== */
+
+[data-theme="default"] .container{
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+[data-theme="default"] .btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+[data-theme="default"] .btn:disabled{
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+[data-theme="default"] .btn-primary{
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+[data-theme="default"] .btn-primary:hover:not(:disabled){
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: var(--color-primary-contrast);
+  text-decoration: none;
+}
+
+[data-theme="default"] .btn-secondary{
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-ink);
+}
+
+[data-theme="default"] .btn-secondary:hover:not(:disabled){
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+  text-decoration: none;
+}
+
+[data-theme="default"] .btn-outline{
+  background: transparent;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+[data-theme="default"] .btn-outline:hover:not(:disabled){
+  background: var(--color-primary-light);
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Forms
+   ========================================================================== */
+
+[data-theme="default"] .form-group{
+  margin-bottom: var(--space-4);
+}
+
+[data-theme="default"] label{
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+[data-theme="default"] input[type="text"], [data-theme="default"] input[type="email"], [data-theme="default"] input[type="url"], [data-theme="default"] input[type="password"], [data-theme="default"] input[type="search"], [data-theme="default"] textarea, [data-theme="default"] select{
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base);
+  font-family: inherit;
+  line-height: var(--leading-normal);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+[data-theme="default"] input:focus, [data-theme="default"] textarea:focus, [data-theme="default"] select:focus{
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+[data-theme="default"] textarea{
+  min-height: 120px;
+  resize: vertical;
+}
+
+[data-theme="default"] .form-row{
+  display: grid;
+  gap: var(--space-4);
+}
+
+[data-theme="default"] .form-row.two-cols{
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* ==========================================================================
+   Site Header / Navigation
+   ========================================================================== */
+
+[data-theme="default"] .site-header{
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+[data-theme="default"] .nav{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+[data-theme="default"] .site-brand{
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+[data-theme="default"] .site-brand:hover{
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+[data-theme="default"] .nav-menu{
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-theme="default"] .nav-menu a{
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  padding: var(--space-1) 0;
+  transition: color var(--transition-fast);
+}
+
+[data-theme="default"] .nav-menu a:hover{
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Hero Section
+   ========================================================================== */
+
+[data-theme="default"] .hero{
+  padding: var(--space-16) 0;
+  text-align: center;
+  background: linear-gradient(180deg, var(--color-surface-elevated) 0%, var(--color-surface) 100%);
+}
+
+[data-theme="default"] .hero-content{
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+[data-theme="default"] .hero h1{
+  font-size: clamp(var(--text-3xl), 5vw, var(--text-4xl));
+  margin-bottom: var(--space-4);
+}
+
+[data-theme="default"] .hero-subtitle{
+  font-size: var(--text-xl);
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-8);
+}
+
+[data-theme="default"] .hero .btn{
+  font-size: var(--text-base);
+  padding: var(--space-3) var(--space-8);
+}
+
+/* ==========================================================================
+   Sections
+   ========================================================================== */
+
+[data-theme="default"] section{
+  padding: var(--space-12) 0;
+}
+
+[data-theme="default"] .container{
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+[data-theme="default"] .section-header{
+  text-align: center;
+  margin-bottom: var(--space-10);
+}
+
+[data-theme="default"] .section-header h2{
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-2);
+}
+
+/* ==========================================================================
+   About Preview
+   ========================================================================== */
+
+[data-theme="default"] .about-preview{
+  background: var(--color-surface-elevated);
+}
+
+[data-theme="default"] .about-content{
+  max-width: 720px;
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+[data-theme="default"] .about-content h2{
+  text-align: center;
+}
+
+/* ==========================================================================
+   Posts Grid / Cards
+   ========================================================================== */
+
+[data-theme="default"] .posts-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-6);
+}
+
+[data-theme="default"] .post-card{
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: box-shadow var(--transition-normal), border-color var(--transition-fast);
+}
+
+[data-theme="default"] .post-card:hover{
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-border-strong);
+}
+
+[data-theme="default"] .post-card__image{
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+[data-theme="default"] .post-card__image img{
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  transition: transform var(--transition-normal);
+}
+
+[data-theme="default"] .post-card:hover .post-card__image img{
+  transform: scale(1.05);
+}
+
+[data-theme="default"] .post-card__content{
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: var(--space-5);
+}
+
+[data-theme="default"] .post-card__header{
+  margin-bottom: var(--space-2);
+}
+
+[data-theme="default"] .post-card__date{
+  display: inline-block;
+  font-size: var(--text-xs);
+  color: var(--color-ink-subtle);
+}
+
+[data-theme="default"] .post-card__title{
+  font-size: var(--text-lg);
+  margin: var(--space-2) 0;
+  line-height: var(--leading-tight);
+}
+
+[data-theme="default"] .post-card__title a{
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+[data-theme="default"] .post-card__title a:hover{
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+[data-theme="default"] .post-card__excerpt{
+  flex: 1;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  line-height: var(--leading-relaxed);
+  margin-bottom: var(--space-4);
+}
+
+[data-theme="default"] .post-card .btn{
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* ==========================================================================
+   Single Post
+   ========================================================================== */
+
+[data-theme="default"] .post-single{
+  padding: var(--space-12) 0 var(--space-16);
+}
+
+[data-theme="default"] .post-header{
+  margin-bottom: var(--space-8);
+}
+
+[data-theme="default"] .post-title{
+  font-size: clamp(var(--text-3xl), 4vw, var(--text-4xl));
+  margin-bottom: var(--space-3);
+}
+
+[data-theme="default"] .post-meta{
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+[data-theme="default"] .post-date{
+  font-weight: 500;
+}
+
+[data-theme="default"] .post-body{
+  max-width: 800px;
+  margin: 0 auto var(--space-12);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+}
+
+[data-theme="default"] .post-body p{
+  margin-bottom: var(--space-5);
+}
+
+[data-theme="default"] .post-body h2{
+  font-size: var(--text-2xl);
+  margin-top: var(--space-10);
+  margin-bottom: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+[data-theme="default"] .post-body h3{
+  font-size: var(--text-xl);
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-3);
+}
+
+[data-theme="default"] .post-body ul, [data-theme="default"] .post-body ol{
+  margin: var(--space-4) 0;
+  padding-left: var(--space-6);
+}
+
+[data-theme="default"] .post-body blockquote{
+  margin: var(--space-6) 0;
+  padding: var(--space-4) var(--space-6);
+  border-left: 4px solid var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-ink);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+[data-theme="default"] .post-footer{
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+[data-theme="default"] .post-nav{
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+[data-theme="default"] .post-nav__prev, [data-theme="default"] .post-nav__next{
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+[data-theme="default"] .post-nav__prev:hover, [data-theme="default"] .post-nav__next:hover{
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  text-decoration: none;
+}
+
+[data-theme="default"] .post-nav__label{
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-subtle);
+}
+
+[data-theme="default"] .post-nav__title{
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+/* ==========================================================================
+   Page (Generic)
+   ========================================================================== */
+
+[data-theme="default"] .page-header{
+  padding: var(--space-12) 0 var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+[data-theme="default"] .page-header h1{
+  font-size: clamp(var(--text-3xl), 4vw, var(--text-4xl));
+  margin-bottom: var(--space-3);
+}
+
+[data-theme="default"] .page-excerpt{
+  font-size: var(--text-lg);
+  color: var(--color-ink-muted);
+  max-width: 720px;
+}
+
+[data-theme="default"] .page-content{
+  padding: var(--space-10) 0 var(--space-16);
+}
+
+[data-theme="default"] .entry-content h2{
+  font-size: var(--text-2xl);
+  margin-top: var(--space-10);
+  margin-bottom: var(--space-4);
+}
+
+[data-theme="default"] .entry-content h3{
+  font-size: var(--text-xl);
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-3);
+}
+
+[data-theme="default"] .entry-content p{
+  margin-bottom: var(--space-5);
+}
+
+/* ==========================================================================
+   Archive / Blog Listing
+   ========================================================================== */
+
+[data-theme="default"] .archive{
+  padding: var(--space-12) 0 var(--space-16);
+}
+
+[data-theme="default"] .archive-header{
+  text-align: center;
+  margin-bottom: var(--space-10);
+}
+
+[data-theme="default"] .archive-title{
+  font-size: clamp(var(--text-3xl), 4vw, var(--text-4xl));
+  margin-bottom: var(--space-3);
+}
+
+[data-theme="default"] .archive-description{
+  font-size: var(--text-lg);
+  color: var(--color-ink-muted);
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   Pagination
+   ========================================================================== */
+
+[data-theme="default"] .pagination{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-10);
+  flex-wrap: wrap;
+}
+
+[data-theme="default"] .pagination a, [data-theme="default"] .pagination span{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 var(--space-3);
+  font-weight: 500;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+[data-theme="default"] .pagination a:hover{
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+[data-theme="default"] .pagination .current{
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+/* ==========================================================================
+   Contact Section
+   ========================================================================== */
+
+[data-theme="default"] .contact{
+  background: var(--color-surface-elevated);
+}
+
+[data-theme="default"] .contact h2{
+  text-align: center;
+  margin-bottom: var(--space-2);
+}
+
+[data-theme="default"] .contact-intro{
+  text-align: center;
+  color: var(--color-ink-muted);
+  max-width: 720px;
+  margin: 0 auto var(--space-8);
+}
+
+[data-theme="default"] .contact-form{
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+[data-theme="default"] .contact-form .form-group{
+  margin-bottom: var(--space-5);
+}
+
+/* ==========================================================================
+   Site Footer
+   ========================================================================== */
+
+[data-theme="default"] .site-footer{
+  margin-top: auto;
+  padding: var(--space-10) 0;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+[data-theme="default"] .site-footer .container{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  text-align: center;
+}
+
+[data-theme="default"] .footer-nav{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-theme="default"] .footer-nav a{
+  color: var(--color-ink-subtle);
+  font-size: var(--text-sm);
+}
+
+[data-theme="default"] .footer-nav a:hover{
+  color: var(--color-primary);
+}
+
+[data-theme="default"] .copyright{
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-subtle);
+}
+
+/* ==========================================================================
+   Error 404
+   ========================================================================== */
+
+[data-theme="default"] .error-404{
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-16) var(--container-padding);
+}
+
+[data-theme="default"] .error-404 h1{
+  font-size: clamp(6rem, 15vw, 12rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-primary);
+  margin-bottom: var(--space-4);
+}
+
+[data-theme="default"] .error-404 h2{
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-4);
+}
+
+[data-theme="default"] .error-404 p{
+  font-size: var(--text-lg);
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-8);
+}
+
+/* ==========================================================================
+   Utility Classes
+   ========================================================================== */
+
+[data-theme="default"] .sr-only{
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-theme="default"] .text-center{ text-align: center; }
+[data-theme="default"] .text-left{ text-align: left; }
+[data-theme="default"] .text-right{ text-align: right; }
+
+[data-theme="default"] .mt-0{ margin-top: 0; }
+[data-theme="default"] .mb-0{ margin-bottom: 0; }
+
+[data-theme="default"] .hidden{ display: none !important; }
+[data-theme="default"] .invisible{ visibility: hidden; }
+
+[data-theme="default"] .pagination{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+[data-theme="default"] .pagination a{
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  [data-theme="default"] .nav-menu{
+    display: none; /* Could be replaced with mobile menu toggle */
+  }
+
+  [data-theme="default"] .posts-grid{
+    grid-template-columns: 1fr;
+  }
+
+  [data-theme="default"] .form-row.two-cols{
+    grid-template-columns: 1fr;
+  }
+
+  [data-theme="default"] .post-nav{
+    flex-direction: column;
+  }
+}
+
+/* ==========================================================================
+   Print
+   ========================================================================== */
+
+@media print {
+  [data-theme="default"] .site-header, [data-theme="default"] .site-footer, [data-theme="default"] .btn, [data-theme="default"] .post-nav, [data-theme="default"] .pagination{
+    display: none !important;
+  }
+
+  [data-theme="default"] .post-body{
+    max-width: 100%;
+  }
+
+  [data-theme="default"] a{
+    text-decoration: underline;
+    color: var(--color-ink);
+  }
+}
+`,
+  "dist/theme-build.json": `{
+  "schemaVersion": 2,
+  "engine": "solid",
+  "apiVersion": 2,
+  "buildId": "sha256:d6cc4e5e275dd3bbd14f18cacdf7b660a77708e31c32fd2eab7aa653cc9d0de1",
+  "builtAt": "2026-12-04T20:21:50.460Z",
+  "entry": "dist/.versions/sha256_d6cc4e5e275dd3bbd14f18cacdf7b660a77708e31c32fd2eab7aa653cc9d0de1/server/entry.js",
+  "templates": [
+    "404",
+    "home",
+    "index",
+    "single",
+    "page",
+    "archive"
+  ],
+  "client": {
+    "main": "dist/.versions/sha256_d6cc4e5e275dd3bbd14f18cacdf7b660a77708e31c32fd2eab7aa653cc9d0de1/client/entry.js"
+  },
+  "styles": [
+    "dist/.versions/sha256_d6cc4e5e275dd3bbd14f18cacdf7b660a77708e31c32fd2eab7aa653cc9d0de1/theme.css"
+  ],
+  "hydration": "islands"
+}
+`,
   "dist/theme.css": `/**
  * Tema Default do OkCMS — Design System CSS
  * Engine: css | Isolation: manual
