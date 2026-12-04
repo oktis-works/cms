@@ -12,11 +12,11 @@ This document defines strict operational rules and workflows that the AI Agent m
 * **Single version anchor:** the `version` in `packages/cms/package.json`. That package is the only publishable carrier of `CMS_VERSION`, so its version **is** the OkCMS version. There are no independent product and package numbers anymore.
 * **Root `package.json` mirrors the anchor:** the private `okcms` workspace carries the same number so the tag, README and release notes read from one value. It is derived — never edit it by hand.
 * **Derived anchors, never edited by hand:** `bun run sync-version --write` propagates the anchor to the root `package.json`, the `CMS_VERSION` constant in `packages/cms/src/sdk/validation/compatibility.ts`, the root `CMS_VERSION` file and the `README.md` / `README.pt-BR.md` titles. `bun run sync-version` (validate) must pass before every commit.
-* **`CMS_VERSION` is a generated compatibility alias:** plugins and themes declare `compatibility.okcms`, so the constant stays exported during the 3.0.x line, generated from the anchor. Its removal is scheduled for 3.1.0 together with the validation shim.
+* **`CMS_VERSION` is a generated compatibility alias:** plugins and themes declare `compatibility.okcms`, so the constant stays exported for the 3.x line, generated from the anchor — it is not a second number to maintain. Dropping the export would break plugins that import it, so the earliest place for that is a major.
 * **One bump, one number:** because the package version is the product version, a product bump **is** the package bump. There is no "major changeset for the carrier" rule: bump `packages/cms` with the semver type the change deserves, then run `bun run version-packages`.
 * **Numbering correction (3.0.1):** 3.0.0 shipped `@oktis-works/cms@4.0.0` while `CMS_VERSION` said `3.0.0`. 3.0.1 corrected it by publishing `@oktis-works/cms@3.0.1` and moving `latest` back to the 3.x line. Version `4.0.0` is **permanently consumed** (deprecated, never reusable): the next 4.x line starts at **4.0.1**.
 * **Release blocker — published anchor must match:** if the published `@oktis-works/cms` exports a `CMS_VERSION` different from its package version, the release is broken for npm consumers. Never edit a version on npm, never republish an existing version and never unpublish.
-* **`@oktis-works/validation` is a compatibility shim:** published in 3.0.0 (and 3.0.2 for the first tarball that ships `dist/`), deprecated in 3.0.1, removed in 3.1.0. It re-exports `@oktis-works/cms/sdk/validation`, declares `@oktis-works/cms` as a peer dependency and embeds no second `CMS_VERSION`.
+* **`@oktis-works/validation` was removed in 3.1.0:** the shim left the repository and the publish matrix; the last published version (`3.0.2`) stays installable and is deprecated. Imports must use `@oktis-works/cms/sdk/validation` (its former subpaths live under the same prefix).
 * **`create-okcms` package is NOT scoped:** The `create-okcms` package in `packages/create-okcms/` must remain WITHOUT the `@oktis-works/` scope. It must be published as `create-okcms` on npm, not `@oktis-works/create-okcms`. Do NOT add the `@oktis-works/` scope to this package. The test `packages/cms/src/cli/scaffold.test.ts` must allow packages without the `@oktis-works/` scope.
 
 ## 2.7 — Version conflict validation before release (npm registry check)
@@ -38,7 +38,7 @@ npm view <package-name> version
 
 **Example incident:** `@oktis-works/database` local version was `1.0.0`, npm already had `1.0.0` published. The publish skipped `1.0.0` silently, and consumers never received the code fix. A patch bump to `1.0.1` was required to actually publish the changes.
 
-**This check applies to ALL packages being bumped**, which from 3.0.x are 3 packages (`@oktis-works/cms`, `create-okcms`, validation shim) and 2 from 3.1.0 (`@oktis-works/cms`, `create-okcms`). Retired packages are excluded from bumps.
+**This check applies to ALL packages being bumped**, which from 3.1.0 are 2 packages (`@oktis-works/cms`, `create-okcms`). Retired packages — including the removed validation shim — are excluded from bumps.
 
 **Exception — the cms version correction:** `@oktis-works/cms@4.0.0` is published but the unified line continues at `3.0.1`. For that package only, a local version **lower** than `npm view @oktis-works/cms version` is intentional while the 4.0.0 stub is deprecated; confirm the 3.x tarball exists and that `latest` points at it before treating it as an error.
 
@@ -121,7 +121,7 @@ never provide the command on its own.
   needs context (packages shipped, incident, rollback), put it in the changeset body so it lands
   in the changelog.
 * **npm cannot answer this:** `npm view <package>@<version>` only checks package versions
-  (`@oktis-works/cms`, `@oktis-works/validation`, ...), which are independent from the product
+  (`@oktis-works/cms`, `create-okcms`, ...), which are independent from the product
   version — a 404 does not prove the product version is free.
 * **Verification:** `packages/cms/CHANGELOG.md` must contain a `## <root package.json version>`
   heading before pushing the release branch. `check-changelog-and-changeset` enforces the
@@ -144,7 +144,7 @@ Before preparing or recommending a push to GitHub, evaluate if the updates trigg
 1. Checkout the `main` branch (merge ref)
 2. `prepare-publish.mjs --tag` — rewrites `workspace:*` → `^version` (npm doesn't understand workspace protocol)
 3. `bun install --frozen-lockfile` + `bun run build`
-4. `npm publish --provenance` (OIDC Trusted Publishing — no NPM token) for every non-private package in `. + packages/cms + packages/create-okcms + packages/validation`, idempotent (skips versions already in registry)
+4. `npm publish --provenance` (OIDC Trusted Publishing — no NPM token) for every non-private package in `. + packages/cms + packages/create-okcms`, idempotent (skips versions already in registry)
 5. Final verification: expected version vs `npm view` latest for each package
 
 Merge of a PR to `main` triggers publish automatically — **no manual tag needed**; just merge a PR to `main` with the bumped version. The test gate remains the PR CI (`pull_request`), which branch protection requires before merge.
@@ -425,7 +425,7 @@ bun run lint
 * **Single process topology:** One Node 22 process by default serves API + web + admin + jobs. Worker mode (`--worker` / `okcms worker`) for horizontal scale.
 * **Module boundaries are folders:** `packages/cms/src/server/modules/*` own their domain; cross-module calls via `service.ts`.
 * **Dependency direction:** `sdk` → `server modules` → `db` → `config`; `admin (SPA)` → HTTP API only; `cli` → `server modules` + `sdk`.
-* **Deprecation policy:** 16 artifacts retired in 3.0.0; `@oktis-works/validation` shim deprecated in 3.0.1, removed from repo/matrix in 3.1.0; never `npm unpublish`; `@oktis-works/cms` and `create-okcms` are the only permanent publishables.
+* **Deprecation policy:** 16 artifacts retired in 3.0.0; `@oktis-works/validation` shim deprecated in 3.0.1 and removed from the repo/matrix in 3.1.0 (last published `3.0.2`); never `npm unpublish`; `@oktis-works/cms` and `create-okcms` are the only permanent publishables.
 * **Solid-only themes:** `render.engine` must be `solid`; React themes fail with `THEME_ENGINE_UNSUPPORTED`.
 * **Redis optional:** cache/rate-limit fall back to in-process; multi-instance must enable Redis.
 * **pg-boss jobs:** replaces BullMQ; handlers keep same payloads.

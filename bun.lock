@@ -28,7 +28,7 @@
     },
     "packages/cms": {
       "name": "@oktis-works/cms",
-      "version": "4.0.0",
+      "version": "3.0.1",
       "dependencies": {
         "@aws-sdk/client-s3": "3.700.0",
         "@clack/prompts": "^1.8.1",
@@ -85,19 +85,12 @@
     },
     "packages/create-okcms": {
       "name": "create-okcms",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "bin": {
         "create-okcms": "./dist/index.js",
         "okcms": "./dist/index.js",
       },
       "dependencies": {
-        "@oktis-works/cms": "^4.0.0",
-      },
-    },
-    "packages/validation": {
-      "name": "@oktis-works/validation",
-      "version": "3.0.1",
-      "peerDependencies": {
         "@oktis-works/cms": "^3.0.0",
       },
     },
@@ -452,7 +445,7 @@
 
     "@oktis-works/types": ["@oktis-works/types@1.0.3", "", { "dependencies": { "@oktis-works/validation": "^1.0.2" } }, "sha512-UuaFObUZe5MfBlSJKMNT2eNZgiqhuhcoFiLpajeKfDBMKsFQSGi1XdsttcMB5z8IIXc/ul5ppuURH0PDfrG9hA=="],
 
-    "@oktis-works/validation": ["@oktis-works/validation@workspace:packages/validation"],
+    "@oktis-works/validation": ["@oktis-works/validation@1.0.15", "", { "dependencies": { "semver": "7" } }, "sha512-c2pKgAvLYEVAPrxxrdB1S0lRESiNXmUBX5LL/KOLp8oNxZU07aDHFx9YaEEOtrJzma4ARqfmDSBVMgHyELCsRw=="],
 
     "@oktis-works/wp-migrate": ["@oktis-works/wp-migrate@workspace:tools/wp-migrate"],
 
@@ -1541,10 +1534,6 @@
     "@oktis-works/cms/@types/ioredis": ["@types/ioredis@5.0.0", "", { "dependencies": { "ioredis": "*" } }, "sha512-zJbJ3FVE17CNl5KXzdeSPtdltc4tMT3TzC6fxQS0sQngkbFZ6h+0uTafsRqu+eSLIugf6Yb0Ea0SUuRr42Nk9g=="],
 
     "@oktis-works/cms/vitest": ["vitest@5.1.2", "", { "dependencies": { "@types/chai": "^5.2.2", "@vitest/mocker": "5.1.2", "chai": "^6.3.0", "es-module-lexer": "^2.3.2", "expect-type": "^1.4.0", "magic-string": "^1.4.5", "obug": "^3.0.0", "picomatch": "^4.0.7", "std-env": "^4.3.0", "tinybench": "^6.2.3", "tinyexec": "^1.3.1", "tinyglobby": "^0.2.17", "why-is-node-running": "3.2.1" }, "peerDependencies": { "@edge-runtime/vm": "*", "@opentelemetry/api": "^1.9.0", "@types/node": "^22.0.0 || >=24.0.0", "@vitest/browser-playwright": "5.1.2", "@vitest/browser-preview": "5.1.2", "@vitest/browser-webdriverio": "^5.0.0-beta.5 || >=5.0.0", "@vitest/coverage-istanbul": "5.1.2", "@vitest/coverage-v8": "5.1.2", "@vitest/ui": "5.1.2", "happy-dom": "*", "jsdom": "*", "vite": "^6.4.0 || ^7.0.0 || ^8.0.0" }, "optionalPeers": ["@edge-runtime/vm", "@opentelemetry/api", "@types/node", "@vitest/browser-playwright", "@vitest/browser-preview", "@vitest/browser-webdriverio", "@vitest/coverage-istanbul", "@vitest/coverage-v8", "@vitest/ui", "happy-dom", "jsdom"], "bin": { "vitest": "./vitest.mjs" } }, "sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw=="],
-
-    "@oktis-works/theme-sdk/@oktis-works/validation": ["@oktis-works/validation@1.0.15", "", { "dependencies": { "semver": "7" } }, "sha512-c2pKgAvLYEVAPrxxrdB1S0lRESiNXmUBX5LL/KOLp8oNxZU07aDHFx9YaEEOtrJzma4ARqfmDSBVMgHyELCsRw=="],
-
-    "@oktis-works/types/@oktis-works/validation": ["@oktis-works/validation@1.0.15", "", { "dependencies": { "semver": "7" } }, "sha512-c2pKgAvLYEVAPrxxrdB1S0lRESiNXmUBX5LL/KOLp8oNxZU07aDHFx9YaEEOtrJzma4ARqfmDSBVMgHyELCsRw=="],
 
     "@oktis-works/wp-migrate/@types/node": ["@types/node@20.19.43", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA=="],
 

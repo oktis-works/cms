@@ -429,9 +429,9 @@ plugins/meu-plugin/
 
 ## 6. Permissões Necessárias
 
-Catálogo centralizado em `@oktis-works/validation` (`PLUGIN_PERMISSIONS`) —
+Catálogo centralizado em `@oktis-works/cms/sdk/validation` (`PLUGIN_PERMISSIONS`) —
 mesmo catálogo que governa instalação, sync e política do sandbox; o
-`@oktis-works/plugin-sdk` expõe as constantes nomeadas (`PERMISSIONS`). Permissões
+`@oktis-works/cms/sdk/plugin` expõe as constantes nomeadas (`PERMISSIONS`). Permissões
 desconhecadas são **rejeitadas na instalação** (validação em modo strict).
 
 | Permissão | Uso |

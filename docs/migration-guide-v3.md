@@ -31,7 +31,7 @@ This guide covers migrating from OkCMS v2.x to v3.0.0.
 ```bash
 @oktis-works/cms      # Main package (all server, SDK, CLI, admin)
 create-okcms          # Project scaffolder (unscoped, owns `okcms` binary)
-@oktis-works/validation  # Compatibility shim (deprecated in 3.0.1, removed in 3.1.0)
+# @oktis-works/validation — shim removed in 3.1.0 (see below)
 ```
 
 ### 2. Import Updates
@@ -106,7 +106,7 @@ REDIS_URL=redis://localhost:6379
 ### 1. Update Dependencies
 
 ```bash
-# Remove all @oktis-works/* packages except cms and validation
+# Remove all @oktis-works/* packages except @oktis-works/cms
 npm uninstall @oktis-works/admin @oktis-works/api @oktis-works/api-client \
   @oktis-works/auth @oktis-works/config @oktis-works/core \
   @oktis-works/database @oktis-works/plugin-runtime @oktis-works/plugin-sdk \
@@ -190,15 +190,16 @@ They remain installable but will not be updated. Migrate to `@oktis-works/cms`.
 ### @oktis-works/validation Shim
 
 - **3.0.0:** Published as compatibility shim (re-exports `@oktis-works/cms/sdk/validation`)
-- **3.0.1:** Deprecated via `npm deprecate`
-- **3.1.0:** Removed from repository and publish matrix
+- **3.0.2:** First shim tarball that ships `dist/` (3.0.1 was published without it)
+- **3.1.0:** Removed from the repository and the publish matrix
 
-```bash
-# Still works in 3.0.0
-import { validate } from '@oktis-works/validation';
-// or
+```ts
+// Required from 3.1.0 onwards
 import { validate } from '@oktis-works/cms/sdk/validation';
 ```
+
+The last published shim (`3.0.2`) stays installable on npm and is deprecated;
+nothing is unpublished.
 
 ## Verification Checklist
 
