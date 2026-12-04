@@ -2,32 +2,26 @@
 /**
  * scripts/sync-version.mjs
  *
- * SINCRONIZADOR DE CMS_VERSION — fonte única: âncora de versão de PRODUTO.
+ * SINGLE VERSION ANCHOR: `package.json#version` of `packages/cms`.
  *
- * A versão do produto é o `version` do package.json da raiz (workspace
- * PRIVADO `okcms`, nunca publicado no npm — logo livre para carregar a
- * semântica de produto). É ela que:
- *   - vira `CMS_VERSION` (packages/validation/src/compatibility.ts), a versão
- *     contra a qual plugins/temas são validados (`compatibility.okcms`) e que
- *     o scaffold grava nos manifestos;
- *   - deve ser igual à tag do release (`vX.Y.Z` — validado no prepare-publish).
+ * `@oktis-works/cms` is the only publishable that carries CMS_VERSION, so its
+ * package version is the CMS/product version. Every other anchor is derived
+ * from it here:
+ *   1. root `package.json#version` (private `okcms` workspace, never published
+ *      — it mirrors the product version so the README, the tag and the release
+ *      notes all read from one number);
+ *   2. `CMS_VERSION` in `packages/cms/src/sdk/validation/compatibility.ts`
+ *      (generated literal, exported for plugins/themes during the 3.0.x line
+ *      and removed in 3.1.0 with the validation shim);
+ *   3. the root `CMS_VERSION` file (human/deploy reference);
+ *   4. `README.md` and `README.pt-BR.md` titles (`# OkCMS vX.Y.Z`).
  *
- * Os pacotes do monorepo são INDEPENDENTES (changesets): `@oktis-works/validation`
- * segue a sua própria numeração de biblioteca — ela NÃO é a versão do produto
- * (anti-padrão: versão de produto dentro de uma lib publicada).
+ * `create-okcms` is NOT derived from this anchor: it is an unscoped wrapper on
+ * its own 1.x line and never follows the product version.
  *
- * Propaga a âncora de produto para as três âncoras derivadas:
- *   1. `CMS_VERSION` em packages/validation/src/compatibility.ts;
- *   2. arquivo CMS_VERSION na raiz (referência humana/deploy);
- *   3. README.md — substitui "OkCMS v2" por "OkCMS v{version}" no título.
- *
- * Uso:
- *   bun run sync-version            # valida e sai com 0 se tudo alinhado
- *   bun run sync-version --write    # reescreve âncoras dessincronizadas
- *
- * Bump de release: edite `version` no package.json da raiz (ex.: 0.12.0) e
- * rode `bun run sync-version --write` — ou apenas `bun run version-packages`,
- * que já roda este script no fim.
+ * Usage:
+ *   bun run sync-version            # validate, exit 1 on divergence
+ *   bun run sync-version --write    # rewrite every derived anchor
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -41,119 +35,125 @@ const write = args.includes('--write');
 const errors = [];
 const writes = [];
 
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const withTrailingNewline = (value) => (value.endsWith('\n') ? value : `${value}\n`);
+
 // ---------------------------------------------------------------------------
-// fonte da verdade: âncora de versão de produto (package.json da raiz)
+// single anchor: packages/cms/package.json
 // ---------------------------------------------------------------------------
-const rootPath = join(ROOT, 'package.json');
-const rootPkg = JSON.parse(readFileSync(rootPath, 'utf8'));
-const version = rootPkg.version;
-if (!SEMVER.test(String(version))) {
-  console.error(`✗ âncora de produto (package.json da raiz): version "${version}" não é semver X.Y.Z`);
+const cmsPkgPath = join(ROOT, 'packages', 'cms', 'package.json');
+if (!existsSync(cmsPkgPath)) {
+  console.error(`✗ version anchor not found: ${cmsPkgPath}`);
+  process.exit(1);
+}
+const version = String(readJson(cmsPkgPath).version ?? '');
+if (!SEMVER.test(version)) {
+  console.error(`✗ packages/cms/package.json: version "${version}" is not semver X.Y.Z`);
   process.exit(1);
 }
 
 // ---------------------------------------------------------------------------
-// 1. CMS_VERSION em packages/cms/src/sdk/validation/compatibility.ts === âncora de produto
+// 1. root package.json mirrors the anchor
 // ---------------------------------------------------------------------------
-const compatPath = join(ROOT, 'packages', 'cms', 'src', 'sdk', 'validation', 'compatibility.ts');
-if (existsSync(compatPath)) {
-  const content = readFileSync(compatPath, 'utf8');
-  const match = content.match(/CMS_VERSION\s*=\s*'([^']+)'/);
-  if (!match) {
-    errors.push('CMS_VERSION não encontrado em packages/cms/src/sdk/validation/compatibility.ts');
-  } else if (match[1] !== version) {
+{
+  const rootPath = join(ROOT, 'package.json');
+  const rootPkg = readJson(rootPath);
+  if (String(rootPkg.version) !== version) {
+    const previous = String(rootPkg.version);
     if (write) {
-      const updated = content.replace(/CMS_VERSION\s*=\s*'[^']+'/, `CMS_VERSION = '${version}'`);
-      writes.push({ path: compatPath, label: 'CMS_VERSION (cms/sdk/validation/compatibility.ts)', detail: `${match[1]} → ${version}` });
-      writeFileSync(compatPath, updated);
+      rootPkg.version = version;
+      writes.push({ label: 'package.json (root version)', detail: `${previous} → ${version}` });
+      writeFileSync(rootPath, `${JSON.stringify(rootPkg, null, 2)}\n`);
     } else {
-      errors.push(`CMS_VERSION (cms/sdk/validation/compatibility.ts): ${match[1]} (esperado ${version})`);
+      errors.push(`root package.json version: ${previous} (expected ${version})`);
     }
   }
-} else {
-  errors.push('packages/cms/src/sdk/validation/compatibility.ts não encontrado');
 }
 
 // ---------------------------------------------------------------------------
-// 2. arquivo CMS_VERSION na raiz === âncora de produto
+// 2. CMS_VERSION constant === anchor
 // ---------------------------------------------------------------------------
-const cmsVersionPath = join(ROOT, 'CMS_VERSION');
-if (existsSync(cmsVersionPath)) {
-  const current = readFileSync(cmsVersionPath, 'utf8').trim();
-  if (current !== String(version)) {
-    if (write) {
-      writes.push({ path: cmsVersionPath, label: 'CMS_VERSION (arquivo raiz)', detail: `${current} → ${version}` });
-      writeFileSync(cmsVersionPath, `${version}\n`);
-    } else {
-      errors.push(`arquivo CMS_VERSION (${current}) (esperado ${version})`);
+{
+  const compatPath = join(ROOT, 'packages', 'cms', 'src', 'sdk', 'validation', 'compatibility.ts');
+  if (existsSync(compatPath)) {
+    const content = readFileSync(compatPath, 'utf8');
+    const match = content.match(/CMS_VERSION\s*=\s*'([^']+)'/);
+    if (!match) {
+      errors.push('CMS_VERSION not found in packages/cms/src/sdk/validation/compatibility.ts');
+    } else if (match[1] !== version) {
+      if (write) {
+        const updated = content.replace(/CMS_VERSION\s*=\s*'[^']+'/, `CMS_VERSION = '${version}'`);
+        writes.push({ label: 'CMS_VERSION (cms/sdk/validation/compatibility.ts)', detail: `${match[1]} → ${version}` });
+        writeFileSync(compatPath, updated);
+      } else {
+        errors.push(`CMS_VERSION (cms/sdk/validation/compatibility.ts): ${match[1]} (expected ${version})`);
+      }
     }
+  } else {
+    errors.push('packages/cms/src/sdk/validation/compatibility.ts not found');
   }
-} else if (write) {
-  writes.push({ path: cmsVersionPath, label: 'CMS_VERSION (arquivo raiz)', detail: `criado ${version}` });
-  writeFileSync(cmsVersionPath, `${version}\n`);
-} else {
-  errors.push('arquivo CMS_VERSION não encontrado na raiz');
 }
 
 // ---------------------------------------------------------------------------
-// 3. README.md — título "OkCMS v2" → "OkCMS v{version}"
+// 3. root CMS_VERSION file === anchor
 // ---------------------------------------------------------------------------
-const readmePath = join(ROOT, 'README.md');
-if (existsSync(readmePath)) {
+{
+  const cmsVersionPath = join(ROOT, 'CMS_VERSION');
+  if (existsSync(cmsVersionPath)) {
+    const current = readFileSync(cmsVersionPath, 'utf8').trim();
+    if (current !== version) {
+      if (write) {
+        writes.push({ label: 'CMS_VERSION (root file)', detail: `${current} → ${version}` });
+        writeFileSync(cmsVersionPath, `${version}\n`);
+      } else {
+        errors.push(`CMS_VERSION file (${current}) (expected ${version})`);
+      }
+    }
+  } else if (write) {
+    writes.push({ label: 'CMS_VERSION (root file)', detail: `created ${version}` });
+    writeFileSync(cmsVersionPath, `${version}\n`);
+  } else {
+    errors.push('CMS_VERSION file not found at the repository root');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 4. README titles === anchor
+// ---------------------------------------------------------------------------
+for (const readme of ['README.md', 'README.pt-BR.md']) {
+  const readmePath = join(ROOT, readme);
+  if (!existsSync(readmePath)) continue;
   const content = readFileSync(readmePath, 'utf8');
-  // Match "# OkCMS vX.Y.Z" or "# OkCMS v2" at start of file
   const match = content.match(/^# OkCMS v([^\n]+)/m);
   if (!match) {
-    errors.push('README.md: título "# OkCMS v..." não encontrado');
+    errors.push(`${readme}: title "# OkCMS v..." not found`);
   } else if (match[1] !== version) {
     if (write) {
       const updated = content.replace(/^# OkCMS v[^\n]+/m, `# OkCMS v${version}`);
-      writes.push({ path: readmePath, label: 'README.md (título)', detail: `v${match[1]} → v${version}` });
-      writeFileSync(readmePath, updated);
+      writes.push({ label: `${readme} (title)`, detail: `v${match[1]} → v${version}` });
+      writeFileSync(readmePath, withTrailingNewline(updated));
     } else {
-      errors.push(`README.md título: v${match[1]} (esperado v${version})`);
-    }
-  }
-} else {
-  errors.push('README.md não encontrado na raiz');
-}
-
-// ---------------------------------------------------------------------------
-// 4. README.pt-BR.md — mesmo título (o arquivo existia com v1.0.4 congelado)
-// ---------------------------------------------------------------------------
-const readmePtPath = join(ROOT, 'README.pt-BR.md');
-if (existsSync(readmePtPath)) {
-  const content = readFileSync(readmePtPath, 'utf8');
-  const match = content.match(/^# OkCMS v([^\n]+)/m);
-  if (!match) {
-    errors.push('README.pt-BR.md: título "# OkCMS v..." não encontrado');
-  } else if (match[1] !== version) {
-    if (write) {
-      const updated = content.replace(/^# OkCMS v[^\n]+/m, `# OkCMS v${version}`);
-      writes.push({ path: readmePtPath, label: 'README.pt-BR.md (título)', detail: `v${match[1]} → v${version}` });
-      writeFileSync(readmePtPath, updated);
-    } else {
-      errors.push(`README.pt-BR.md título: v${match[1]} (esperado v${version})`);
+      errors.push(`${readme} title: v${match[1]} (expected v${version})`);
     }
   }
 }
 
 // ---------------------------------------------------------------------------
-// relatório
+// report
 // ---------------------------------------------------------------------------
 if (errors.length) {
   for (const e of errors) console.error(`✗ ${e}`);
   if (write) {
-    console.error(`\n✗ ${errors.length} divergência(s) NÃO corrigida(s) — revisar manualmente.`);
+    console.error(`\n✗ ${errors.length} divergence(s) could not be fixed — review manually.`);
   } else {
-    console.error(`\n✗ ${errors.length} divergência(s). Corrija com: bun run sync-version --write`);
+    console.error(`\n✗ ${errors.length} divergence(s). Fix with: bun run sync-version --write`);
   }
   process.exit(1);
 }
 
 if (write && writes.length) {
   for (const w of writes) console.log(`✎ ${w.label}: ${w.detail}`);
-  console.log(`\n✓ ${writes.length} arquivo(s) sincronizado(s) para a versão de produto ${version}`);
+  console.log(`\n✓ ${writes.length} file(s) synced to CMS version ${version}`);
 } else {
-  console.log(`✓ CMS_VERSION sincronizado — versão de produto ${version}`);
+  console.log(`✓ version anchors in sync — CMS version ${version} (packages/cms)`);
 }

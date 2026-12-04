@@ -4,16 +4,15 @@ This guide covers updating plugin imports from v2.x deep imports to v3.0.0 subpa
 
 ## Automated Codemod
 
-Run the provided codemod:
+Run the codemod shipped with this repository (from an OkCMS checkout). It is a dry run
+by default and rewrites imports and manifest dependency keys:
 
 ```bash
-npx @oktis-works/codemod-v3 /path/to/plugin
+node scripts/codemod-plugin-imports.mjs /path/to/plugin
+node scripts/codemod-plugin-imports.mjs /path/to/plugin --write
 ```
 
-Or for a specific plugin:
-```bash
-npx @oktis-works/codemod-v3 /path/to/plugin --package @my/plugin
-```
+There is no published `@oktis-works/codemod-v3` package; do not rely on `npx` for this step.
 
 ## Manual Import Mapping
 

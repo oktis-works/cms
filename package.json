@@ -1,6 +1,6 @@
 {
   "name": "okcms",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "license": "GPL-2.0-or-later",
   "description": "Hybrid, modular, API-first CMS",
@@ -21,7 +21,7 @@
   },
   "scripts": {
     "dev": "bun --cwd=packages/cms run dev",
-    "build": "bun --cwd=packages/cms run build",
+    "build": "bun --cwd=packages/cms run build && bun --cwd=packages/validation run build && bun --cwd=packages/create-okcms run build",
     "test": "vitest",
     "test:run": "vitest run",
     "lint": "oxlint .",

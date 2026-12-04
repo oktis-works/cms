@@ -1,5 +1,20 @@
 # @oktis-works/cms
 
+## 3.0.1
+
+### Patch Changes
+
+- Version numbering correction and shim packaging fix.
+
+  - `@oktis-works/cms` returns to the single 3.x version line: the package
+    version IS the CMS version, so `CMS_VERSION`, the root anchor and the
+    README title are one number again. `4.0.0` stays published and is
+    deprecated; the next 4.x release starts at `4.0.1`.
+  - The root build now compiles `packages/validation`, whose `build` script
+    pointed at a missing `tsconfig.build.json` — shim `3.0.1` was published
+    without `dist/`.
+  - `create-okcms` depends on `@oktis-works/cms ^3.0.0` instead of `^4.0.0`.
+
 ## 4.0.0
 
 ### Major Changes
