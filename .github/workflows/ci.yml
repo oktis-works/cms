@@ -208,6 +208,12 @@ jobs:
         with:
           node-version: '22'
 
+      # Same npm major as publish.yml. The bundled npm 10 does not implement
+      # the "cannot implicitly apply latest to a lower version" check, so the
+      # gate used to pass while the real publish failed (3.0.1 vs 4.0.0).
+      - name: npm >= 11.5.1 (same as publish.yml)
+        run: npm install -g npm@latest
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -230,9 +236,9 @@ jobs:
             [ "$private" = "true" ] && continue
             echo "→ DRY-RUN: $name@$version"
             if [ "$dir" = "." ]; then
-              npm publish --dry-run --access public --ignore-scripts 2>&1 | head -20
+              npm publish --dry-run --access public --ignore-scripts --tag latest 2>&1 | head -20
             else
-              (cd "$dir" && npm publish --dry-run --access public --ignore-scripts 2>&1 | head -20)
+              (cd "$dir" && npm publish --dry-run --access public --ignore-scripts --tag latest 2>&1 | head -20)
             fi
           done
 
@@ -250,5 +256,5 @@ jobs:
             private=$(node -p "require('./$pkg_path').private === true")
             [ "$private" = "true" ] && continue
             echo "→ DRY-RUN: $name@$version"
-            (cd "$dir" && npm publish --dry-run --access public --ignore-scripts 2>&1 | head -20)
+            (cd "$dir" && npm publish --dry-run --access public --ignore-scripts --tag latest 2>&1 | head -20)
           done
