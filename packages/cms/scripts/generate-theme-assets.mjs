@@ -50,19 +50,9 @@ function collect(dir) {
       if (entry.name === 'node_modules') {
         continue;
       }
-      // For dist directory, only include theme.css (the built stylesheet)
-      if (entry.name === 'dist') {
-        const distThemeCss = join(full, 'theme.css');
-        try {
-          const distStat = statSync(distThemeCss);
-          if (distStat.isFile()) {
-            out.push(distThemeCss);
-          }
-        } catch {
-          // dist/theme.css doesn't exist, skip
-        }
-        continue;
-      }
+      // The embedded fallback must match what the packager and the scaffolder
+      // copy: the whole `dist/` (build manifest + `.versions/<buildId>/`),
+      // otherwise a project created from the fallback cannot sync its theme.
       out.push(...collect(full));
     } else {
       out.push(full);

@@ -1,5 +1,17 @@
 # @oktis-works/cms
 
+## 3.1.2
+
+### Patch Changes
+
+- Ship the default theme's build artifact in scaffolded projects.
+  
+  `readThemeFiles`, `copy-theme-assets` and the embedded theme generator still
+  dropped everything under `themes/default/dist` except `theme.css`, so a fresh
+  `okcms init` produced a project whose first `db:migrate` failed with
+  `dist/theme-build.json is missing`. All three now carry the whole `dist/`
+  directory (`theme-build.json` and `.versions/<buildId>/`).
+
 ## 3.1.1
 
 ### Patch Changes

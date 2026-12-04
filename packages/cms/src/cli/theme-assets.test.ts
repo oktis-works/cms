@@ -28,14 +28,6 @@ function walkThemeFiles(dir: string): string[] {
       if (entry.name === 'node_modules') {
         continue;
       }
-      // For dist directory, only include theme.css (the built stylesheet)
-      if (entry.name === 'dist') {
-        const distThemeCss = join(full, 'theme.css');
-        if (existsSync(distThemeCss)) {
-          out.push(relative(THEME_DIR, distThemeCss).split(sep).join('/'));
-        }
-        continue;
-      }
       out.push(...walkThemeFiles(full));
     } else {
       out.push(relative(THEME_DIR, full).split(sep).join('/'));
