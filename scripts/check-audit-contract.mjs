@@ -15,7 +15,7 @@ assertCheck('migration metadata headers', migrationFiles.length > 0 && migration
   return /^-- @okcms .*domain=(core_schema|tenant_data|plugin_schema).*provider=postgres/m.test(source);
 }), `${migrationFiles.length} migration files checked`);
 
-const schema = readFileSync(join(root, 'packages/database/src/schema/schema.sql'), 'utf8');
+const schema = readFileSync(join(root, 'packages/cms/src/server/db/schema/schema.sql'), 'utf8');
 for (const table of ['core_schema_migrations', 'tenant_data_migrations', 'plugin_schema_migrations', 'schema_bootstrap']) {
   assertCheck(`schema table ${table}`, schema.includes(`CREATE TABLE IF NOT EXISTS ${table}`), 'canonical snapshot contains the table');
 }
