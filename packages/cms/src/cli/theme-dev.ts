@@ -5,11 +5,12 @@
 // runtime imports the new artifact by `buildId`, so no restart is required.
 // Production never watches: `okcms theme:build` / `okcms redeploy` build once.
 
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { loadProjectConfig } from './project-config.js';
 import { readThemeManifest } from './theme-build.js';
+import { readThemeBuild } from '@oktis-works/theme-runtime';
 
 export interface ThemeWatchersOptions {
   cwd?: string;
@@ -38,11 +39,25 @@ export async function startProjectThemeWatchers(
   const { watchTheme } = await import('./theme-builder/index.js');
 
   for (const name of entries) {
-    const manifest = readThemeManifest(join(themesDir, name, 'theme.json'));
+    const themeDir = join(themesDir, name);
+    const manifest = readThemeManifest(join(themeDir, 'theme.json'));
     const engine = manifest?.render?.engine;
     if (engine !== 'react' && engine !== 'solid') continue;
 
     log(`[theme:dev] watching ${name} (${engine})`);
+    
+    // Verify theme source files exist before starting watcher
+    const entrySource = manifest?.render?.entry ?? 'src/entry-server.tsx';
+    const styleSource = manifest?.stylesConfig?.entry ?? 'src/theme.css';
+    if (!existsSync(join(themeDir, entrySource))) {
+      log(`[theme:dev] ${name}: entry source not found: ${entrySource}`);
+      continue;
+    }
+    if (!existsSync(join(themeDir, styleSource))) {
+      log(`[theme:dev] ${name}: style source not found: ${styleSource}`);
+      continue;
+    }
+
     const stop = await watchTheme(
       { themesRoot: themesDir, themeName: name },
       (event) => {
@@ -58,6 +73,17 @@ export async function startProjectThemeWatchers(
       }
     );
     stops.push(stop);
+
+    // Verify initial build produced the expected assets
+    const build = readThemeBuild(themeDir);
+    if (!build) {
+      log(`[theme:dev] ${name}: WARNING - theme build manifest not found after initial build`);
+    } else {
+      const hasStyle = build.styles?.some((s) => existsSync(join(themeDir, s))) ?? false;
+      const hasEntry = build.entry && existsSync(join(themeDir, build.entry));
+      if (!hasStyle) log(`[theme:dev] ${name}: WARNING - theme styles not found in build output`);
+      if (!hasEntry) log(`[theme:dev] ${name}: WARNING - theme entry not found in build output`);
+    }
   }
 
   return () => {
