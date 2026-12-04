@@ -115,10 +115,15 @@ jobs:
               continue
             fi
             echo "→ publicando $name@$version"
+            # `--tag latest` is explicit on purpose: npm refuses to apply
+            # `latest` implicitly when the new version is LOWER than an
+            # already published one (3.0.1 vs the corrected 4.0.0 stub).
+            # Publishing the 3.x line is the intended result, so the tag is
+            # stated instead of inferred.
             if [ "$dir" = "." ]; then
-              npm publish --access public --provenance || npm publish --access public
+              npm publish --access public --provenance --tag latest || npm publish --access public --tag latest
             else
-              (cd "$dir" && npm publish --access public --provenance) || (cd "$dir" && npm publish --access public)
+              (cd "$dir" && npm publish --access public --provenance --tag latest) || (cd "$dir" && npm publish --access public --tag latest)
             fi
             # Sono curto para manter o token OIDC válido entre publishes
             sleep 3

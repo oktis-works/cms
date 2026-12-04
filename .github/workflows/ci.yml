@@ -208,6 +208,12 @@ jobs:
         with:
           node-version: '22'
 
+      # Same npm major as publish.yml. The bundled npm 10 does not implement
+      # the "cannot implicitly apply latest to a lower version" check, so the
+      # gate used to pass while the real publish failed (3.0.1 vs 4.0.0).
+      - name: npm >= 11.5.1 (same as publish.yml)
+        run: npm install -g npm@latest
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -217,10 +223,15 @@ jobs:
       - name: Prepare manifests (workspace:* → versão concreta)
         run: node scripts/prepare-publish.mjs --tag "v$(node -p "require('./package.json').version")"
 
-      - name: Dry-run npm publish (packages)
+      - name: Dry-run npm publish (root + packages)
         run: |
           set -euo pipefail
           shopt -s nullglob
+          # Root (private, skipped below) + every publishable package. Output is
+          # written to a file instead of being piped through `head`: closing the
+          # pipe early makes npm exit with EPIPE and `pipefail` turns a
+          # successful dry run into a red job. The old duplicated "packages
+          # only" step is folded in here — it covered a strict subset.
           for dir in . packages/*; do
             [ "$dir" = "." ] && pkg_path="package.json" || pkg_path="$dir/package.json"
             [ -f "$pkg_path" ] || continue
@@ -229,26 +240,11 @@ jobs:
             private=$(node -p "require('./$pkg_path').private === true")
             [ "$private" = "true" ] && continue
             echo "→ DRY-RUN: $name@$version"
+            log="/tmp/dry-run-${name//\//_}.log"
             if [ "$dir" = "." ]; then
-              npm publish --dry-run --access public --ignore-scripts 2>&1 | head -20
+              npm publish --dry-run --access public --ignore-scripts --tag latest > "$log" 2>&1 || { echo "✗ $name@$version"; cat "$log"; exit 1; }
             else
-              (cd "$dir" && npm publish --dry-run --access public --ignore-scripts 2>&1 | head -20)
+              (cd "$dir" && npm publish --dry-run --access public --ignore-scripts --tag latest) > "$log" 2>&1 || { echo "✗ $name@$version"; cat "$log"; exit 1; }
             fi
-          done
-
-      - name: Dry-run npm publish (packages only — apps removed in v3)
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          # Only packages/ directory exists in v3 (apps removed)
-          for dir in packages/*; do
-            [ -d "$dir" ] || continue
-            pkg_path="$dir/package.json"
-            [ -f "$pkg_path" ] || continue
-            name=$(node -p "require('./$pkg_path').name")
-            version=$(node -p "require('./$pkg_path').version")
-            private=$(node -p "require('./$pkg_path').private === true")
-            [ "$private" = "true" ] && continue
-            echo "→ DRY-RUN: $name@$version"
-            (cd "$dir" && npm publish --dry-run --access public --ignore-scripts 2>&1 | head -20)
+            grep -E "npm notice (name|version|total files)" "$log" || tail -n 3 "$log"
           done
