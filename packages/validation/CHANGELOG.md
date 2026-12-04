@@ -1,17 +1,15 @@
 # @oktis-works/validation
 
-## 3.1.0
+## 3.0.1
 
 ### Minor Changes
 
-- # Validation Shim Updates for v3.0.0
-  
-  ## Minor Changes (@oktis-works/validation)
+- # Validation Shim for v3.0.0
   
   - Convert to compatibility shim re-exporting `@oktis-works/cms/sdk/validation`
   - Add peer dependency on `@oktis-works/cms ^3.0.0`
   - Remove internal validation implementations (moved to @oktis-works/cms)
-  - Version stays frozen at 3.0.x line after 3.0.0
+  - Version frozen at 3.0.x line after 3.0.0
   - Deprecated in 3.0.1, removed in 3.1.0
 
 ## 3.0.1
@@ -19,7 +17,7 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @oktis-works/cms@4.0.0
+  - @oktis-works/cms@3.0.0
 
 ## 1.0.15
 
