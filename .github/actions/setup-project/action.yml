@@ -19,6 +19,14 @@ runs:
         # Node 22.17.1+ patched for CVE-2025-27210/27209
         node-version: '22.23'
 
+    # Same npm client as publish.yml. The npm bundled with Node 22 (10.x) lacks
+    # checks the release path relies on — notably refusing to apply `latest`
+    # implicitly to a lower version — so CI rehearsed a publish that production
+    # rejected. Every job installs the same major from one place.
+    - name: npm >= 11.5.1 (same client as publish.yml)
+      shell: bash
+      run: npm install -g npm@latest
+
     - uses: actions/cache@v4
       with:
         path: ~/.bun/install/cache
