@@ -53,25 +53,25 @@ if (!SEMVER.test(String(version))) {
 }
 
 // ---------------------------------------------------------------------------
-// 1. CMS_VERSION em compatibility.ts === âncora de produto
+// 1. CMS_VERSION em packages/cms/src/sdk/validation/compatibility.ts === âncora de produto
 // ---------------------------------------------------------------------------
-const compatPath = join(ROOT, 'packages', 'validation', 'src', 'compatibility.ts');
+const compatPath = join(ROOT, 'packages', 'cms', 'src', 'sdk', 'validation', 'compatibility.ts');
 if (existsSync(compatPath)) {
   const content = readFileSync(compatPath, 'utf8');
   const match = content.match(/CMS_VERSION\s*=\s*'([^']+)'/);
   if (!match) {
-    errors.push('CMS_VERSION não encontrado em packages/validation/src/compatibility.ts');
+    errors.push('CMS_VERSION não encontrado em packages/cms/src/sdk/validation/compatibility.ts');
   } else if (match[1] !== version) {
     if (write) {
       const updated = content.replace(/CMS_VERSION\s*=\s*'[^']+'/, `CMS_VERSION = '${version}'`);
-      writes.push({ path: compatPath, label: 'CMS_VERSION (compatibility.ts)', detail: `${match[1]} → ${version}` });
+      writes.push({ path: compatPath, label: 'CMS_VERSION (cms/sdk/validation/compatibility.ts)', detail: `${match[1]} → ${version}` });
       writeFileSync(compatPath, updated);
     } else {
-      errors.push(`CMS_VERSION (compatibility.ts): ${match[1]} (esperado ${version})`);
+      errors.push(`CMS_VERSION (cms/sdk/validation/compatibility.ts): ${match[1]} (esperado ${version})`);
     }
   }
 } else {
-  errors.push('packages/validation/src/compatibility.ts não encontrado');
+  errors.push('packages/cms/src/sdk/validation/compatibility.ts não encontrado');
 }
 
 // ---------------------------------------------------------------------------

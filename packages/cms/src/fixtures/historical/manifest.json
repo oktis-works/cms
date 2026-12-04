@@ -1,0 +1,24 @@
+{
+  "boundaries": [
+    {
+      "id": "V018",
+      "baseline": "legacy-pending",
+      "fixture": "V018.sql"
+    },
+    {
+      "id": "V025",
+      "baseline": "core_schema",
+      "fixture": "V025.sql"
+    },
+    {
+      "id": "V027",
+      "baseline": "core_schema",
+      "fixture": "V027.sql"
+    },
+    {
+      "id": "V030",
+      "baseline": "core_schema",
+      "fixture": "V030.sql"
+    }
+  ]
+}

@@ -1,0 +1,900 @@
+{
+  "capturedAt": "2026-12-03T21:39:24.292Z",
+  "totalRoutes": 149,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "*",
+      "sourceFile": "apps/web/src/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "sourceFile": "packages/cms/src/server/http/routes/media.ts",
+      "sourceLine": 80
+    },
+    {
+      "method": "GET",
+      "path": "/:hubBase/feed",
+      "sourceFile": "apps/web/src/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/media.ts",
+      "sourceLine": 102
+    },
+    {
+      "method": "GET",
+      "path": "/:id/revisions",
+      "sourceFile": "packages/cms/src/server/http/routes/posts.ts",
+      "sourceLine": 103
+    },
+    {
+      "method": "GET",
+      "path": "/.well-known/jwks.json",
+      "sourceFile": "packages/cms/src/server/http/routes/jwks/index.ts",
+      "sourceLine": 15
+    },
+    {
+      "method": "GET",
+      "path": "/*",
+      "sourceFile": "packages/cms/src/server/app.ts",
+      "sourceLine": 153
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/api-keys/",
+      "sourceFile": "packages/cms/src/server/http/routes/api-keys/index.ts",
+      "sourceLine": 47
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/audit-logs/",
+      "sourceFile": "packages/cms/src/server/http/routes/audit-logs/index.ts",
+      "sourceLine": 54
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/audit-logs/config",
+      "sourceFile": "packages/cms/src/server/http/routes/audit-logs/index.ts",
+      "sourceLine": 35
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blocks/",
+      "sourceFile": "packages/cms/src/server/http/routes/blocks/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/builds/",
+      "sourceFile": "packages/cms/src/server/http/routes/builds/index.ts",
+      "sourceLine": 13
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/builds/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/builds/index.ts",
+      "sourceLine": 22
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/categories/",
+      "sourceFile": "packages/cms/src/server/http/routes/categories/index.ts",
+      "sourceLine": 9
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/comments/",
+      "sourceFile": "packages/cms/src/server/http/routes/comments/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/comments/content/:contentId",
+      "sourceFile": "packages/cms/src/server/http/routes/comments/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/comments/counts",
+      "sourceFile": "packages/cms/src/server/http/routes/comments/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/content-types/",
+      "sourceFile": "packages/cms/src/server/http/routes/content-types/index.ts",
+      "sourceLine": 11
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/content-types/:slug",
+      "sourceFile": "packages/cms/src/server/http/routes/content-types/index.ts",
+      "sourceLine": 16
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/docs/",
+      "sourceFile": "packages/cms/src/server/http/routes/docs/index.ts",
+      "sourceLine": 149
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/field-groups/",
+      "sourceFile": "packages/cms/src/server/http/routes/field-groups/index.ts",
+      "sourceLine": 16
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/field-groups/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/field-groups/index.ts",
+      "sourceLine": 38
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/field-groups/:id/export",
+      "sourceFile": "packages/cms/src/server/http/routes/field-groups/index.ts",
+      "sourceLine": 46
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/field-types/",
+      "sourceFile": "packages/cms/src/server/http/routes/field-types/index.ts",
+      "sourceLine": 12
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/",
+      "sourceFile": "apps/api/src/routes/health/index.ts (dual mount)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/live",
+      "sourceFile": "apps/api/src/routes/health/index.ts (dual mount)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/ready",
+      "sourceFile": "apps/api/src/routes/health/index.ts (dual mount)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/hooks/catalog",
+      "sourceFile": "packages/cms/src/server/http/routes/hooks/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/hooks/catalog/",
+      "sourceFile": "packages/cms/src/server/http/routes/hooks/index.ts",
+      "sourceLine": 11
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/media/",
+      "sourceFile": "packages/cms/src/server/http/routes/media/index.ts",
+      "sourceLine": 161
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/media/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/media/index.ts",
+      "sourceLine": 171
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/media/file/:tenant/:filename",
+      "sourceFile": "packages/cms/src/server/http/routes/media/index.ts",
+      "sourceLine": 33
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/menus/",
+      "sourceFile": "packages/cms/src/server/http/routes/menus/index.ts",
+      "sourceLine": 9
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/menus/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/menus/index.ts",
+      "sourceLine": 30
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metrics/",
+      "sourceFile": "packages/cms/src/server/http/routes/metrics/index.ts",
+      "sourceLine": 31
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pages/",
+      "sourceFile": "packages/cms/src/server/http/routes/pages/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pages/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/pages/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pages/:id/revisions",
+      "sourceFile": "packages/cms/src/server/http/routes/pages/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/patterns/",
+      "sourceFile": "packages/cms/src/server/http/routes/patterns/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/plugins/:name/admin-bundle",
+      "sourceFile": "packages/cms/src/server/http/routes/plugins/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/plugins/extensions",
+      "sourceFile": "packages/cms/src/server/http/routes/plugins/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/plugins/runtime",
+      "sourceFile": "packages/cms/src/server/http/routes/plugins/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/posts/",
+      "sourceFile": "packages/cms/src/server/http/routes/posts/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/posts/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/posts/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/posts/:id/revisions",
+      "sourceFile": "packages/cms/src/server/http/routes/posts/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/",
+      "sourceFile": "packages/cms/src/server/http/routes/roles/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/settings/",
+      "sourceFile": "packages/cms/src/server/http/routes/settings/index.ts",
+      "sourceLine": 9
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tags/",
+      "sourceFile": "packages/cms/src/server/http/routes/tags/index.ts",
+      "sourceLine": 9
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/taxonomies/",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 11
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/taxonomies/:slug",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 16
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/taxonomies/:slug/terms",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 94
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tenants/",
+      "sourceFile": "packages/cms/src/server/http/routes/tenants/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tenants/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/tenants/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/themes/:id/config/export",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/themes/:id/config/history",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/themes/health",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 24
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 122
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/locale",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 88
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/webhooks/",
+      "sourceFile": "packages/cms/src/server/http/routes/webhooks/index.ts",
+      "sourceLine": 81
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/webhooks/:id/secrets",
+      "sourceFile": "packages/cms/src/server/http/routes/webhooks/index.ts",
+      "sourceLine": 184
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/webhooks/events",
+      "sourceFile": "packages/cms/src/server/http/routes/webhooks/index.ts",
+      "sourceLine": 77
+    },
+    {
+      "method": "GET",
+      "path": "/file/:tenant/:filename",
+      "sourceFile": "packages/cms/src/server/http/routes/media.ts",
+      "sourceLine": 10
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "sourceFile": "apps/web/src/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/robots.txt",
+      "sourceFile": "apps/web/src/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/sitemap.xml",
+      "sourceFile": "apps/web/src/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "GET",
+      "path": "/themes/*",
+      "sourceFile": "apps/web/src/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/",
+      "sourceFile": "packages/cms/src/server/http/routes/media.ts",
+      "sourceLine": 59
+    },
+    {
+      "method": "POST",
+      "path": "/:id/revisions/:revisionId/restore",
+      "sourceFile": "packages/cms/src/server/http/routes/posts.ts",
+      "sourceLine": 114
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/api-keys/",
+      "sourceFile": "packages/cms/src/server/http/routes/api-keys/index.ts",
+      "sourceLine": 53
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/builds/",
+      "sourceFile": "packages/cms/src/server/http/routes/builds/index.ts",
+      "sourceLine": 35
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/categories/",
+      "sourceFile": "packages/cms/src/server/http/routes/categories/index.ts",
+      "sourceLine": 14
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/comments/",
+      "sourceFile": "packages/cms/src/server/http/routes/comments/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/content-types/",
+      "sourceFile": "packages/cms/src/server/http/routes/content-types/index.ts",
+      "sourceLine": 23
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/field-groups/",
+      "sourceFile": "packages/cms/src/server/http/routes/field-groups/index.ts",
+      "sourceLine": 171
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/field-groups/import",
+      "sourceFile": "packages/cms/src/server/http/routes/field-groups/index.ts",
+      "sourceLine": 131
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/media/",
+      "sourceFile": "packages/cms/src/server/http/routes/media/index.ts",
+      "sourceLine": 159
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/media/upload",
+      "sourceFile": "packages/cms/src/server/http/routes/media/index.ts",
+      "sourceLine": 158
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/menus/",
+      "sourceFile": "packages/cms/src/server/http/routes/menus/index.ts",
+      "sourceLine": 14
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pages/",
+      "sourceFile": "packages/cms/src/server/http/routes/pages/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pages/:id/revisions/:revisionId/restore",
+      "sourceFile": "packages/cms/src/server/http/routes/pages/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/plugins/:id/activate",
+      "sourceFile": "packages/cms/src/server/http/routes/plugins/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/plugins/:id/deactivate",
+      "sourceFile": "packages/cms/src/server/http/routes/plugins/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/plugins/:id/tenants/:tenantId",
+      "sourceFile": "packages/cms/src/server/http/routes/plugins/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/posts/",
+      "sourceFile": "packages/cms/src/server/http/routes/posts/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/posts/:id/revisions/:revisionId/restore",
+      "sourceFile": "packages/cms/src/server/http/routes/posts/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles/",
+      "sourceFile": "packages/cms/src/server/http/routes/roles/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tags/",
+      "sourceFile": "packages/cms/src/server/http/routes/tags/index.ts",
+      "sourceLine": 14
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/taxonomies/",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 23
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/taxonomies/:slug/attach",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 69
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/taxonomies/:slug/detach",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 81
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/taxonomies/:slug/terms",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 100
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tenants/",
+      "sourceFile": "packages/cms/src/server/http/routes/tenants/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/themes/:id/activate",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/themes/:id/config/import",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/themes/:id/config/restore",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/themes/:id/config/restore-defaults",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/themes/:id/deactivate",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/themes/:id/preview-token",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 46
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/:id/roles",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 174
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/webhooks/",
+      "sourceFile": "packages/cms/src/server/http/routes/webhooks/index.ts",
+      "sourceLine": 88
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/webhooks/:id/rotate",
+      "sourceFile": "packages/cms/src/server/http/routes/webhooks/index.ts",
+      "sourceLine": 158
+    },
+    {
+      "method": "POST",
+      "path": "/auth/rotate-keys",
+      "sourceFile": "packages/cms/src/server/http/routes/jwks/index.ts",
+      "sourceLine": 21
+    },
+    {
+      "method": "POST",
+      "path": "/upload",
+      "sourceFile": "packages/cms/src/server/http/routes/media.ts",
+      "sourceLine": 37
+    },
+    {
+      "method": "PUT",
+      "path": "/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/media.ts",
+      "sourceLine": 136
+    },
+    {
+      "method": "PUT",
+      "path": "/:id/file",
+      "sourceFile": "packages/cms/src/server/http/routes/media.ts",
+      "sourceLine": 111
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/audit-logs/config",
+      "sourceFile": "packages/cms/src/server/http/routes/audit-logs/index.ts",
+      "sourceLine": 41
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/categories/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/categories/index.ts",
+      "sourceLine": 30
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/content-types/:slug",
+      "sourceFile": "packages/cms/src/server/http/routes/content-types/index.ts",
+      "sourceLine": 45
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/field-groups/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/field-groups/index.ts",
+      "sourceLine": 192
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/media/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/media/index.ts",
+      "sourceLine": 232
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/media/:id/file",
+      "sourceFile": "packages/cms/src/server/http/routes/media/index.ts",
+      "sourceLine": 179
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/menus/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/menus/index.ts",
+      "sourceLine": 37
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/pages/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/pages/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/posts/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/posts/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/roles/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/roles/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/settings/",
+      "sourceFile": "packages/cms/src/server/http/routes/settings/index.ts",
+      "sourceLine": 15
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/tags/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/tags/index.ts",
+      "sourceLine": 28
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/taxonomies/:slug",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 42
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/taxonomies/:slug/terms/:termId",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 118
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/tenants/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/tenants/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 135
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/:id/password",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 154
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/me/locale",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 98
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/webhooks/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/webhooks/index.ts",
+      "sourceLine": 121
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/comments/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/comments/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/themes/:id/config",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/media.ts",
+      "sourceLine": 168
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/api-keys/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/api-keys/index.ts",
+      "sourceLine": 102
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/categories/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/categories/index.ts",
+      "sourceLine": 48
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/comments/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/comments/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/content-types/:slug",
+      "sourceFile": "packages/cms/src/server/http/routes/content-types/index.ts",
+      "sourceLine": 65
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/field-groups/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/field-groups/index.ts",
+      "sourceLine": 214
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/media/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/media/index.ts",
+      "sourceLine": 260
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/menus/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/menus/index.ts",
+      "sourceLine": 55
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/pages/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/pages/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/plugins/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/plugins/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/plugins/:id/tenants/:tenantId",
+      "sourceFile": "packages/cms/src/server/http/routes/plugins/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/posts/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/posts/index.ts (factory)",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/roles/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/roles/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/tags/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/tags/index.ts",
+      "sourceLine": 41
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/taxonomies/:slug",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 61
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/taxonomies/:slug/terms/:termId",
+      "sourceFile": "packages/cms/src/server/http/routes/taxonomies/index.ts",
+      "sourceLine": 129
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/tenants/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/tenants/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/themes/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/themes/index.ts",
+      "sourceLine": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 212
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/:id/roles/:roleId",
+      "sourceFile": "packages/cms/src/server/http/routes/users/index.ts",
+      "sourceLine": 199
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/webhooks/:id",
+      "sourceFile": "packages/cms/src/server/http/routes/webhooks/index.ts",
+      "sourceLine": 200
+    }
+  ]
+}

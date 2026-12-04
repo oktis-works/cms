@@ -1,0 +1,509 @@
+{
+  "layout": {
+    "appName": "OkCMS",
+    "admin": "Admin",
+    "nav": {
+      "dashboard": "Dáìbó",
+      "content": "Ọrọ̀",
+      "media": "Mídia",
+      "users": "Onítójú",
+      "menus": "Àwọn Àkójọ",
+      "settings": "Ẹ̀tọ́",
+      "plugins": "Àfikún",
+      "themes": "Àwọn àkòrí",
+      "customize": "Ṣàlàyé"
+    },
+    "actions": {
+      "logout": "Jadé",
+      "newPost": "Post Tuntun",
+      "uploadMedia": "Kó Mídia Soke",
+      "addUser": "Kun Onítójú",
+      "openSettings": "Ẹ̀tọ́"
+    }
+  },
+  "dashboard": {
+    "title": "Dáìbó",
+    "stats": {
+      "totalContent": "Gbogbo Ọrọ̀",
+      "published": "Tí a Gbé Dè",
+      "drafts": "Àkọ́lé Àpẹrẹ",
+      "mediaFiles": "Fáìlì Mídia",
+      "users": "Onítójú"
+    },
+    "recent": {
+      "title": "Ọrọ̀ Tuntun",
+      "viewAll": "Wò Gbogbo",
+      "empty": "Kò sí ọrọ̀ fúnra wá — dá kíni!",
+      "columns": {
+        "title": "Orí",
+        "type": "Eya",
+        "status": "Ìwà",
+        "updated": "Tí a Ṣàtúnṣe"
+      }
+    },
+    "widgets": {
+      "atGlance": "Ní ìkànna",
+      "posts": "Àwọn ìkéde",
+      "postsDesc": "Ti gbẹ̀sí / Àwọn àpèjúwe / Tubu",
+      "pages": "Àwọn oju-ìwé",
+      "pagesDesc": "Ti gbẹ̀sí / Àwọn àpèjúwe / Tubu",
+      "media": "Àwọn fáìlì",
+      "mediaDesc": "Àwọn fáìlì tó wà nínú ilé-ìwé",
+      "users": "Àwọn olùmúlò",
+      "usersDesc": "Lápapọ̀ / Ìṣìṣẹ́ / Kò ṣìṣẹ́",
+      "version": "Ẹ̀yà",
+      "storage": "Ìfipamọ́",
+      "quickDraft": {
+        "title": "Àpèjúwe ṣeṣe",
+        "heading": "Akọlé",
+        "headingPlaceholder": "Fún àpèjúwe rẹ ní akọlé",
+        "content": "Àkópò",
+        "contentPlaceholder": "Kí ni oṣì rò?",
+        "save": "Fipamọ́ àpèjúwe",
+        "yourDrafts": "Àwọn àpèjúwe rẹ",
+        "noDrafts": "Kò sí àpèjúwe kankan ṣẹ́yìn."
+      },
+      "activity": {
+        "title": "Iṣẹ́",
+        "empty": "Kò sí iṣẹ́ kankan ṣẹ́yìn."
+      }
+    }
+  },
+  "content": {
+    "list": {
+      "title": "Ọrọ̀",
+      "description": "Wá, tọ́ka, kó, àti gbé ọrọ̀ rẹ́ dè.",
+      "columns": {
+        "title": "Orí",
+        "type": "Eya",
+        "status": "Ìwà",
+        "updated": "Tí a Ṣàtúnṣe"
+      },
+      "actions": {
+        "edit": "Kó",
+        "publish": "Gbé Dè",
+        "unpublish": "Dágbà Gbé Dè",
+        "delete": "Pa"
+      },
+      "filters": {
+        "search": "Wá ọrọ̀…",
+        "allTypes": "Gbogbo Eya",
+        "allStatus": "Gbogbo Ìwà"
+      },
+      "buttons": {
+        "new": "+ Ọrọ̀ Tuntun",
+        "search": "Wá"
+      },
+      "empty": "Kò sí ọrọ̀ tí a rí.",
+      "statuses": {
+        "draft": "Àkọ́lé Àpẹrẹ",
+        "published": "Tí a Gbé Dè",
+        "archived": "Tí a Fìpamọ́"
+      },
+      "confirmDelete": "Pa \"{title}\"?",
+      "toasts": {
+        "published": "Ọrọ̀ tí a gbé dè ✓",
+        "unpublished": "Gbé dè ti dagbà ✓"
+      }
+    },
+    "editor": {
+      "type": "Eya",
+      "title": "Orí",
+      "slug": "Slug",
+      "excerpt": "Aponbepore",
+      "featuredImage": "Àwọn Àwòrán (ID Media)",
+      "status": "Ìwà",
+      "statusOptions": {
+        "draft": "Àkọ́lé Àpẹrẹ",
+        "published": "Tí a Gbé Dè",
+        "archived": "Tí a Fìpamọ́"
+      },
+      "layout": "Àkọ́nìṣọ́rọ̀",
+      "layoutAuto": "Tóka Rara (ìbí ipa àwọn àwòrán)",
+      "customFields": "Àkóso Àwọn Àpẹrẹ",
+      "inspectTypes": "Wó Àwọn Eya Tí WòŃpàtí",
+      "save": "Fifipamọ́",
+      "saved": "Ọrọ̀ ti fifipamọ́ lóríire."
+    },
+    "taxonomy": {
+      "editTerm": "Ṣàtúnṣe ọ̀rọ̀"
+    }
+  },
+  "menus": {
+    "title": "Àwọn Àkójọ",
+    "description": "Ṣẹ̀dá àti ṣàkóso àwọn àkójọ ìrìnàjò ojúlé rẹ.",
+    "hint": "Àwọn àkójọ yàtọ̀ sí irú akoonu, ó sì lè jẹ́ afihàn nipasẹ akori.",
+    "new": "Àkójọ tuntun",
+    "create": "Ṣẹ̀dá àkójọ",
+    "edit": "Ṣàtúnṣe àkójọ",
+    "name": "Orúkọ",
+    "slug": "Slug",
+    "items": "Àwọn ohun àkójọ (JSON)",
+    "itemsHint": "Lo àkójọpọ̀ JSON ti àwọn ohun àkójọ.",
+    "invalidItems": "Àwọn ohun àkójọ gbọ́dọ̀ jẹ́ àkójọpọ̀ JSON tó tọ́.",
+    "saved": "A ti fipamọ́ àkójọ.",
+    "deleted": "A ti pa àkójọ rẹ́.",
+    "empty": "Kò sí àkójọ sibẹ̀.",
+    "confirmDelete": "Pa àkójọ \"{name}\" rẹ́?"
+  },
+  "media": {
+    "title": "Ìwé Mídia",
+    "description": "Kó àwòrán, vídíò àti àkọ́lé soke. Fáìlì wà ní `uploads/` àti a dá wá lórí àgbáyé.",
+    "upload": {
+      "dropzone": "Tẹ́ fáilì síbẹ́ tẹ́ bá",
+      "select": "Yan Fáìlì",
+      "uploading": "Ń Kó Sókè…",
+      "hint": "Àwòrán, vídíò, ohun tí a gbọ́ àti àkọ́lé · tẹ́lẹ́ 25MB fún fáìlì"
+    },
+    "toolbar": {
+      "search": "Wá síi orúkọ tàbí alt…",
+      "allTypes": "Gbogbo Eya",
+      "searchBtn": "Wá"
+    },
+    "mimeTypes": {
+      "png": "PNG",
+      "jpeg": "JPEG",
+      "gif": "GIF",
+      "webp": "WebP",
+      "svg": "SVG",
+      "pdf": "PDF",
+      "mp4": "MP4",
+      "mp3": "MP3"
+    },
+    "empty": "Kò sí fáìlì níbí. Kó kíni soke!",
+    "details": {
+      "title": "Àlàyé",
+      "file": "Fáìlì",
+      "type": "Eya",
+      "size": "Ìgbésí",
+      "url": "URL",
+      "copy": "Kópi",
+      "alt": "Ọrọ̀ Tìyàtọ́",
+      "caption": "Àkọ́lẹ́ Ọ̀fíìsì",
+      "save": "Fífipamọ́ Àlàyé",
+      "delete": "Pa",
+      "close": "Dáná",
+      "confirmDelete": "Pa \"{filename}\"? Fáìlì yóò pa láti dísìkì.",
+      "saved": "Àlàyé ti fifipamọ́ ✓",
+      "copied": "URL ti kópi ✓",
+      "copyError": "Kò le kópi URL"
+    },
+    "toasts": {
+      "uploaded": "Fáìlì {count} ti kó soke ✓"
+    }
+  },
+  "users": {
+    "title": "Onítójú",
+    "description": "Dábò akàùntí, àpẹrẹ àti ifibara sí àwọn àpẹrẹ.",
+    "new": "Onítójú Tuntun",
+    "toolbar": {
+      "search": "Wá síi orúkọ tàbí ìmẹ́èlì…",
+      "allStatus": "Gbogbo Ìwà",
+      "active": "Tí a Ṣe",
+      "inactive": "Tí a Kò Ṣe",
+      "newBtn": "+ Onítójú Tuntun",
+      "searchBtn": "Wá"
+    },
+    "table": {
+      "name": "Orúkọ",
+      "email": "Ìmẹ́èlì",
+      "role": "Àpẹrẹ",
+      "status": "Ìwà",
+      "lastAccess": "Fífi Sísọ̀rọ̀ Kẹrinlá",
+      "actions": {
+        "manage": "Dábò",
+        "delete": "Pa"
+      }
+    },
+    "empty": "Kò sí onítójú tí a rí.",
+    "noRole": "Kò sí ipà",
+    "detail": {
+      "title": "Dábò Onítójú",
+      "fields": {
+        "name": "Orúkọ",
+        "email": "Ìmẹ́èlì",
+        "status": "Ìwà",
+        "role": "Àpẹrẹ",
+        "password": "Ọ̀rọ̀ àkànṣe"
+      },
+      "statusOptions": {
+        "active": "Tí a Ṣe",
+        "inactive": "Tí a Kò Ṣe"
+      },
+      "rolePlaceholder": "— kò sí àpẹrẹ —",
+      "meta": "Dá ní {created} · fífi sísọ̀rọ̀ kẹrinlá {lastAccess}",
+      "actions": {
+        "save": "Fifipamọ́",
+        "resetPassword": "Tún Ìbànújẹ Sori",
+        "close": "Dáná"
+      },
+      "passwordPrompt": "Ìbànújẹ tuntun fún {email} (kí tókan 8 ọ̀rọ̀):",
+      "passwordError": "Ìbànújẹ gbọ́dọ̀ ní tókàn 8 ọ̀rọ̀",
+      "toasts": {
+        "roleUpdated": "Àpẹrẹ {name} ti ṣàtúnṣe ✓",
+        "passwordChanged": "Ìbànújẹ {name} ti yípadà ✓",
+        "saved": "Onítójú {name} ti fífipamọ́ ✓",
+        "deleted": "Onítójú {name} ti pa ✓"
+      },
+      "confirmDelete": "Pa onítójú {email}?"
+    }
+  },
+  "settings": {
+    "general": {
+      "title": "Pátápátá",
+      "description": "Àlàyé tó wàlàí tó wá lórí wẹ́bùsàìtì.",
+      "back": "← Gbogbo Ẹ̀tọ́",
+      "fields": {
+        "siteTitle": "Orí Ìwé",
+        "siteTitlePlaceholder": "Ìwé Mi",
+        "siteDescription": "Àpẹrẹ",
+        "siteDescriptionPlaceholder": "Ìwé tuntun nípa OkCMS",
+        "language": "Èdè",
+        "timezone": "Àpẹrẹ Àkókó",
+        "timezonePlaceholder": "Africa/Lagos"
+      },
+      "saved": "Ẹ̀tọ́ ti fifipamọ́ ✓",
+      "loading": "Ń Ṣàtúnṣe…",
+      "save": "Fifipamọ́"
+    },
+    "postTypes": {
+      "title": "Eya Ọrọ̀",
+      "description": "Dá eya ọrọ̀ ti ọ̀rànìpẹ́ (CPT) mìì Post àti Kurasa.",
+      "form": {
+        "title": "Dá Eya Ọrọ̀",
+        "slug": "Slug (kan, àpilẹ̀kọ́: portfolio)",
+        "slugHint": "Àwọn àlifábẹẹtì kekere, nọ́mbà àti underscore nikan",
+        "singular": "Orúkọ Kan",
+        "plural": "Orúkọ Pupọ̀",
+        "supports": "Yóò Sì",
+        "supportsOptions": {
+          "title": "Orí",
+          "editor": "Edítà",
+          "thumbnail": "Àwòrán Pàtàkì",
+          "excerpt": "Apẹrẹ",
+          "revisions": "Ìtàn"
+        },
+        "hasArchive": "Ní Àkíwìrì Ìjoba (/slug)",
+        "create": "Dá"
+      },
+      "table": {
+        "slug": "Slug",
+        "singular": "Kan",
+        "plural": "Pupọ̀",
+        "source": "Oríṣìírí",
+        "supports": "Yóò Sì",
+        "archive": "Àkíwìrì",
+        "actions": {
+          "remove": "Fagbọ"
+        }
+      },
+      "sources": {
+        "admin": "Admin",
+        "core": "Core"
+      }
+    },
+    "taxonomies": {
+      "title": "Takusonọ́mi",
+      "description": "Dá takusonọ́mi tuntun àti fi hàn síi eya ọrọ̀.",
+      "form": {
+        "title": "Dá Takusonọ́mi",
+        "name": "Orúkọ (àpilẹ̀kọ́: Ẹ̀yà)",
+        "slug": "Slug (ìyánjẹ́, dá láti orúkọ)",
+        "slugHint": "Àwọn àlifábẹẹtì kekere, nọ́mbà àti underscores nikan",
+        "hierarchical": "Ìbí tó wà lórí kí tóka (yóò fi nǹkan baba/ọmọ)",
+        "attachTo": "Kún eya ọrọ̀",
+        "create": "Dá"
+      },
+      "table": {
+        "taxonomy": "Takusonọ́mi",
+        "hierarchical": "Tó wà lórí kí tóka",
+        "attachedTypes": "Eya ọrọ̀ tí a hàn",
+        "actions": {
+          "remove": "Fagbọ"
+        }
+      }
+    },
+    "seo": {
+      "title": "SEO",
+      "description": "Yọ ẹ̀tọ́ SEO: sitemap, robots.txt, meta tagi ati Open Graph.",
+      "back": "← Gbogbo Ẹ̀tọ́",
+      "saved": "Ẹ̀tọ́ SEO ti fifipamọ́ ✓",
+      "loading": "Ń Ṣàtúnṣe…",
+      "save": "Fifipamọ́ Akọsile",
+      "fields": {
+        "siteTitle": "Orí Ìwé",
+        "siteTitlePlaceholder": "Ìwé Mi",
+        "siteDescription": "Àpẹrẹ Ìwé",
+        "siteDescriptionPlaceholder": "Ìwé tuntun nípa OkCMS",
+        "siteUrl": "Àdrésè Ìwé",
+        "siteUrlPlaceholder": "https://example.com",
+        "language": "Èdè",
+        "languagePlaceholder": "yo"
+      },
+      "robots": {
+        "title": "robots.txt",
+        "description": "Yọ jẹ́ kí àwọn ọlọ́run ìwọ̀kàn ọrọ̀ ń fí kí í sí ní àwọn àtúmọ̀ àìnílàge ìwé rẹ.",
+        "enabled": "Dá robots.txt",
+        "enabledHint": "Níípelú pé ti yẹ kí, robots.txt kò ní tún kí i rọ̀rún.",
+        "rules": "Àwọn òwẹ̀rò robots.txt ti a fi ṣàlàyé",
+        "rulesPlaceholder": "User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml",
+        "defaultRobots": "Meta Roboti Pelu",
+        "defaultRobotsHint": "Ṣe kó ní àwọn ojú-ìwé ti kò ní àwọn àmúlòò roboti fún ojú-ìwé kan."
+      },
+      "sitemap": {
+        "title": "Sitemap",
+        "description": "Yọ ẹ̀tọ́ i kúdọ̀ sitemap XML fún àwọn àtúmọ̀ àìnílàge ọrọ̀.",
+        "enabled": "Dá sitemap.xml",
+        "enabledHint": "Níípelú pé ti yẹ kí, /sitemap.xml yoo àbọ̀ urlset tẹ̀lẹ́.",
+        "maxItems": "Idíì kí í tỹín kẹ́ẹ́rin sitemap",
+        "maxItemsPlaceholder": "50000",
+        "includeTypes": "Hàn eya ọrọ̀",
+        "includeTypesPlaceholder": "post, page",
+        "includeTypesHint": "Àwọn slugs eya ọrọ̀, ti a gba àkọ́kọ́, tí a yoo hàn. Fọ́wọ́ sí láti hàn eya pẹ̀lú àìnílàge.",
+        "changefreq": "Àkọ́kọ̀ Àpẹrẹ Pelu",
+        "priority": "Ìtànjá Pelu",
+        "priorityHint": "0.0 ṣí 1.0"
+      },
+      "og": {
+        "title": "Open Graph",
+        "description": "Yọ jẹ́ kí ìwé rẹ ń wọ̀nyí ní láti sàlàyé kan sí àwọn ìtànjọ̀ àtijọ́ àdáni.",
+        "type": "Àìmọ̀ Open Graph Pelu",
+        "image": "Àwòrán Open Graph Pelu",
+        "imagePlaceholder": "https://example.com/og-image.jpg"
+      },
+      "twitter": {
+        "title": "Àmúlòò Twitter",
+        "card": "Àìmọ̀ Àmúlòò Twitter",
+        "cardHint": "summary pé lówólórí summary_large_image"
+      }
+    }
+  },
+  "notFound": {
+    "title": "Kò sí ojú-ìwé yìí",
+    "description": "Adrésì lè ti parẹ tàbí ojú-ìwé ti yí padà. Ṣààyẹ̀ résì náà tàbí wọ ọ̀kan nínú ọ̀nà wọ̀nyí.",
+    "requestedPath": "O gbìyànjú láti ṣí",
+    "suggestionsLabel": "Tàbí wọ ọ̀kan nínú wọ̀nyí",
+    "goHome": "Padà sí ìbẹ̀rẹ̀",
+    "goBack": "Padà sẹ́yìn"
+  },
+  "login": {
+    "title": "Wá",
+    "subtitle": "Wá sí àkàùntí rẹ",
+    "email": "Ìmẹ́èlì",
+    "password": "Ìbànújẹ",
+    "submit": "Wá",
+    "failed": "Ímèèlì tàbí ọ̀rọ̀ àkànṣe kò yé"
+  },
+  "common": {
+    "save": "Fifipamọ́",
+    "cancel": "Fagbọ",
+    "delete": "Pa",
+    "edit": "Kó",
+    "close": "Dáná",
+    "confirm": "Yanṣe",
+    "loading": "Ń Lò…",
+    "yes": "Bẹ́ẹ́ni",
+    "no": "Bẹ́ẹ́kọ́",
+    "search": "Wá",
+    "filter": "Yí Padà",
+    "create": "Dá",
+    "update": "Túnṣe",
+    "remove": "Fagbọ",
+    "viewAll": "Wò Gbogbo",
+    "back": "Padà",
+    "next": "Ọjọ́ Ọla",
+    "previous": "Ìbí Tí a Ti",
+    "page": "Ìwé",
+    "of": "tí",
+    "items": "àwọn ohun-ìnì",
+    "item": "ohun-ìnì",
+    "empty": "Kò sí {items} tí a rí.",
+    "toast": {
+      "success": "✓",
+      "error": "Àkúnya: {message}"
+    },
+    "status": {
+      "active": "Tí a Ṣe",
+      "inactive": "Tí a Kò Ṣe",
+      "draft": "Àkọ́lé Àpẹrẹ",
+      "published": "Tí a Gbé Dè",
+      "archived": "Tí a Fìpamọ́",
+      "locked": "Ti pa"
+    },
+    "language": "Èdè"
+  },
+  "activity": {
+    "justNow": "bayiyi",
+    "minAgo": "ìṣẹ́jú kọjá",
+    "ago": "kọjá",
+    "published": "Ti gbẹ̀sí",
+    "updated": "Ti ṣe àtúnṣe",
+    "newUser": "Olùṣìṣẹ́ tuntun: {name}"
+  },
+  "adminBar": {
+    "mainMenu": "Àkọ́sílẹ̀ pàtàkì",
+    "notifications": "Ìròyìn",
+    "notificationsEmpty": "Kò sí iṣẹ́ kankan",
+    "settings": "Àwọn ìṣètò",
+    "toggleSidebar": "Yí àwọn aládììsọ̀rọ̀",
+    "userMenu": "Àkọ́sílẹ̀ olùmúlò"
+  },
+  "footer": {
+    "copyright": "© 2026 OkCMS. Gbogbo ìjọba láti dabobo.",
+    "links": "Àwọn ìbáṣepọ̀",
+    "website": "Wẹ́bù",
+    "github": "GitHub",
+    "docs": "Àwọn ìwé-àkọsílẹ̀",
+    "community": "Àwùjọ",
+    "poweredBy": "Nípasẹ̀ Oktis Works"
+  },
+  "helpTabs": {
+    "title": "Ìrànlọ́wọ́",
+    "label": "Ìrànlọ́wọ́",
+    "tabs": "Àwọn ohun ìrànlọ́wọ́",
+    "topics": {
+      "overview": {
+        "label": "Ní ìkànna",
+        "content": "<h4>Káàbọ̀ sí Ìṣàkójọ OkCMS</h4><p>Ìṣàkójọ yìí fún ọ ní ìmọ̀ sí iṣẹ́ àwọn ọ̀rọ̀ àti iṣẹ́ orí ìwé rẹ.</p><h4>Àwọn oju iṣẹ́ tó wà</h4><ul><li><strong>Ní ìkànna:</strong> àkọpọ̀ àwọn ìkéde, oju-ìwé, fáìlì àti olùmúlò</li><li><strong>Àpèjúwe ṣeṣe:</strong> fi àpèjúwe ní kókó láti inú ìṣàkójọ</li><li><strong>Iṣẹ́:</strong> àwọn iṣẹ́ tuntun àti àtúnṣe orí ìwé</li></ul>"
+      },
+      "content": {
+        "label": "Ìṣàkóso àkópò",
+        "content": "<h4>Ìṣàkóso àkópò</h4><p>Ṣẹ̀dá, ṣàtúnṣe àti gbé àkópò sórò nínú apá Àkópò.</p><h4>Iṣẹ́ ìyara</h4><ul><li>Tẹ \"Àkópò tuntun\" láti ṣẹ̀dá ìkéde tàbí oju-ìwé tuntun</li><li>Lo àwọn àlàyé láti wá àkópò pàtó</li><li>Iṣẹ́ ọ̀pọ̀ wà fún ọ̀pọ̀ ohun</li></ul>"
+      },
+      "media": {
+        "label": "Àwọn fáìlì",
+        "content": "<h4>Ìṣàkóso àwọn fáìlì</h4><p>Gbé àti ṣàkóso àwọn ìwé àwòrán, fídìò àti ìwé.</p><h4>Ìmọ̀ràn</h4><ul><li>Da àwọn fáìlì sórò láti gbé wọn</li><li>Fi ìtumọ̀ òmíràn kúnwọ̀ fún àríyànjú</li><li>Ṣàtakọ̀ pẹ̀lú àwọn akópò (ó ń bọ̀)</li></ul>"
+      }
+    }
+  },
+  "screenOptions": {
+    "title": "Àwọn ìtọ́nisọ́nà ìtàbì",
+    "label": "Àwọn ìtọ́nisọ́nà ìtàbì",
+    "showOnScreen": "Fi hàn lórí ìtàbì"
+  },
+  "themes": {
+    "title": "Àwọn àkòrí",
+    "description": "Ba àwọn àkòrí tí a ti sàkóso.",
+    "directoryHint": "A wulẹ̀ lórí ìtàn síi láti àgbègbè themes/ tí ìpinnu. Wá aṣájú CLI tàbí fífi faili sílẹ̀ láti fi àkòrí kún.",
+    "version": "Ìdájọ́",
+    "active": "Ṣíṣẹ́",
+    "status": {
+      "active": "Ṣíṣẹ́",
+      "installed": "Tí a ti sàkóso",
+      "inactive": "Kò ṣíṣẹ́"
+    },
+    "activate": "Bẹ́rẹ̀",
+    "deactivate": "Pa",
+    "customize": "Ṣàlàyé",
+    "install": "Sàkóso àkòrí",
+    "name": "Orúkọ àkòrí",
+    "manifest": "Manifesto (JSON)",
+    "loadError": "Kò ṣe lè gba àwọn àkòrí.",
+    "activateError": "Kò ṣe lè bẹ́rẹ̀ àkòrí.",
+    "deactivateError": "Kò ṣe lè fi àkòrí sílẹ̀.",
+    "deactivateBlocked": "Àkòrí kànkàn kan yẹ kí ó lè wà ní ṣíṣẹ́.",
+    "installError": "Kò ṣe lè ṣàkóso àkòrí.",
+    "reload": "Tún ṣí",
+    "empty": "Kò sí àkòrí tí a ti sàkóso."
+  }
+}

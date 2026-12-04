@@ -19,7 +19,7 @@ const schema = readFileSync(join(root, 'packages/database/src/schema/schema.sql'
 for (const table of ['core_schema_migrations', 'tenant_data_migrations', 'plugin_schema_migrations', 'schema_bootstrap']) {
   assertCheck(`schema table ${table}`, schema.includes(`CREATE TABLE IF NOT EXISTS ${table}`), 'canonical snapshot contains the table');
 }
-assertCheck('shared command registry', existsSync(join(root, 'packages/cli/src/command-registry.ts')), 'registry source is present');
+assertCheck('shared command registry', existsSync(join(root, 'packages/cms/src/cli/command-registry.ts')), 'registry source is present');
 assertCheck('migration recovery guide', existsSync(join(root, 'docs/migration-recovery.md')), 'operator recovery guide is present');
 assertCheck('Portuguese Node policy', readFileSync(join(root, 'docs/operator-guide.pt-BR.md'), 'utf8').includes('Node 22.23+'), 'operator guide documents Node 22.23+');
 assertCheck('provider matrix', existsSync(join(root, 'docs/provider-matrix.md')) && existsSync(join(root, 'docs/provider-matrix.pt-BR.md')), 'provider matrix documentation is present');

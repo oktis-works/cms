@@ -22,7 +22,7 @@ const ROOT = join(import.meta.dirname, '..');
 // Importa ENV_FIELDS diretamente do source (via dynamic import para evitar
 // problemas de tipo em .mjs)
 async function loadEnvFields() {
-  const mod = await import(join(ROOT, 'packages/cli/src/env-schema.ts'));
+  const mod = await import(join(ROOT, 'packages/cms/src/cli/env-schema.ts'));
   return mod.ENV_FIELDS || [];
 }
 

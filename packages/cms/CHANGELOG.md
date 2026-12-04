@@ -1,0 +1,37 @@
+# @oktis-works/cms
+
+## 4.0.0
+
+### Major Changes
+
+- # OkCMS v3.0.0 Release
+  
+  ## Major Changes (@oktis-works/cms)
+  
+  - **Package consolidation:** 19 packages collapsed into `@oktis-works/cms` + `create-okcms`
+  - **Server unification:** Single Hono app serves API + Web + Admin + Jobs (pg-boss)
+  - **Admin SPA:** Astro → SolidJS (29 routes, zero Astro imports)
+  - **Theme engine:** React → Solid-only (render.engine must be "solid")
+  - **Job queue:** BullMQ → pg-boss (PostgreSQL-based, Redis optional)
+  - **Redis:** Optional with in-memory fallback (multi-instance requires Redis adapter)
+  - **Infrastructure:** Files-based (copied from `infrastructure/`), no more `assets.ts`
+  - **CLI:** Deduped prompts, removed `mysql2`, regenerated app versions
+  
+  ## Breaking Changes
+  
+  - All `@oktis-works/*` deep imports replaced with `@oktis-works/cms` subpath exports
+  - `@oktis-works/validation` kept as compatibility shim (deprecated in 3.0.1, removed in 3.1.0)
+  - 16 artifacts deprecated (no new versions)
+  - `create-okcms` stays on 1.x line (unscoped, owns `okcms` binary)
+  - Themes must be Solid-only (`render.engine: "solid"`)
+  - React themes fail with `THEME_ENGINE_UNSUPPORTED`
+  
+  ## Patch Changes (create-okcms)
+  
+  - Scaffold uses infrastructure files from `infrastructure/`
+  - Updated app version ranges for `@oktis-works/cms@3.0.0` and `create-okcms@1.x`
+  - Fixed `create-okcms` devDependency range to use wrapper's own version
+  
+  ## Migration
+  
+  See [Migration Guide](../docs/migration-guide-v3.md) for full details.

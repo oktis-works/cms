@@ -10,7 +10,7 @@ let stopThemes = () => {};
 
 try {
   const { startProjectThemeWatchers } = await import(
-    '../packages/cli/src/theme-dev.ts'
+    '../packages/cms/src/cli/theme-dev.ts'
   );
   stopThemes = await startProjectThemeWatchers({ cwd: process.cwd() });
 } catch (error) {

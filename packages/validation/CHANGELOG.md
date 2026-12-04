@@ -1,5 +1,12 @@
 # @oktis-works/validation
 
+## 3.0.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @oktis-works/cms@4.0.0
+
 ## 1.0.15
 
 ### Patch Changes

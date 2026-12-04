@@ -1,0 +1,351 @@
+// @oktis-works/api - Rate limiting with in-memory store (Redis optional, per-instance fallback)
+
+import type { Context, Next } from 'hono';
+import { AuthService } from '../../modules/auth/index.js';
+import { getConfig, parseRateLimitSettings, type RateLimitSettings } from '../../config/index.js';
+
+interface Bucket {
+  count: number;
+  resetAt: number;
+}
+
+interface RateLimitStore {
+  consume(key: string, cost: number, windowMs: number, now: number): Promise<{ count: number; resetAt: number }>;
+  reset(): Promise<void>;
+  stats(): Promise<{ buckets: number }>;
+  sweep(now: number): Promise<number>;
+}
+
+const MAX_BUCKETS = 50_000;
+const SWEEP_EVERY = 500;
+
+class MemoryStore implements RateLimitStore {
+  private buckets = new Map<string, Bucket>();
+  private operations = 0;
+
+  async consume(key: string, cost: number, windowMs: number, now: number): Promise<{ count: number; resetAt: number }> {
+    await this.maybeSweep(now);
+
+    let bucket = this.buckets.get(key);
+    if (!bucket || bucket.resetAt <= now) {
+      bucket = { count: 0, resetAt: now + windowMs };
+      this.buckets.set(key, bucket);
+    }
+
+    bucket.count += cost;
+    return { count: bucket.count, resetAt: bucket.resetAt };
+  }
+
+  async reset(): Promise<void> {
+    this.buckets.clear();
+    this.operations = 0;
+  }
+
+  async stats(): Promise<{ buckets: number }> {
+    return { buckets: this.buckets.size };
+  }
+
+  async sweep(now: number = Date.now()): Promise<number> {
+    const before = this.buckets.size;
+    for (const [key, bucket] of this.buckets) {
+      if (bucket.resetAt <= now) this.buckets.delete(key);
+    }
+    if (this.buckets.size > MAX_BUCKETS) {
+      const oldest = [...this.buckets.entries()].sort((a, b) => a[1].resetAt - b[1].resetAt);
+      for (const [key] of oldest.slice(0, this.buckets.size - MAX_BUCKETS)) this.buckets.delete(key);
+    }
+    return before - this.buckets.size;
+  }
+
+  private async maybeSweep(now: number): Promise<void> {
+    this.operations += 1;
+    if (this.buckets.size <= MAX_BUCKETS && this.operations % SWEEP_EVERY !== 0) return;
+    await this.sweep(now);
+  }
+}
+
+let store: RateLimitStore | null = null;
+
+function getStore(): RateLimitStore {
+  if (!store) {
+    store = new MemoryStore();
+    console.log('[RateLimit] Using in-memory store (Redis optional, per-instance)');
+  }
+  return store;
+}
+
+export interface RateLimitOptions {
+  max?: number;
+  windowMs?: number;
+  authMax?: number;
+  loginMaxPerIp?: number;
+  loginMax?: number;
+  loginWindowMs?: number;
+}
+
+export function parseRateLimitEnv(env: Record<string, string | undefined> = process.env): RateLimitSettings {
+  return parseRateLimitSettings(env);
+}
+
+export async function resetRateLimiter(): Promise<void> {
+  const s = await getStore();
+  await s.reset();
+}
+
+export async function rateLimiterStats(): Promise<{ buckets: number }> {
+  const s = await getStore();
+  return s.stats();
+}
+
+export async function sweepExpiredBuckets(now: number = Date.now()): Promise<number> {
+  const s = await getStore();
+  return s.sweep(now);
+}
+
+function readEnv(name: string): string {
+  return (process.env[name] ?? '').trim();
+}
+
+function isPrivateOrLoopback(ip: string): boolean {
+  if (ip === '::1' || ip === 'localhost') return true;
+  if (/^127\./.test(ip)) return true;
+  if (/^10\./.test(ip)) return true;
+  if (/^192\.168\./.test(ip)) return true;
+  if (/^169\.254\./.test(ip)) return true;
+  const second = Number(ip.split('.')[1] ?? NaN);
+  if (ip.startsWith('172.') && second >= 16 && second <= 31) return true;
+  if (/^f[cd]/i.test(ip) || /^fe[89ab]/i.test(ip)) return true;
+  return false;
+}
+
+function isExplicitlyTrusted(ip: string): boolean {
+  const raw = readEnv('TRUSTED_PROXIES');
+  if (!raw) return false;
+  return raw.split(',').some((entry) => {
+    const value = entry.trim();
+    if (!value) return false;
+    if (value === ip) return true;
+    if (!value.includes('/')) return false;
+    const [base, prefixRaw] = value.split('/');
+    const prefix = Number(prefixRaw);
+    if (!base || !Number.isInteger(prefix)) return false;
+    const a = ip.split('.').map(Number);
+    const b = base.split('.').map(Number);
+    if (a.length !== 4 || b.length !== 4 || a.some(Number.isNaN) || b.some(Number.isNaN)) return false;
+    const maskBits = prefix;
+    for (let i = 0; i < 4; i++) {
+      const bits = Math.min(8, Math.max(0, maskBits - i * 8));
+      const mask = bits === 0 ? 0 : (0xff << (8 - bits)) & 0xff;
+      if ((a[i]! & mask) !== (b[i]! & mask)) return false;
+    }
+    return true;
+  });
+}
+
+export function isTrustedProxy(ip: string | null | undefined): boolean {
+  if (!ip) return false;
+  return isExplicitlyTrusted(ip) || isPrivateOrLoopback(ip);
+}
+
+export function socketPeerIp(c: Context): string | null {
+  const env = c.env as unknown as { incoming?: { socket?: { remoteAddress?: string } } } | undefined;
+  const raw = env?.incoming?.socket?.remoteAddress ?? null;
+  if (!raw) return null;
+  return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
+}
+
+function clientFromForwarded(value: string): string | null {
+  const hops = value.split(',').map((s) => s.trim()).filter(Boolean);
+  if (hops.length === 0) return null;
+  for (let i = hops.length - 1; i >= 0; i--) {
+    const hop = hops[i]!;
+    if (!isTrustedProxy(hop)) return hop;
+  }
+  return hops[0] ?? null;
+}
+
+export function resolveClientIp(c: Context): string {
+  const peer = socketPeerIp(c);
+  const forwarded = c.req.header('X-Forwarded-For');
+  const realIp = c.req.header('X-Real-IP');
+  const trust = readEnv('TRUST_PROXY').toLowerCase();
+
+  const trusted = trust === 'true' || trust === '1' || trust === 'on';
+  const distrusted = trust === 'false' || trust === '0' || trust === 'off';
+
+  if (distrusted) return peer ?? 'unknown';
+  if (!peer) {
+    if (forwarded) return clientFromForwarded(forwarded) ?? 'unknown';
+    return realIp?.trim() || 'unknown';
+  }
+  if (!trusted && !isTrustedProxy(peer)) return peer;
+  if (forwarded) return clientFromForwarded(forwarded) ?? peer;
+  if (realIp) return realIp.trim() || peer;
+  return peer;
+}
+
+let verificationService: AuthService | null = null;
+function getVerificationService(): AuthService {
+  // Same shared config (and therefore the same RS256 key set) used by the auth
+  // middleware. HMAC with JWT_SECRET could never validate RS256 tokens, so the
+  // per-user bucket silently degraded to per-IP.
+  if (!verificationService) verificationService = new AuthService(getConfig().auth);
+  return verificationService;
+}
+
+async function subjectFromAccessToken(token: string): Promise<string | null> {
+  try {
+    const payload = await getVerificationService().verifyToken(token);
+    return payload?.sub ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readCookie(cookieHeader: string | undefined, name: string): string | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const [key, ...rest] = part.trim().split('=');
+    if (key === name) return decodeURIComponent(rest.join('='));
+  }
+  return null;
+}
+
+export async function authenticatedUserId(c: Context): Promise<string | null> {
+  const cookieToken = readCookie(c.req.header('Cookie'), 'access_token');
+  const bearer = c.req.header('Authorization')?.startsWith('Bearer ')
+    ? c.req.header('Authorization')!.slice(7)
+    : undefined;
+  const token = cookieToken ?? bearer;
+  return token ? subjectFromAccessToken(token) : null;
+}
+
+export async function clientKey(c: Context): Promise<string> {
+  const userId = await authenticatedUserId(c);
+  return userId ? `u:${userId}` : `ip:${resolveClientIp(c)}`;
+}
+
+export function requestCost(method: string): number {
+  return ['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method.toUpperCase()) ? 1 : 5;
+}
+
+export function isExemptPath(method: string, path: string): boolean {
+  if (path === '/health' || path.startsWith('/api/v1/health') || path === '/metrics') return true;
+  const get = method.toUpperCase() === 'GET';
+  if (get && path.startsWith('/api/v1/media/file/')) return true;
+  if (get && path === '/api/v1/auth/csrf') return true;
+  return false;
+}
+
+function rateLimitResponse(c: Context, limit: number, resetAt: number): Response {
+  const retryAfter = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
+  c.header('Retry-After', String(retryAfter));
+  c.header('X-RateLimit-Limit', String(limit));
+  c.header('X-RateLimit-Remaining', '0');
+  return c.json(
+    { error: 'TOO_MANY_REQUESTS', message: `Rate limit exceeded. Retry after ${retryAfter}s.` },
+    429
+  );
+}
+
+export function rateLimitMiddleware(options: RateLimitOptions = {}) {
+  getConfig();
+  const settings = parseRateLimitSettings();
+  const { max, windowMs, authMax } = {
+    max: options.max ?? settings.max,
+    windowMs: options.windowMs ?? settings.windowMs,
+    authMax: options.authMax ?? settings.authMax,
+  };
+
+  return async (c: Context, next: Next): Promise<Response | undefined> => {
+    const path = new URL(c.req.url).pathname;
+    if (isExemptPath(c.req.method, path)) {
+      await next();
+      return;
+    }
+
+    const key = await clientKey(c);
+    const limit = key.startsWith('u:') ? authMax : max;
+    const now = Date.now();
+    const storeInstance = await getStore();
+    const result = await storeInstance.consume(key, requestCost(c.req.method), windowMs, now);
+
+    if (result.count > limit) {
+      return rateLimitResponse(c, limit, result.resetAt);
+    }
+
+    c.header('X-RateLimit-Limit', String(limit));
+    c.header('X-RateLimit-Remaining', String(Math.max(0, limit - result.count)));
+    await next();
+    return;
+  };
+}
+
+export function pluginRateLimitMiddleware(pluginName: string, rpm?: number, tenantId?: string | null) {
+  getConfig();
+  const limit = rpm && rpm > 0 ? Math.floor(rpm) : 120;
+  const windowMs = 60_000;
+
+  return async (c: Context, next: Next): Promise<Response | undefined> => {
+    const now = Date.now();
+    const storeInstance = await getStore();
+    const result = await storeInstance.consume(`plugin-routes:${tenantId ?? 'platform'}:${pluginName}`, 1, windowMs, now);
+
+    if (result.count > limit) {
+      return rateLimitResponse(c, limit, result.resetAt);
+    }
+
+    c.header('X-RateLimit-Limit', String(limit));
+    c.header('X-RateLimit-Remaining', String(Math.max(0, limit - result.count)));
+    await next();
+    return;
+  };
+}
+
+export function loginRateLimitMiddleware(options: RateLimitOptions = {}) {
+  getConfig();
+  const settings = parseRateLimitSettings();
+  const loginMax = options.loginMax ?? settings.loginMax;
+  const loginMaxPerIp = options.loginMaxPerIp ?? settings.loginMaxPerIp;
+  const windowMs = options.loginWindowMs ?? settings.loginWindowMs;
+
+  return async (c: Context, next: Next): Promise<Response | undefined> => {
+    if (c.req.method.toUpperCase() !== 'POST') {
+      await next();
+      return;
+    }
+
+    const ip = resolveClientIp(c);
+    const body = await c.req.json().catch(() => null) as { email?: unknown; apiKey?: unknown } | null;
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase().slice(0, 254) : '';
+    const apiKeyPrefix = typeof body?.apiKey === 'string'
+      ? (body.apiKey.trim().split('_')[1] ?? '').slice(0, 32)
+      : '';
+    const now = Date.now();
+    const storeInstance = await getStore();
+
+    const ipKey = `login:ip:${ip}`;
+    const ipResult = await storeInstance.consume(ipKey, 1, windowMs, now);
+    if (ipResult.count > loginMaxPerIp) {
+      return rateLimitResponse(c, loginMaxPerIp, ipResult.resetAt);
+    }
+
+    if (email) {
+      const emailKey = `login:email:${email}`;
+      const emailResult = await storeInstance.consume(emailKey, 1, windowMs, now);
+      if (emailResult.count > loginMax) {
+        return rateLimitResponse(c, loginMax, emailResult.resetAt);
+      }
+    }
+
+    if (apiKeyPrefix) {
+      const keyResult = await storeInstance.consume(`login:key:${apiKeyPrefix}`, 1, windowMs, now);
+      if (keyResult.count > loginMax) {
+        return rateLimitResponse(c, loginMax, keyResult.resetAt);
+      }
+    }
+
+    await next();
+    return;
+  };
+}

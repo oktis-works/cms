@@ -17,12 +17,11 @@
     "tools/*"
   ],
   "overrides": {
-    "ioredis": "5.3.0",
     "fast-xml-parser": "4.5.7"
   },
   "scripts": {
-    "dev": "bun --cwd packages/cms run dev",
-    "build": "bun --cwd packages/cms run build",
+    "dev": "bun --cwd=packages/cms run dev",
+    "build": "bun --cwd=packages/cms run build",
     "test": "vitest",
     "test:run": "vitest run",
     "lint": "oxlint .",
@@ -43,18 +42,28 @@
     "version-packages": "changeset version; node scripts/sync-version.mjs --write && node packages/cms/scripts/generate-versions.mjs",
     "sync-version": "node scripts/sync-version.mjs",
     "publish:all": "node scripts/prepare-publish.mjs && for pkg in packages/cms packages/create-okcms packages/validation; do [ -f \"$pkg/package.json\" ] || continue; echo \"→ publishing $pkg\"; (cd \"$pkg\" && npm publish --access public) || exit 1; done",
-    "check:theme-compat": "node scripts/check-theme-compatibility.mjs"
+    "check:theme-compat": "node scripts/check-theme-compatibility.mjs",
+    "check:cycles": "node scripts/check-import-cycles.mjs"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@solidjs/meta": "^2.0.0",
+    "@solidjs/router": "0.13.0",
+    "pg-boss": "^12.41.0"
+  },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.1.0",
+    "@playwright/test": "^1.65.2",
+    "@types/ioredis": "^4.28.10",
     "@types/node": "22.0.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@types/redis": "^4.0.10",
+    "axe-core": "^4.14.1",
     "oxlint": "^1.95.0",
-    "playwright": "1.59.1",
-    "playwright-core": "1.59.1",
+    "playwright": "^1.65.2",
+    "playwright-core": "^1.65.2",
     "typescript": "5.7.3",
+    "vite": "^8.4.1",
     "vitest": "4.1.12"
   },
   "packageManager": "bun@1.4.4"

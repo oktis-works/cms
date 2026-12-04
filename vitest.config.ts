@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 // Entrada CJS do @aws-sdk/client-s3: dist-es (ESM) tem imports extensionless que
 // falham ao serem carregados nativamente pelo runner do vitest — apontamos o alias
 // para dist-cjs (forma suportada por require/nativa).
-const awsRequire = createRequire(path.resolve(__dirname, 'packages/core/package.json'));
+const awsRequire = createRequire(path.resolve(__dirname, 'packages/cms/package.json'));
 const awsEntry = awsRequire.resolve('@aws-sdk/client-s3');
 // @aws-sdk/core é transitivo (dep do client-s3) — resolve a partir dele
 const awsCoreEntry = createRequire(awsEntry).resolve('@aws-sdk/core');
@@ -54,15 +54,14 @@ export default defineConfig({
     include: [
       'packages/*/src/**/*.test.ts',
       'packages/*/tests/**/*.test.ts',
-      'apps/*/src/**/*.test.ts',
-      'apps/*/tests/**/*.test.ts',
+      'packages/*/src/**/*.test.tsx',
     ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
       include: [
         'packages/*/src/**/*.ts',
-        'apps/*/src/**/*.ts',
+        'packages/*/src/**/*.tsx',
       ],
       exclude: [
         '**/*.test.ts',
@@ -80,28 +79,30 @@ export default defineConfig({
   resolve: {
     conditions: ['node', 'development|production'],
     alias: {
-      '@oktis-works/types': path.resolve(__dirname, 'packages/types/src'),
-      '@oktis-works/config': path.resolve(__dirname, 'packages/config/src'),
-      '@oktis-works/database': path.resolve(__dirname, 'packages/database/src'),
-      '@oktis-works/auth': path.resolve(__dirname, 'packages/auth/src'),
-      '@oktis-works/core': path.resolve(__dirname, 'packages/core/src'),
-      '@oktis-works/validation': path.resolve(__dirname, 'packages/validation/src'),
-      '@oktis-works/validation/basic': path.resolve(__dirname, 'packages/validation/src/basic.ts'),
-      '@oktis-works/validation/choice': path.resolve(__dirname, 'packages/validation/src/choice.ts'),
-      '@oktis-works/validation/client-validate': path.resolve(__dirname, 'packages/validation/src/client-validate.ts'),
-      '@oktis-works/validation/conditional': path.resolve(__dirname, 'packages/validation/src/conditional.ts'),
-      '@oktis-works/validation/media': path.resolve(__dirname, 'packages/validation/src/media.ts'),
-      '@oktis-works/validation/relational': path.resolve(__dirname, 'packages/validation/src/relational.ts'),
-      '@oktis-works/validation/structural': path.resolve(__dirname, 'packages/validation/src/structural.ts'),
-      '@oktis-works/validation/clone': path.resolve(__dirname, 'packages/validation/src/clone.ts'),
-      '@oktis-works/plugin-sdk': path.resolve(__dirname, 'packages/plugin-sdk/src'),
-      '@oktis-works/theme-sdk': path.resolve(__dirname, 'packages/theme-sdk/src'),
-      '@oktis-works/plugin-runtime': path.resolve(__dirname, 'packages/plugin-runtime/src'),
-      '@oktis-works/theme-runtime': path.resolve(__dirname, 'packages/theme-runtime/src'),
-      '@oktis-works/theme-builder': path.resolve(__dirname, 'packages/theme-builder/src'),
-      '@oktis-works/api-client': path.resolve(__dirname, 'packages/api-client/src'),
-      '@oktis-works/cms': path.resolve(__dirname, 'packages/cli/src'),
-      '@oktis-works/ui': path.resolve(__dirname, 'packages/ui/src'),
+      // Monolith: every former @oktis-works/* package lives under packages/cms/src.
+      // Aliases remain so legacy specifiers in vi.mock() resolve to the same files.
+      '@oktis-works/types': path.resolve(__dirname, 'packages/cms/src/sdk/types'),
+      '@oktis-works/config': path.resolve(__dirname, 'packages/cms/src/server/config'),
+      '@oktis-works/database': path.resolve(__dirname, 'packages/cms/src/server/db'),
+      '@oktis-works/auth': path.resolve(__dirname, 'packages/cms/src/server/modules/auth'),
+      '@oktis-works/core': path.resolve(__dirname, 'packages/cms/src/server/modules'),
+      '@oktis-works/validation': path.resolve(__dirname, 'packages/cms/src/sdk/validation'),
+      '@oktis-works/validation/basic': path.resolve(__dirname, 'packages/cms/src/sdk/validation/basic.ts'),
+      '@oktis-works/validation/choice': path.resolve(__dirname, 'packages/cms/src/sdk/validation/choice.ts'),
+      '@oktis-works/validation/client-validate': path.resolve(__dirname, 'packages/cms/src/sdk/validation/client-validate.ts'),
+      '@oktis-works/validation/conditional': path.resolve(__dirname, 'packages/cms/src/sdk/validation/conditional.ts'),
+      '@oktis-works/validation/media': path.resolve(__dirname, 'packages/cms/src/sdk/validation/media.ts'),
+      '@oktis-works/validation/relational': path.resolve(__dirname, 'packages/cms/src/sdk/validation/relational.ts'),
+      '@oktis-works/validation/structural': path.resolve(__dirname, 'packages/cms/src/sdk/validation/structural.ts'),
+      '@oktis-works/validation/clone': path.resolve(__dirname, 'packages/cms/src/sdk/validation/clone.ts'),
+      '@oktis-works/plugin': path.resolve(__dirname, 'packages/cms/src/sdk/plugin'),
+      '@oktis-works/plugin-sdk': path.resolve(__dirname, 'packages/cms/src/sdk/plugin'),
+      '@oktis-works/theme-sdk': path.resolve(__dirname, 'packages/cms/src/sdk/theme'),
+      '@oktis-works/plugin-runtime': path.resolve(__dirname, 'packages/cms/src/server/modules/plugins/runtime'),
+      '@oktis-works/theme-runtime': path.resolve(__dirname, 'packages/cms/src/server/modules/themes/runtime'),
+      '@oktis-works/theme-builder': path.resolve(__dirname, 'packages/cms/src/cli/theme-builder'),
+      '@oktis-works/api-client': path.resolve(__dirname, 'packages/cms/src/sdk/api-client'),
+      '@oktis-works/ui': path.resolve(__dirname, 'packages/cms/src/admin/src/ui'),
       '@oktis-works/test-utils': path.resolve(__dirname, 'packages/test-utils'),
       '@aws-sdk/client-s3': awsEntry,
       '@aws-sdk/core': awsCoreEntry,

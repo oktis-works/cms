@@ -1,0 +1,32 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "composite": true,
+    "tsBuildInfoFile": "tsconfig.tsbuildinfo",
+    "skipLibCheck": true,
+    "baseUrl": "."
+  },
+  "include": [
+    "src/index.ts",
+    "src/server/**/*",
+    "src/cli/**/*",
+    "src/sdk/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/admin/**/*",
+    "src/admin/**/*.test.ts",
+    "src/admin/**/*.test.tsx",
+    "src/cli/**/*.test.ts",
+    "src/sdk/**/*.test.ts",
+    "src/sdk/**/*.test.tsx",
+    "src/server/**/*.test.ts",
+    "src/server/**/*.test.js"
+  ]
+}

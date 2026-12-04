@@ -1,0 +1,11 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/categories/:id",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/categories/index.ts:30"
+}

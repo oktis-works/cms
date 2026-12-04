@@ -1,7 +1,7 @@
 {
   "name": "@oktis-works/validation",
-  "version": "3.0.0",
-  "description": "Pure field validation library — UI-safe, sem dependência de banco",
+  "version": "3.0.1",
+  "description": "Compatibility re-export shim for @oktis-works/cms/sdk/validation (D-11, removed in 3.1.0)",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -53,7 +53,8 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+    "clean": "rm -rf dist tsconfig.tsbuildinfo",
+    "prepack": "tsc"
   },
   "license": "GPL-2.0-or-later",
   "repository": {
@@ -61,7 +62,7 @@
     "url": "https://github.com/oktis-works/cms",
     "directory": "packages/validation"
   },
-  "dependencies": {
-    "semver": "^7.6.0"
+  "peerDependencies": {
+    "@oktis-works/cms": "^4.0.0"
   }
 }

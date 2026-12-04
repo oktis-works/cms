@@ -1,0 +1,11 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/content-types/:slug",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/content-types/index.ts:45"
+}

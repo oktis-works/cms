@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/api/v1/themes/:id/config/restore-defaults",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/themes/index.ts:0"
+}

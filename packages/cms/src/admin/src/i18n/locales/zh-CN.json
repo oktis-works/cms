@@ -1,0 +1,509 @@
+{
+  "layout": {
+    "appName": "OkCMS",
+    "admin": "管理后台",
+    "nav": {
+      "dashboard": "仪表盘",
+      "content": "内容",
+      "media": "媒体库",
+      "users": "用户",
+      "menus": "菜单",
+      "settings": "设置",
+      "plugins": "插件",
+      "themes": "主题",
+      "customize": "自定义"
+    },
+    "actions": {
+      "logout": "退出",
+      "newPost": "新建文章",
+      "uploadMedia": "上传媒体",
+      "addUser": "添加用户",
+      "openSettings": "设置"
+    }
+  },
+  "dashboard": {
+    "title": "仪表盘",
+    "stats": {
+      "totalContent": "内容总数",
+      "published": "已发布",
+      "drafts": "草稿",
+      "mediaFiles": "媒体文件",
+      "users": "用户数"
+    },
+    "recent": {
+      "title": "最近内容",
+      "viewAll": "查看全部",
+      "empty": "暂无内容 — 创建第一篇！",
+      "columns": {
+        "title": "标题",
+        "type": "类型",
+        "status": "状态",
+        "updated": "更新时间"
+      }
+    },
+    "widgets": {
+      "atGlance": "概览",
+      "posts": "文章",
+      "postsDesc": "已发布 / 草稿 / 回收站",
+      "pages": "页面",
+      "pagesDesc": "已发布 / 草稿 / 回收站",
+      "media": "媒体",
+      "mediaDesc": "库中的文件",
+      "users": "用户",
+      "usersDesc": "总计 / 活跃 / 未激活",
+      "version": "版本",
+      "storage": "存储",
+      "quickDraft": {
+        "title": "快速草稿",
+        "heading": "标题",
+        "headingPlaceholder": "为草稿起个标题",
+        "content": "内容",
+        "contentPlaceholder": "你在想什么？",
+        "save": "保存草稿",
+        "yourDrafts": "你的草稿",
+        "noDrafts": "暂无草稿。"
+      },
+      "activity": {
+        "title": "活动",
+        "empty": "暂无活动。"
+      }
+    }
+  },
+  "content": {
+    "list": {
+      "title": "内容管理",
+      "description": "搜索、筛选、编辑和发布您的内容。",
+      "columns": {
+        "title": "标题",
+        "type": "类型",
+        "status": "状态",
+        "updated": "更新时间"
+      },
+      "actions": {
+        "edit": "编辑",
+        "publish": "发布",
+        "unpublish": "取消发布",
+        "delete": "删除"
+      },
+      "filters": {
+        "search": "搜索内容…",
+        "allTypes": "所有类型",
+        "allStatus": "所有状态"
+      },
+      "buttons": {
+        "new": "+ 新建内容",
+        "search": "搜索"
+      },
+      "empty": "未找到内容。",
+      "statuses": {
+        "draft": "草稿",
+        "published": "已发布",
+        "archived": "已归档"
+      },
+      "confirmDelete": "确定删除 \"{title}\"？",
+      "toasts": {
+        "published": "内容已发布 ✓",
+        "unpublished": "已取消发布 ✓"
+      }
+    },
+    "editor": {
+      "type": "类型",
+      "title": "标题",
+      "slug": "别名",
+      "excerpt": "摘要",
+      "featuredImage": "特色图片 (媒体ID)",
+      "status": "状态",
+      "statusOptions": {
+        "draft": "草稿",
+        "published": "已发布",
+        "archived": "已归档"
+      },
+      "layout": "布局",
+      "layoutAuto": "自动 (主题层级)",
+      "customFields": "自定义字段",
+      "inspectTypes": "查看可用类型",
+      "save": "保存",
+      "saved": "内容保存成功。"
+    },
+    "taxonomy": {
+      "editTerm": "编辑术语"
+    }
+  },
+  "menus": {
+    "title": "菜单",
+    "description": "创建和管理网站使用的导航菜单。",
+    "hint": "菜单独立于内容类型，可由主题进行渲染。",
+    "new": "新建菜单",
+    "create": "创建菜单",
+    "edit": "编辑菜单",
+    "name": "名称",
+    "slug": "别名",
+    "items": "菜单项 (JSON)",
+    "itemsHint": "使用菜单项对象组成的 JSON 数组。",
+    "invalidItems": "菜单项必须是有效的 JSON 数组。",
+    "saved": "菜单已保存。",
+    "deleted": "菜单已删除。",
+    "empty": "暂无菜单。",
+    "confirmDelete": "删除菜单“{name}”？"
+  },
+  "media": {
+    "title": "媒体库",
+    "description": "上传和管理图片、视频和文档。文件存储在 `uploads/` 并公开访问。",
+    "upload": {
+      "dropzone": "拖拽文件到这里或",
+      "select": "选择文件",
+      "uploading": "上传中…",
+      "hint": "图片、视频、音频和文档 · 单文件最大 25MB"
+    },
+    "toolbar": {
+      "search": "按名称或 alt 搜索…",
+      "allTypes": "所有类型",
+      "searchBtn": "搜索"
+    },
+    "mimeTypes": {
+      "png": "PNG",
+      "jpeg": "JPEG",
+      "gif": "GIF",
+      "webp": "WebP",
+      "svg": "SVG",
+      "pdf": "PDF",
+      "mp4": "MP4",
+      "mp3": "MP3"
+    },
+    "empty": "暂无文件。上传第一个！",
+    "details": {
+      "title": "详情",
+      "file": "文件",
+      "type": "类型",
+      "size": "大小",
+      "url": "链接",
+      "copy": "复制",
+      "alt": "替代文本",
+      "caption": "说明",
+      "save": "保存详情",
+      "delete": "删除",
+      "close": "关闭",
+      "confirmDelete": "确定删除 \"{filename}\"? 文件将从磁盘移除。",
+      "saved": "详情已保存 ✓",
+      "copied": "链接已复制 ✓",
+      "copyError": "无法复制链接"
+    },
+    "toasts": {
+      "uploaded": "已上传 {count} 个文件 ✓"
+    }
+  },
+  "users": {
+    "title": "用户管理",
+    "description": "管理账户、角色和项目访问权限。",
+    "new": "新用户",
+    "toolbar": {
+      "search": "按姓名或邮箱搜索…",
+      "allStatus": "所有状态",
+      "active": "激活",
+      "inactive": "未激活",
+      "newBtn": "+ 新用户",
+      "searchBtn": "搜索"
+    },
+    "table": {
+      "name": "姓名",
+      "email": "邮箱",
+      "role": "角色",
+      "status": "状态",
+      "lastAccess": "最后访问",
+      "actions": {
+        "manage": "管理",
+        "delete": "删除"
+      }
+    },
+    "empty": "未找到用户。",
+    "noRole": "无角色",
+    "detail": {
+      "title": "管理用户",
+      "fields": {
+        "name": "姓名",
+        "email": "邮箱",
+        "status": "状态",
+        "role": "角色",
+        "password": "密码"
+      },
+      "statusOptions": {
+        "active": "激活",
+        "inactive": "未激活"
+      },
+      "rolePlaceholder": "— 无角色 —",
+      "meta": "创建于 {created} · 最后访问 {lastAccess}",
+      "actions": {
+        "save": "保存",
+        "resetPassword": "重置密码",
+        "close": "关闭"
+      },
+      "passwordPrompt": "为 {email} 设置新密码 (最少 8 字符):",
+      "passwordError": "密码至少需要 8 个字符",
+      "toasts": {
+        "roleUpdated": "{name} 的角色已更新 ✓",
+        "passwordChanged": "{name} 的密码已修改 ✓",
+        "saved": "用户 {name} 已保存 ✓",
+        "deleted": "用户 {name} 已删除 ✓"
+      },
+      "confirmDelete": "确定删除用户 {email}？"
+    }
+  },
+  "settings": {
+    "general": {
+      "title": "常规",
+      "description": "网站显示的基本信息。",
+      "back": "← 所有设置",
+      "fields": {
+        "siteTitle": "网站标题",
+        "siteTitlePlaceholder": "我的网站",
+        "siteDescription": "描述",
+        "siteDescriptionPlaceholder": "基于 OkCMS 的新网站",
+        "language": "语言",
+        "timezone": "时区",
+        "timezonePlaceholder": "Asia/Shanghai"
+      },
+      "saved": "设置已保存 ✓",
+      "loading": "加载中…",
+      "save": "保存"
+    },
+    "postTypes": {
+      "title": "内容类型",
+      "description": "创建自定义内容类型 (CPT)，除文章和页面外。",
+      "form": {
+        "title": "创建内容类型",
+        "slug": "别名 (单数，例：portfolio)",
+        "slugHint": "仅限小写字母、数字和下划线",
+        "singular": "单数名称",
+        "plural": "复数名称",
+        "supports": "支持功能",
+        "supportsOptions": {
+          "title": "标题",
+          "editor": "编辑器",
+          "thumbnail": "特色图片",
+          "excerpt": "摘要",
+          "revisions": "版本控制"
+        },
+        "hasArchive": "拥有公开归档页 (/slug)",
+        "create": "创建"
+      },
+      "table": {
+        "slug": "别名",
+        "singular": "单数",
+        "plural": "复数",
+        "source": "来源",
+        "supports": "支持功能",
+        "archive": "归档",
+        "actions": {
+          "remove": "移除"
+        }
+      },
+      "sources": {
+        "admin": "后台",
+        "core": "核心"
+      }
+    },
+    "taxonomies": {
+      "title": "分类法",
+      "description": "创建自定义分类法并关联到内容类型。",
+      "form": {
+        "title": "创建分类法",
+        "name": "名称 (例：类型)",
+        "slug": "别名 (可选，从名称生成)",
+        "slugHint": "仅限小写字母、数字和下划线",
+        "hierarchical": "层级化 (允许父/子术语)",
+        "attachTo": "关联到内容类型",
+        "create": "创建"
+      },
+      "table": {
+        "taxonomy": "分类法",
+        "hierarchical": "层级化",
+        "attachedTypes": "关联的内容类型",
+        "actions": {
+          "remove": "移除"
+        }
+      }
+    },
+    "seo": {
+      "title": "SEO",
+      "description": "配置 SEO 设置：站点地图、robots.txt、元标签和 Open Graph。",
+      "back": "← 所有设置",
+      "saved": "SEO 设置已保存 ✓",
+      "loading": "加载中…",
+      "save": "保存更改",
+      "fields": {
+        "siteTitle": "网站标题",
+        "siteTitlePlaceholder": "我的网站",
+        "siteDescription": "网站描述",
+        "siteDescriptionPlaceholder": "基于 OkCMS 的新网站",
+        "siteUrl": "网站 URL",
+        "siteUrlPlaceholder": "https://example.com",
+        "language": "语言",
+        "languagePlaceholder": "zh-CN"
+      },
+      "robots": {
+        "title": "robots.txt",
+        "description": "控制搜索引擎爬虫如何访问您的网站。",
+        "enabled": "启用 robots.txt",
+        "enabledHint": "禁用时不提供 robots.txt。",
+        "rules": "自定义 robots.txt 规则",
+        "rulesPlaceholder": "User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml",
+        "defaultRobots": "默认元机器人标签",
+        "defaultRobotsHint": "应用于没有每页机器人标签替换的页面。"
+      },
+      "sitemap": {
+        "title": "站点地图",
+        "description": "为搜索引擎配置 XML 站点地图生成。",
+        "enabled": "启用 sitemap.xml",
+        "enabledHint": "禁用时，/sitemap.xml 返回空 urlset。",
+        "maxItems": "每个站点地图的最大项目数",
+        "maxItemsPlaceholder": "50000",
+        "includeTypes": "包含内容类型",
+        "includeTypesPlaceholder": "post, page",
+        "includeTypesHint": "要包含的内容类型别名，用逗号分隔。留空以包含所有公共类型。",
+        "changefreq": "默认变更频率",
+        "priority": "默认优先级",
+        "priorityHint": "0.0 到 1.0"
+      },
+      "og": {
+        "title": "Open Graph",
+        "description": "控制网站在社交媒体上分享时的显示方式。",
+        "type": "默认 Open Graph 类型",
+        "image": "默认 Open Graph 图片",
+        "imagePlaceholder": "https://example.com/og-image.jpg"
+      },
+      "twitter": {
+        "title": "Twitter Cards",
+        "card": "Twitter 卡片类型",
+        "cardHint": "summary 或 summary_large_image"
+      }
+    }
+  },
+  "notFound": {
+    "title": "页面未找到",
+    "description": "地址可能已过期，或页面已被移动。请检查网址，或访问以下栏目之一。",
+    "requestedPath": "您尝试打开的地址",
+    "suggestionsLabel": "或访问以下栏目",
+    "goHome": "返回首页",
+    "goBack": "返回"
+  },
+  "login": {
+    "title": "登录",
+    "subtitle": "登录您的账户",
+    "email": "邮箱",
+    "password": "密码",
+    "submit": "登录",
+    "failed": "邮箱或密码无效"
+  },
+  "common": {
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "close": "关闭",
+    "confirm": "确认",
+    "loading": "加载中…",
+    "yes": "是",
+    "no": "否",
+    "search": "搜索",
+    "filter": "筛选",
+    "create": "创建",
+    "update": "更新",
+    "remove": "移除",
+    "viewAll": "查看全部",
+    "back": "返回",
+    "next": "下一页",
+    "previous": "上一页",
+    "page": "页",
+    "of": "/",
+    "items": "项",
+    "item": "项",
+    "empty": "未找到 {items}。",
+    "toast": {
+      "success": "✓",
+      "error": "错误: {message}"
+    },
+    "status": {
+      "active": "激活",
+      "inactive": "未激活",
+      "draft": "草稿",
+      "published": "已发布",
+      "archived": "已归档",
+      "locked": "已锁定"
+    },
+    "language": "语言"
+  },
+  "activity": {
+    "justNow": "刚刚",
+    "minAgo": "分钟前",
+    "ago": "前",
+    "published": "已发布",
+    "updated": "已更新",
+    "newUser": "新用户：{name}"
+  },
+  "adminBar": {
+    "mainMenu": "主菜单",
+    "notifications": "通知",
+    "notificationsEmpty": "暂无最新活动",
+    "settings": "设置",
+    "toggleSidebar": "切换侧边栏",
+    "userMenu": "用户菜单"
+  },
+  "footer": {
+    "copyright": "© 2026 OkCMS。保留所有权利。",
+    "links": "链接",
+    "website": "网站",
+    "github": "GitHub",
+    "docs": "文档",
+    "community": "社区",
+    "poweredBy": "由 Oktis Works 驱动"
+  },
+  "helpTabs": {
+    "title": "帮助",
+    "label": "帮助",
+    "tabs": "帮助主题",
+    "topics": {
+      "overview": {
+        "label": "概览",
+        "content": "<h4>欢迎使用 OkCMS 控制台</h4><p>此控制台让您可以概览网站的内容和活动。</p><h4>可用小工具</h4><ul><li><strong>概览：</strong>文章、页面、媒体和用户的总览</li><li><strong>快速草稿：</strong>从控制台快速保存草稿</li><li><strong>活动：</strong>最近的网站活动和更新</li></ul>"
+      },
+      "content": {
+        "label": "内容管理",
+        "content": "<h4>管理内容</h4><p>在“内容”部分创建、编辑和发布内容。</p><h4>快捷操作</h4><ul><li>点击“新建内容”创建新文章或页面</li><li>使用筛选器查找特定内容</li><li>可对多个项目执行批量操作</li></ul>"
+      },
+      "media": {
+        "label": "媒体库",
+        "content": "<h4>管理媒体</h4><p>上传和管理图片、视频及文档。</p><h4>提示</h4><ul><li>拖放文件即可上传</li><li>添加替代文本以提升可访问性</li><li>用文件夹整理（即将推出）</li></ul>"
+      }
+    }
+  },
+  "screenOptions": {
+    "title": "屏幕选项",
+    "label": "屏幕选项",
+    "showOnScreen": "在屏幕上显示"
+  },
+  "themes": {
+    "title": "主题",
+    "description": "管理已安装的主题。",
+    "directoryHint": "从项目的 themes/ 目录自动检测。使用 CLI 或部署文件来添加主题。",
+    "version": "版本",
+    "active": "激活",
+    "status": {
+      "active": "激活",
+      "installed": "已安装",
+      "inactive": "未激活"
+    },
+    "activate": "激活",
+    "deactivate": "停用",
+    "customize": "自定义",
+    "install": "安装主题",
+    "name": "主题名称",
+    "manifest": "清单 (JSON)",
+    "loadError": "无法加载主题。",
+    "activateError": "无法激活主题。",
+    "deactivateError": "无法停用主题。",
+    "deactivateBlocked": "至少必须保留一个激活的主题。",
+    "installError": "无法安装主题。",
+    "reload": "重新加载",
+    "empty": "没有已安装的主题。"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/sitemap.xml",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from apps/web/src/index.ts:0"
+}

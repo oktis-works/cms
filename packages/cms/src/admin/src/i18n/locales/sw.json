@@ -1,0 +1,509 @@
+{
+  "layout": {
+    "appName": "OkCMS",
+    "admin": "Admin",
+    "nav": {
+      "dashboard": "Dashibodi",
+      "content": "Maudhui",
+      "media": "Media",
+      "users": "Watumiaji",
+      "menus": "Menyu",
+      "settings": "Mipangilio",
+      "plugins": "Programu-jalizi",
+      "themes": "Mandhari",
+      "customize": "Kipekee"
+    },
+    "actions": {
+      "logout": "Ondoka",
+      "newPost": "Kipya cha Post",
+      "uploadMedia": "Pakua Media",
+      "addUser": "Ongeza Mtumiaji",
+      "openSettings": "Mipangilio"
+    }
+  },
+  "dashboard": {
+    "title": "Dashibodi",
+    "stats": {
+      "totalContent": "Jumla ya Maudhui",
+      "published": "Yametolewa",
+      "drafts": "Draft",
+      "mediaFiles": "Faili za Media",
+      "users": "Watumiaji"
+    },
+    "recent": {
+      "title": "Maudhui ya Hivi Karibuni",
+      "viewAll": "Ona Yote",
+      "empty": "Hakuna maudhui bado — unda la kwanza!",
+      "columns": {
+        "title": "Kichwa",
+        "type": "Aina",
+        "status": "Hali",
+        "updated": "Yasasishwa"
+      }
+    },
+    "widgets": {
+      "atGlance": "Kwa mtazamo",
+      "posts": "Machapisho",
+      "postsDesc": "Zilizochapishwa / Rasimu / Tupio",
+      "pages": "Kurasa",
+      "pagesDesc": "Zilizochapishwa / Rasimu / Tupio",
+      "media": "Midia",
+      "mediaDesc": "Faili kwenye maktaba",
+      "users": "Watumiaji",
+      "usersDesc": "Jumla / Hai / Haifanyi",
+      "version": "Toleo",
+      "storage": "Hifadhi",
+      "quickDraft": {
+        "title": "Rasimu ya haraka",
+        "heading": "Kichwa",
+        "headingPlaceholder": "Toa kichwa kwa rasimu yako",
+        "content": "Maudhui",
+        "contentPlaceholder": "Una kufikiria nini?",
+        "save": "Hifadhi rasimu",
+        "yourDrafts": "Rasimu zako",
+        "noDrafts": "Bado hakuna rasimu."
+      },
+      "activity": {
+        "title": "Shughuli",
+        "empty": "Bado hakuna shughuli."
+      }
+    }
+  },
+  "content": {
+    "list": {
+      "title": "Maudhui",
+      "description": "Tafuta, chuja, hariri na toa maudhui yako.",
+      "columns": {
+        "title": "Kichwa",
+        "type": "Aina",
+        "status": "Hali",
+        "updated": "Yasasishwa"
+      },
+      "actions": {
+        "edit": "Hariri",
+        "publish": "Toa",
+        "unpublish": "Futa Utoaji",
+        "delete": "Futa"
+      },
+      "filters": {
+        "search": "Tafuta maudhui…",
+        "allTypes": "Zote Aina",
+        "allStatus": "Zote Hali"
+      },
+      "buttons": {
+        "new": "+ Maudhui Mpya",
+        "search": "Tafuta"
+      },
+      "empty": "Hakuna maudhui yaliyopatikana.",
+      "statuses": {
+        "draft": "Draft",
+        "published": "Yametolewa",
+        "archived": "Imehifadhiwa"
+      },
+      "confirmDelete": "Futa \"{title}\"?",
+      "toasts": {
+        "published": "Maudhui yametolewa ✓",
+        "unpublished": "Utoaji umefutwa ✓"
+      }
+    },
+    "editor": {
+      "type": "Aina",
+      "title": "Kichwa",
+      "slug": "Slug",
+      "excerpt": "Muhtasar",
+      "featuredImage": "Picha ya Kuonekana (ID ya Media)",
+      "status": "Hali",
+      "statusOptions": {
+        "draft": "Draft",
+        "published": "Yametolewa",
+        "archived": "Imehifadhiwa"
+      },
+      "layout": "Mtindo",
+      "layoutAuto": "Kioto (mtindo wa mraba)",
+      "customFields": "Vipengee Vya Kipekee",
+      "inspectTypes": "Chunguza Aina Zinazopatikana",
+      "save": "Hifadhi",
+      "saved": "Maudhui yamehifadhiwa kwa mafanikio."
+    },
+    "taxonomy": {
+      "editTerm": "Hariri neno"
+    }
+  },
+  "menus": {
+    "title": "Menyu",
+    "description": "Unda na udhibiti menyu za urambazaji za tovuti yako.",
+    "hint": "Menyu ziko huru kutoka aina za maudhui na zinaweza kuonyeshwa na mandhari.",
+    "new": "Menyu mpya",
+    "create": "Unda menyu",
+    "edit": "Hariri menyu",
+    "name": "Jina",
+    "slug": "Slug",
+    "items": "Vipengee vya menyu (JSON)",
+    "itemsHint": "Tumia safu ya JSON ya vitu vya menyu.",
+    "invalidItems": "Vipengee vya menyu lazima viwe safu halali ya JSON.",
+    "saved": "Menyu imehifadhiwa.",
+    "deleted": "Menyu imefutwa.",
+    "empty": "Hakuna menyu bado.",
+    "confirmDelete": "Futa menyu \"{name}\"?"
+  },
+  "media": {
+    "title": "Maktaba ya Media",
+    "description": "Pakua na udhibiti picha, video na nyaraka. Faili ziko kwenye `uploads/` na hudhuriwe umma.",
+    "upload": {
+      "dropzone": "Buruta faili hapa au",
+      "select": "Chagua Faili",
+      "uploading": "Inapakia…",
+      "hint": "Picha, video, sauti na nyaraka · hadi 25MB kwa faili"
+    },
+    "toolbar": {
+      "search": "Tafuta kwa jina au alt…",
+      "allTypes": "Zote Aina",
+      "searchBtn": "Tafuta"
+    },
+    "mimeTypes": {
+      "png": "PNG",
+      "jpeg": "JPEG",
+      "gif": "GIF",
+      "webp": "WebP",
+      "svg": "SVG",
+      "pdf": "PDF",
+      "mp4": "MP4",
+      "mp3": "MP3"
+    },
+    "empty": "Hakuna faili bado. Pakua ya kwanza!",
+    "details": {
+      "title": "Maelezo",
+      "file": "Faili",
+      "type": "Aina",
+      "size": "Ukubwa",
+      "url": "URL",
+      "copy": "Nakili",
+      "alt": "Maandishi ya Badala",
+      "caption": "Kichwa cha Picha",
+      "save": "Hifadhi Maelezo",
+      "delete": "Futa",
+      "close": "Funga",
+      "confirmDelete": "Futa \"{filename}\"? Faili itafutwa kwenye diski.",
+      "saved": "Maelezo yamehifadhiwa ✓",
+      "copied": "URL imenakiliwa ✓",
+      "copyError": "Haikuweza nakili URL"
+    },
+    "toasts": {
+      "uploaded": "Faili {count} zimepakwa ✓"
+    }
+  },
+  "users": {
+    "title": "Watumiaji",
+    "description": "Simamia akaunti, nafasi na ufikiaji wa mradi.",
+    "new": "Mtumiaji Mpya",
+    "toolbar": {
+      "search": "Tafuta kwa jina au baruapepe…",
+      "allStatus": "Zote Hali",
+      "active": "Wawezeshaji",
+      "inactive": "Hawawezeshaji",
+      "newBtn": "+ Mtumiaji Mpya",
+      "searchBtn": "Tafuta"
+    },
+    "table": {
+      "name": "Jina",
+      "email": "Baruapepe",
+      "role": "Nafasi",
+      "status": "Hali",
+      "lastAccess": "Ufikiaji wa Mwisho",
+      "actions": {
+        "manage": "Simamia",
+        "delete": "Futa"
+      }
+    },
+    "empty": "Hakuna watumiaji waliopatikana.",
+    "noRole": "Hakuna jukumu",
+    "detail": {
+      "title": "Simamia Mtumiaji",
+      "fields": {
+        "name": "Jina",
+        "email": "Baruapepe",
+        "status": "Hali",
+        "role": "Nafasi",
+        "password": "Nenosiri"
+      },
+      "statusOptions": {
+        "active": "Mwezeshaji",
+        "inactive": "Hawezeshaji"
+      },
+      "rolePlaceholder": "— hakuna nafasi —",
+      "meta": "Uliundwa {created} · ufikiaji wa mwisho {lastAccess}",
+      "actions": {
+        "save": "Hifadhi",
+        "resetPassword": "Weka Upya Nywila",
+        "close": "Funga"
+      },
+      "passwordPrompt": "Nywila mpya kwa {email} (angalau herufi 8):",
+      "passwordError": "Nywila inahitaji angalau herufi 8",
+      "toasts": {
+        "roleUpdated": "Nafasi ya {name} imesasishwa ✓",
+        "passwordChanged": "Nywila ya {name} imebadilishwa ✓",
+        "saved": "Mtumiwa {name} amehifadhiwa ✓",
+        "deleted": "Mtumiwa {name} amefutwa ✓"
+      },
+      "confirmDelete": "Futa mtumiaji {email}?"
+    }
+  },
+  "settings": {
+    "general": {
+      "title": "Jumla",
+      "description": "Maelezo ya msingi yanayoonyeshwa kwenye tovuti.",
+      "back": "← Mipangilio Yote",
+      "fields": {
+        "siteTitle": "Kichwa cha Tovuti",
+        "siteTitlePlaceholder": "Tovuti Yangu",
+        "siteDescription": "Maelezo",
+        "siteDescriptionPlaceholder": "Tovuti mpya ya OkCMS",
+        "language": "Lugha",
+        "timezone": "Eneo la Muda",
+        "timezonePlaceholder": "Africa/Nairobi"
+      },
+      "saved": "Mipangilio yamehifadhiwa ✓",
+      "loading": "Inapakia…",
+      "save": "Hifadhi"
+    },
+    "postTypes": {
+      "title": "Aina za Maudhui",
+      "description": "Unda aina za maudhui za kipekee (CPT) isipokuwa Post na Kurasa.",
+      "form": {
+        "title": "Unda Aina ya Maudhui",
+        "slug": "Slug (moja kwa moja, mfano: portfolio)",
+        "slugHint": "Herufi ndogo, namba na underscores tu",
+        "singular": "Jina la Mojamoja",
+        "plural": "Jina la Wingi",
+        "supports": "Inasaidia",
+        "supportsOptions": {
+          "title": "Kichwa",
+          "editor": "Editor",
+          "thumbnail": "Picha ya Kuonekana",
+          "excerpt": "Muhtasar",
+          "revisions": "Mapitio"
+        },
+        "hasArchive": "Ina Arshivi ya Umma (/slug)",
+        "create": "Unda"
+      },
+      "table": {
+        "slug": "Slug",
+        "singular": "Mojamoja",
+        "plural": "Wingi",
+        "source": "Chanzo",
+        "supports": "Inasaidia",
+        "archive": "Arshivi",
+        "actions": {
+          "remove": "Ondoa"
+        }
+      },
+      "sources": {
+        "admin": "Admin",
+        "core": "Core"
+      }
+    },
+    "taxonomies": {
+      "title": "Taksonomia",
+      "description": "Unda taksonomia za kipekee na uziunganishe na aina za maudhui.",
+      "form": {
+        "title": "Unda Taksonomia",
+        "name": "Jina (mfano: Janri)",
+        "slug": "Slug (chaguo msingi, hutengenezwa kutoka kwenye jina)",
+        "slugHint": "Herufi ndogo, namba na underscores tu",
+        "hierarchical": "Ya mraba (inaruha neno za mzazi/mtoto)",
+        "attachTo": "Unganisha kwa aina za maudhui",
+        "create": "Unda"
+      },
+      "table": {
+        "taxonomy": "Taksonomia",
+        "hierarchical": "Ya mraba",
+        "attachedTypes": "Aina za maudhui zilizounganishwa",
+        "actions": {
+          "remove": "Ondoa"
+        }
+      }
+    },
+    "seo": {
+      "title": "SEO",
+      "description": "Geuza mipangilio ya SEO: sitemap, robots.txt, meta tagi na Open Graph.",
+      "back": "← Mipangilio Yote",
+      "saved": "Mipangilio ya SEO yamehifadhiwa ✓",
+      "loading": "Inapakia…",
+      "save": "Hifadhi Mabadiliko",
+      "fields": {
+        "siteTitle": "Kichwa cha Tovuti",
+        "siteTitlePlaceholder": "Tovuti Yangu",
+        "siteDescription": "Maelezo ya Tovuti",
+        "siteDescriptionPlaceholder": "Tovuti mpya ya OkCMS",
+        "siteUrl": "URL ya Tovuti",
+        "siteUrlPlaceholder": "https://example.com",
+        "language": "Lugha",
+        "languagePlaceholder": "sw"
+      },
+      "robots": {
+        "title": "robots.txt",
+        "description": "Weka miili vya jinsi vifuatiliaji vya mitandao ya kutafuta vinaweza kuingia kwenye tovuti yako.",
+        "enabled": "Weka robots.txt",
+        "enabledHint": "Iliyoondolewa, robots.txt haitapatikana.",
+        "rules": "Mashauri ya robots.txt ya Kipekee",
+        "rulesPlaceholder": "User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml",
+        "defaultRobots": "Meta Roboti ya Kawaida",
+        "defaultRobotsHint": "Inategemea ukurasa hasa isiyo na msingi wa roboti."
+      },
+      "sitemap": {
+        "title": "Sitemap",
+        "description": "Geuza utungaji wa sitemap XML kwa mitandao ya kutafuta.",
+        "enabled": "Weka sitemap.xml",
+        "enabledHint": "Iliyoondolewa, /sitemap.itumieze urlset isiyopatikana.",
+        "maxItems": "Idadi ya kawaida ya vitu kila sitemap",
+        "maxItemsPlaceholder": "50000",
+        "includeTypes": "Ongeza aina za maudhui",
+        "includeTypesPlaceholder": "post, page",
+        "includeTypesHint": "Slugs za aina za maudhui, vimezuriwa na koma, ili kuongeza. Funga wazi ili kuongeza aina zote za awamu.",
+        "changefreq": "Mara ya Kawaida ya Mabadiliko",
+        "priority": "Ala ya Kawaida",
+        "priorityHint": "0.0 hadi 1.0"
+      },
+      "og": {
+        "title": "Open Graph",
+        "description": "Weka miili vya jinsi tovuti yako inavyoonekana wakati wa kuwaambatana kwenye mitandao ya kijamii.",
+        "type": "Aina ya Kawaida ya Open Graph",
+        "image": "Picha ya Kawaida ya Open Graph",
+        "imagePlaceholder": "https://example.com/og-image.jpg"
+      },
+      "twitter": {
+        "title": "Mafumbo ya Twitter",
+        "card": "Aina ya Mafia ya Twitter",
+        "cardHint": "summary au summary_large_image"
+      }
+    }
+  },
+  "notFound": {
+    "title": "Ukurasa haupatikani",
+    "description": "Anwani imeenda au ukurasa umehamishwa. Angalia anwani au nenda kwenye moja ya sehemu hizi.",
+    "requestedPath": "Ulijaribu kufungua",
+    "suggestionsLabel": "Au nenda kwenye moja ya sehemu hizi",
+    "goHome": "Rudi mwanzo",
+    "goBack": "Rudi"
+  },
+  "login": {
+    "title": "Ingia",
+    "subtitle": "Ingia kwenye akaunti yako",
+    "email": "Baruapepe",
+    "password": "Nywila",
+    "submit": "Ingia",
+    "failed": "Barua pepe au nenosiri si sahihi"
+  },
+  "common": {
+    "save": "Hifadhi",
+    "cancel": "Ghairi",
+    "delete": "Futa",
+    "edit": "Hariri",
+    "close": "Funga",
+    "confirm": "Thibitisha",
+    "loading": "Inapakia…",
+    "yes": "Ndiyo",
+    "no": "Hapana",
+    "search": "Tafuta",
+    "filter": "Chuja",
+    "create": "Unda",
+    "update": "Sasisha",
+    "remove": "Ondoa",
+    "viewAll": "Ona Zote",
+    "back": "Rudi",
+    "next": "Endelea",
+    "previous": "Nyuma",
+    "page": "Ukurasa",
+    "of": "kati ya",
+    "items": "vipengele",
+    "item": "kipengele",
+    "empty": "Hakuna {items} zilizopatikana.",
+    "toast": {
+      "success": "✓",
+      "error": "Hitilafu: {message}"
+    },
+    "status": {
+      "active": "Mwezeshaji",
+      "inactive": "Hawezeshaji",
+      "draft": "Draft",
+      "published": "Yametolewa",
+      "archived": "Imehifadhiwa",
+      "locked": "Imefungwa"
+    },
+    "language": "Lugha"
+  },
+  "activity": {
+    "justNow": "sasa hivi",
+    "minAgo": "dakika zilizopita",
+    "ago": "zilizopita",
+    "published": "Imechapishwa",
+    "updated": "Imesasishwa",
+    "newUser": "Mtumiaji mpya: {name}"
+  },
+  "adminBar": {
+    "mainMenu": "Menyu kuu",
+    "notifications": "Arifa",
+    "notificationsEmpty": "Hakuna shughuli ya karibu",
+    "settings": "Mipangilio",
+    "toggleSidebar": "Badilisha upande wa kando",
+    "userMenu": "Menyu ya mtumiaji"
+  },
+  "footer": {
+    "copyright": "© 2026 OkCMS. Haki zote zimehifadhiwa.",
+    "links": "Viungo",
+    "website": "Tovuti",
+    "github": "GitHub",
+    "docs": "Nyaraka",
+    "community": "Jamii",
+    "poweredBy": "Imeendeshwa na Oktis Works"
+  },
+  "helpTabs": {
+    "title": "Msaada",
+    "label": "Msaada",
+    "tabs": "Mada za msaada",
+    "topics": {
+      "overview": {
+        "label": "Kwa mtazamo",
+        "content": "<h4>Karibu kwenye Dashibodi ya OkCMS</h4><p>Dashibodi hii inakupa mwujuzi wa maudhui na shughuli za tovuti yako.</p><h4>Vifaa vinavyopatikana</h4><ul><li><strong>Kwa mtazamo:</strong> muhtasari wa machapisho, kurasa, midia na watumiaji</li><li><strong>Rasimu ya haraka:</strong> hifadhi rasimu kwa haraka kutoka dashibodi</li><li><strong>Shughuli:</strong> shughuli na masasisho ya hivi karibuni ya tovuti</li></ul>"
+      },
+      "content": {
+        "label": "Usimamizi wa maudhui",
+        "content": "<h4>Kusimamiza maudhui</h4><p>Tengeneza, hariri na chapisha maudhui kutoka sehemu ya Maudhui.</p><h4>Vitendo vya haraka</h4><ul><li>Bonyeza \"Maudhui mapya\" kutengeneza wigo kipya au ukurasa</li><li>Tumia vichujio kupata maudhui mahususi</li><li>Vitendo vya pamoja vinapatikana kwa vipengee vyengi</li></ul>"
+      },
+      "media": {
+        "label": "Maktaba ya media",
+        "content": "<h4>Kusimamiza midia</h4><p>Pakia na simamia picha, video na nyaraka.</p><h4>Vidokezo</h4><ul><li>Vuta na tone faili ili kupakia</li><li>Ongeza maandishi mbadala kwa ufikivu</li><li>Panga kwa folda (inakuja hivi karibuni)</li></ul>"
+      }
+    }
+  },
+  "screenOptions": {
+    "title": "Chaguo za skrini",
+    "label": "Chaguo za skrini",
+    "showOnScreen": "Onyesha kwenye skrini"
+  },
+  "themes": {
+    "title": "Mandhari",
+    "description": "Usimamie mandhari zilizosakinishwa.",
+    "directoryHint": "Zinagunduliwa kwa njia ya kivio kutoka kwenye direkta ya themes/ ya mradi. Tumia CLI au sakinisha faili kuongeza mandhari.",
+    "version": "Toleo",
+    "active": "Inayofanya kazi",
+    "status": {
+      "active": "Inayofanya kazi",
+      "installed": "Imewekwa",
+      "inactive": "Haifanyi kazi"
+    },
+    "activate": "Anza",
+    "deactivate": "Futa",
+    "customize": "Kipekee",
+    "install": "Sakinisha mandhari",
+    "name": "Jina la mandhari",
+    "manifest": "Manifesto (JSON)",
+    "loadError": "Imwezekana kukupata mandhari.",
+    "activateError": "Imwezekana kuanzisha mandhari.",
+    "deactivateError": "Imwezekana kufuta mandhari.",
+    "deactivateBlocked": "Angalau mandhari moja inapaswa kuwa hai.",
+    "installError": "Imwezekana kuweka mandhari.",
+    "reload": "Upya",
+    "empty": "Hakuna mandhari zilizosakinishwa."
+  }
+}

@@ -11,8 +11,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const LOCALES_DIR = 'apps/admin/src/i18n/locales';
-const BASELINE_PATH = 'apps/admin/src/i18n/i18n-parity-baseline.json';
+const LOCALES_DIR = 'packages/cms/src/admin/src/i18n/locales';
+const BASELINE_PATH = 'packages/cms/src/admin/src/i18n/i18n-parity-baseline.json';
 const STRICT = ['en', 'pt-BR'];
 
 /** Flattens a JSON object into `a.b.c` leaf keys. */

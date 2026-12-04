@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/auth/rotate-keys",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/jwks/index.ts:21"
+}
