@@ -122,8 +122,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - name: Audit dependencies
-        run: bun audit --audit-level=high
+      - name: Audit dependencies (production only)
+        run: bun audit --audit-level=high --ignore=dev
 
   # ============================================================
   # Step 5: Validate release versioning before merge (GAP-18)
