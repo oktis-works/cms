@@ -7,8 +7,9 @@
 // Runs as part of `bun run build` (before tsc). The generated file is
 // committed so tests can verify it stays in sync with the manifests.
 //
-// For @oktis-works/cms, the anchor is the PRODUCT version (root package.json),
-// not the package version. The package version is independent (Changesets).
+// The version anchor of `@oktis-works/cms` is its own package version: since
+// 3.0.1 the published package version IS the CMS/product version. Root
+// package.json mirrors it (validated by scripts/sync-version.mjs).
 // For create-okcms, the anchor is its own package version (1.x line).
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -29,12 +30,7 @@ const TARGETS = {
 const versions = {};
 for (const [name, dir] of Object.entries(TARGETS)) {
   let manifestPath;
-  if (name === '@oktis-works/cms') {
-    // Use product version (root package.json) as anchor for @oktis-works/cms
-    manifestPath = join(repoRoot, 'package.json');
-  } else {
-    manifestPath = join(repoRoot, dir, 'package.json');
-  }
+  manifestPath = join(repoRoot, dir, 'package.json');
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8'));
   if (!manifest.version || !/^\d+\.\d+\.\d+$/.test(manifest.version)) {
     console.error(`✗ ${manifestPath}: version "${manifest.version}" is not semver`);

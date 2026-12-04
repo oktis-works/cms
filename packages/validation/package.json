@@ -1,6 +1,6 @@
 {
   "name": "@oktis-works/validation",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "OkCMS Validation Shim — re-exports @oktis-works/cms/sdk/validation",
   "type": "module",
   "main": "./dist/index.js",
@@ -40,7 +40,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "peerDependencies": {

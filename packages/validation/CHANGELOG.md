@@ -1,5 +1,20 @@
 # @oktis-works/validation
 
+## 3.0.2
+
+### Patch Changes
+
+- Ship a working validation shim and align internal ranges with the unified
+  `@oktis-works/cms` version line.
+  
+  - `@oktis-works/validation` published 3.0.1 without `dist/` because the root
+    build only compiled `packages/cms`; the package now builds with the rest of
+    the workspace (its `build` script pointed at a non-existent
+    `tsconfig.build.json`). 3.0.2 is the first shim tarball that actually
+    resolves.
+  - `create-okcms` now depends on `@oktis-works/cms ^3.0.0` instead of `^4.0.0`,
+    matching the unified 3.x line.
+
 ## 3.0.1
 
 ### Minor Changes

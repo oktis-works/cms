@@ -5,20 +5,18 @@ This document defines strict operational rules and workflows that the AI Agent m
 ## 1. Commit Message Standard
 * **Language:** Every commit message must be written in English.
 * **Format:** Use the full Conventional Commits specification. This includes types such as `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, etc.
-* **CMS_VERSION check before commit:** Before every commit, verify that `CMS_VERSION` is in sync across the three anchors (root `CMS_VERSION` file, `packages/cms/src/sdk/validation/compatibility.ts`, and README.md title). Run `bun run sync-version --write` if the root `package.json` version was changed. Never commit without confirming `bun run sync-version` (validate mode) passes.
-* **Published `CMS_VERSION` check (npm):** the three anchors only fix the source tree. The constant reaches consumers through the published `@oktis-works/cms` package, so a product bump is only complete when that package is republished with the new value. Before the release PR is merged, a `@oktis-works/cms` changeset must have been consumed; after the publish workflow runs, verify `npm view @oktis-works/cms version` and that the tarball's `dist/sdk/validation/compatibility.js` exports `CMS_VERSION` equal to the product version. A published anchor lagging behind the product version is a release blocker.
+* **Version anchor check before commit:** `packages/cms/package.json#version` is the single anchor (the package is the CMS). The root `package.json`, the `CMS_VERSION` constant, the root `CMS_VERSION` file and both README titles are derived from it. Run `bun run sync-version --write` after changing the anchor; never commit without `bun run sync-version` (validate mode) passing.
+* **Published anchor check (npm):** after the publish workflow runs, verify `npm view @oktis-works/cms version` and that the tarball's `dist/sdk/validation/compatibility.js` exports `CMS_VERSION` equal to `packages/cms/package.json#version`. Any divergence is a release blocker.
 
 ## 2. Versioning Model (memorize this — the release gate validates it)
-* **Product version anchor:** the `version` in the ROOT `package.json` (private workspace `okcms`, never published). It carries product semantics and is the ONLY source of truth for releases.
-* **`CMS_VERSION` is DERIVED, never edited by hand:** it lives in three places — the root `CMS_VERSION` file, the `CMS_VERSION` constant in `packages/cms/src/sdk/validation/compatibility.ts`, and the **README.md title** (`# OkCMS vX.Y.Z`). Sync all three from the anchor with `bun run sync-version --write`.
-* **README.md title rule:** The title **MUST** always match the product version in root `package.json`. It is `# OkCMS v{version}` (e.g. `# OkCMS v3.0.0`), never `# OkCMS v2` or any other hardcoded string. If you bump `version` in `package.json`, you **MUST** run `bun run sync-version --write` before committing.
-* **No manual README title edits:** Never edit the `# OkCMS v...` line by hand. Always use `bun run sync-version --write` so all three anchors stay identical.
-* **Individual package versions are independent:** managed by Changesets (`.changeset/*.md`), consumed with `bun run version-packages` (which also runs `sync-version --write` at the end).
-* **`@oktis-works/cms` is the carrier of `CMS_VERSION`:** every product bump changes that constant, so it requires a `major` changeset for `@oktis-works/cms` **consumed before the merge**. `sync-version` rewrites only the source; the publish workflow is idempotent and skips versions already in the registry, so publishing the same package version again will **never** carry the new constant. Never edit the version on npm, and never republish an existing version.
-* **Release blocker — lagging published anchor:** if the product is `X.Y.Z` and the published `@oktis-works/cms` still exports another value, the release is broken for npm consumers. Fix it by bumping and publishing `@oktis-works/cms` in the same release — never by lowering the product version to match the published package.
-* **`CMS_VERSION` must never be used as a package version:** the root `okcms` product version and the `@oktis-works/cms` package version are independent numbers. A mismatch between them is expected; what must never diverge is the `CMS_VERSION` constant and the product version.
-* **Check the carrier bump on every release, without exception:** before preparing any release, compare `npm view @oktis-works/cms version` with `packages/cms/package.json`. Whenever the product version changes, the package version must already be ahead of npm; if it is not — even for a documentation-only or diagram-only release — add and consume the `@oktis-works/cms` major changeset. Future agents (including those without this conversation's context) must repeat this check every time.
-* **`@oktis-works/validation` is a compatibility shim:** published in 3.0.0, deprecated in 3.0.1, removed in 3.1.0. It re-exports `@oktis-works/cms/sdk/validation` and declares `@oktis-works/cms` as a peer dependency. It does not embed a second `CMS_VERSION`. Its version stays frozen after 3.0.0.
+* **Single version anchor:** the `version` in `packages/cms/package.json`. That package is the only publishable carrier of `CMS_VERSION`, so its version **is** the OkCMS version. There are no independent product and package numbers anymore.
+* **Root `package.json` mirrors the anchor:** the private `okcms` workspace carries the same number so the tag, README and release notes read from one value. It is derived — never edit it by hand.
+* **Derived anchors, never edited by hand:** `bun run sync-version --write` propagates the anchor to the root `package.json`, the `CMS_VERSION` constant in `packages/cms/src/sdk/validation/compatibility.ts`, the root `CMS_VERSION` file and the `README.md` / `README.pt-BR.md` titles. `bun run sync-version` (validate) must pass before every commit.
+* **`CMS_VERSION` is a generated compatibility alias:** plugins and themes declare `compatibility.okcms`, so the constant stays exported during the 3.0.x line, generated from the anchor. Its removal is scheduled for 3.1.0 together with the validation shim.
+* **One bump, one number:** because the package version is the product version, a product bump **is** the package bump. There is no "major changeset for the carrier" rule: bump `packages/cms` with the semver type the change deserves, then run `bun run version-packages`.
+* **Numbering correction (3.0.1):** 3.0.0 shipped `@oktis-works/cms@4.0.0` while `CMS_VERSION` said `3.0.0`. 3.0.1 corrected it by publishing `@oktis-works/cms@3.0.1` and moving `latest` back to the 3.x line. Version `4.0.0` is **permanently consumed** (deprecated, never reusable): the next 4.x line starts at **4.0.1**.
+* **Release blocker — published anchor must match:** if the published `@oktis-works/cms` exports a `CMS_VERSION` different from its package version, the release is broken for npm consumers. Never edit a version on npm, never republish an existing version and never unpublish.
+* **`@oktis-works/validation` is a compatibility shim:** published in 3.0.0 (and 3.0.2 for the first tarball that ships `dist/`), deprecated in 3.0.1, removed in 3.1.0. It re-exports `@oktis-works/cms/sdk/validation`, declares `@oktis-works/cms` as a peer dependency and embeds no second `CMS_VERSION`.
 * **`create-okcms` package is NOT scoped:** The `create-okcms` package in `packages/create-okcms/` must remain WITHOUT the `@oktis-works/` scope. It must be published as `create-okcms` on npm, not `@oktis-works/create-okcms`. Do NOT add the `@oktis-works/` scope to this package. The test `packages/cms/src/cli/scaffold.test.ts` must allow packages without the `@oktis-works/` scope.
 
 ## 2.7 — Version conflict validation before release (npm registry check)
@@ -40,7 +38,9 @@ npm view <package-name> version
 
 **Example incident:** `@oktis-works/database` local version was `1.0.0`, npm already had `1.0.0` published. The publish skipped `1.0.0` silently, and consumers never received the code fix. A patch bump to `1.0.1` was required to actually publish the changes.
 
-**This check applies to ALL packages being bumped**, which from 3.0.0 through 3.0.x are 3 packages (`@oktis-works/cms`, `create-okcms`, validation shim) and 2 from 3.1.0 (`@oktis-works/cms`, `create-okcms`). Retired packages are excluded from bumps.
+**This check applies to ALL packages being bumped**, which from 3.0.x are 3 packages (`@oktis-works/cms`, `create-okcms`, validation shim) and 2 from 3.1.0 (`@oktis-works/cms`, `create-okcms`). Retired packages are excluded from bumps.
+
+**Exception — the cms version correction:** `@oktis-works/cms@4.0.0` is published but the unified line continues at `3.0.1`. For that package only, a local version **lower** than `npm view @oktis-works/cms version` is intentional while the 4.0.0 stub is deprecated; confirm the 3.x tarball exists and that `latest` points at it before treating it as an error.
 
 ## 2.8 — Scaffolded `create-okcms` range (binary ownership — never anchor on the product)
 
@@ -110,14 +110,12 @@ never provide the command on its own.
 
 ## 2.11 — Product version history comes from the CHANGELOG — mandatory
 
-* **The current product version is the root `package.json` version** (private `okcms`), mirrored
-  to `CMS_VERSION` and the README title. There is no separate release-registry file.
-* **History lives in `packages/cms/CHANGELOG.md`.** The CLI is versioned by Changesets like every
-  other package, so its version does **not** equal the product version — product `3.0.0` with
-  CLI `2.2.11` is expected and correct. What must stay aligned is `CMS_VERSION`,
-  not the CLI version. Read the top of `packages/cms/CHANGELOG.md` before choosing the next
-  **product** version, and the root `package.json` before choosing the next **package** version.
-  Never reuse a version that already has an entry — even if that release was aborted.
+* **The current product version is `packages/cms/package.json#version`**, mirrored to the root
+  `package.json`, `CMS_VERSION` and both README titles. There is no separate release-registry file.
+* **History lives in `packages/cms/CHANGELOG.md`.** Its top `## X.Y.Z` heading must equal the
+  package version, which is also the product version. Changesets writes that entry for forward
+  bumps; a numbering correction (3.0.1) is written by hand because Changesets cannot express a
+  downgrade. Never reuse a version that already has an entry — even if that release was aborted.
 * **The changelog entry IS the release record:** `bun run version-packages` turns the changeset
   body into the `## X.Y.Z` section. Do not maintain a parallel table of versions; if a release
   needs context (packages shipped, incident, rollback), put it in the changeset body so it lands
