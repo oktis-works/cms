@@ -39,7 +39,7 @@ function writeBase(): void {
   writeFileSync(join(dir, 'package.json'), JSON.stringify({
     name: 'solid-theme',
     private: true,
-    dependencies: { 'solid-js': '1', '@oktis-works/cms/sdk/theme': '1' },
+    dependencies: { 'solid-js': '1', '@oktis-works/cms': '1' },
   }));
   writeFileSync(join(dir, 'dist', 'theme.css'), `[data-theme="solid-theme"] main{color:red}`);
   writeFileSync(join(dir, 'theme.json'), JSON.stringify({
@@ -103,7 +103,7 @@ describe('buildTheme — compiled engines', () => {
     writeFileSync(join(dir, 'package.json'), JSON.stringify({
       name: 'solid-theme',
       private: true,
-      dependencies: { 'solid-js': '1', '@oktis-works/cms/sdk/theme': '1' },
+      dependencies: { 'solid-js': '1', '@oktis-works/cms': '1' },
     }));
     writeFileSync(join(dir, 'dist', 'theme.css'), `[data-theme="solid-theme"] main{color:red}`);
     writeFileSync(join(dir, 'theme.json'), JSON.stringify({
@@ -157,7 +157,7 @@ describe('buildTheme — compiled engines', () => {
     writeFileSync(join(dir, 'package.json'), JSON.stringify({
       name: 'solid-theme-islands',
       private: true,
-      dependencies: { 'solid-js': '1', '@oktis-works/cms/sdk/theme': '1' },
+      dependencies: { 'solid-js': '1', '@oktis-works/cms': '1' },
     }));
     writeFileSync(join(dir, 'dist', 'theme.css'), `[data-theme="solid-theme-islands"] main{color:red}`);
     writeFileSync(

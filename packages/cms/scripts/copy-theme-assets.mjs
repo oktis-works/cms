@@ -25,20 +25,10 @@ async function copyDir(src, dest) {
       if (entry.name === 'node_modules') {
         continue;
       }
-      // For dist directory, only copy theme.css (the built stylesheet)
-      if (entry.name === 'dist') {
-        const distThemeCss = join(srcPath, 'theme.css');
-        try {
-          const distStat = await stat(distThemeCss);
-          if (distStat.isFile()) {
-            await mkdir(dirname(destPath), { recursive: true });
-            await copyFile(distThemeCss, join(destPath, 'theme.css'));
-          }
-        } catch {
-          // dist/theme.css doesn't exist, skip
-        }
-        continue;
-      }
+      // The dist directory ships the validated build artifact
+      // (`theme-build.json` + `.versions/<buildId>/`) next to the compiled
+      // stylesheet. A fresh project must be able to synchronize the theme on
+      // the first `db:migrate`, so the whole directory is copied.
       await copyDir(srcPath, destPath);
     } else {
       await mkdir(dirname(destPath), { recursive: true });

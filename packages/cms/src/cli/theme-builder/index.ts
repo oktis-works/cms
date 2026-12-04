@@ -133,7 +133,9 @@ function assertThemeDependencies(themeDir: string): void {
     ...(packageJson['devDependencies'] as Record<string, unknown> | undefined),
     ...(packageJson['peerDependencies'] as Record<string, unknown> | undefined),
   };
-  const required = ['solid-js', '@oktis-works/cms/sdk/theme'];
+  // The dependency must use a valid npm package name: the SDK entry is the
+  // `./sdk/theme` export of `@oktis-works/cms`, never a package of its own.
+  const required = ['solid-js', '@oktis-works/cms'];
   const missing = required.filter((name) => typeof declared[name] !== 'string' || declared[name] === '');
   if (missing.length > 0) {
     throw new Error(`Theme "${themeDir}" must declare dependencies: ${missing.join(', ')}`);

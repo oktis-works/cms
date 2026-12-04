@@ -83,19 +83,39 @@ export async function startPgBossWorker(): Promise<PgBossWorker> {
     batchSize: 100,
   } as const;
   
+  // pg-boss requires every queue to exist before a worker (or a schedule)
+  // references it — `work()` on a missing queue rejects with
+  // PGBOSS_QUEUE_NOT_FOUND and takes the process down. Creating them is
+  // idempotent, so every boot can declare the full set.
+  const QUEUE_NAMES = [
+    'content',
+    'media',
+    'builds',
+    'deployments',
+    'webhooks',
+    'system',
+    'plugins',
+    'mails',
+    'cleanup.expired_sessions',
+    'cleanup.expired_audit_logs',
+  ] as const;
+  for (const queue of QUEUE_NAMES) {
+    await boss.createQueue(queue);
+  }
+
   boss.work('content', workOptions, wrapHandler(contentPublishHandler));
   boss.work('content', workOptions, wrapHandler(contentUnpublishHandler));
   boss.work('media', workOptions, wrapHandler(mediaProcessHandler));
   boss.work('builds', workOptions, wrapHandler(buildCreateHandler));
   boss.work('deployments', workOptions, wrapHandler(deploymentCreateHandler));
   boss.work('webhooks', workOptions, wrapHandler(webhookSendHandler));
-  boss.work('system', workOptions, wrapHandler(cleanupExpiredSessionsHandler));
-  boss.work('system', workOptions, wrapHandler(cleanupExpiredAuditLogsHandler));
+  boss.work('cleanup.expired_sessions', workOptions, wrapHandler(cleanupExpiredSessionsHandler));
+  boss.work('cleanup.expired_audit_logs', workOptions, wrapHandler(cleanupExpiredAuditLogsHandler));
   boss.work('system', workOptions, wrapHandler(cacheInvalidateHandler));
   boss.work('plugins', workOptions, wrapHandler(pluginJobHandler));
   boss.work('mails', workOptions, wrapHandler(mailDeliverHandler));
 
-  console.log('Worker started with pg-boss queues:', ['content', 'media', 'builds', 'deployments', 'webhooks', 'system', 'plugins', 'mails']);
+  console.log('Worker started with pg-boss queues:', [...QUEUE_NAMES]);
 
   // Agenda jobs recorrentes (cron: every hour at minute 0)
   await scheduleRecurringJobs(boss);
@@ -110,9 +130,10 @@ export async function startPgBossWorker(): Promise<PgBossWorker> {
 
 async function scheduleRecurringJobs(boss: PgBoss) {
   // Run at minute 0 of every hour: "0 * * * *"
-  // schedule(name, cron, data, options)
-  await boss.schedule('cleanup.expired_sessions', '0 * * * *', { queue: 'system' }, {});
-  await boss.schedule('cleanup.expired_audit_logs', '0 * * * *', { queue: 'system' }, {});
+  // pg-boss v10+ takes the QUEUE name as the first argument: a schedule for a
+  // queue that was never created fails with a foreign-key violation.
+  await boss.schedule('cleanup.expired_sessions', '0 * * * *', {}, {});
+  await boss.schedule('cleanup.expired_audit_logs', '0 * * * *', {}, {});
   console.log('Recurring jobs scheduled');
 }
 

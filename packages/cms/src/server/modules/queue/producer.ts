@@ -32,8 +32,8 @@ const QUEUE_BY_JOB_TYPE: Record<JobType, string> = {
   'deployment.create': 'deployments',
   'webhook.send': 'webhooks',
   'cache.invalidate': 'system',
-  'cleanup.expired_sessions': 'system',
-  'cleanup.expired_audit_logs': 'system',
+  'cleanup.expired_sessions': 'cleanup.expired_sessions',
+  'cleanup.expired_audit_logs': 'cleanup.expired_audit_logs',
   'plugin.job': 'plugins',
   'mail.deliver': 'mails',
 };

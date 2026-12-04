@@ -1,5 +1,25 @@
 # @oktis-works/cms
 
+## 3.1.1
+
+### Patch Changes
+
+- Fix a fresh `okcms init` project so it can migrate, start, and serve the admin.
+  
+  - The default theme is now actually Solid (manifest, templates, server and
+    client entries) and rebuilt as a Solid artifact; the previous artifact was a
+    React build that the 3.x runtime rejects.
+  - Themes declare `@oktis-works/cms` (the SDK `./sdk/theme` export) instead of
+    the removed `@oktis-works/theme-sdk`; the builder validated a subpath as a
+    package name, which `bun install` cannot resolve.
+  - The packaged theme ships its whole `dist/` (including `theme-build.json` and
+    `.versions/<buildId>/`), so the first `db:migrate` synchronizes the theme.
+  - `okcms start` spawns `dist/server/main.js` rather than the package `main`
+    (the CLI), which previously printed the help and exited.
+  - The pg-boss worker creates its queues before registering workers/schedules;
+    missing queues made every boot crash with `PGBOSS_QUEUE_NOT_FOUND` and a
+    schedule foreign-key violation.
+
 ## 3.1.0
 
 ### Minor Changes

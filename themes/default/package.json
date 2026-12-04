@@ -7,7 +7,7 @@
     "build": "okcms theme:build --name default --themes-dir .."
   },
   "dependencies": {
-    "@oktis-works/theme-sdk": "^1.0.0",
+    "@oktis-works/cms": "^3.1.0",
     "solid-js": "^1.9.0"
   },
   "devDependencies": {

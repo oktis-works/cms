@@ -41,7 +41,7 @@ import type {
   ThemeRenderContext,
   ThemeRenderOutput,
   ThemeSdkBridge,
-} from '@oktis-works/theme-sdk';
+} from '@oktis-works/cms/sdk/theme';
 
 export const templateKeys = ['home', 'index', 'single', 'page', 'archive', '404'];
 
