@@ -55,8 +55,8 @@ export function resolveWebAppBaseUrlFrom(sources: WebUrlSources): string {
 export function resolveWebAppBaseUrl(): string {
   if (typeof document === 'undefined') {
     return resolveWebAppBaseUrlFrom({
-      buildUrl: import.meta.env.PUBLIC_WEB_URL,
-      apiUrl: import.meta.env.PUBLIC_API_URL,
+      buildUrl: import.meta.env['PUBLIC_WEB_URL'],
+      apiUrl: import.meta.env['PUBLIC_API_URL'],
       isDev: import.meta.env.DEV,
     });
   }
@@ -65,7 +65,7 @@ export function resolveWebAppBaseUrl(): string {
     document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') ?? '';
 
   return resolveWebAppBaseUrlFrom({
-    buildUrl: import.meta.env.PUBLIC_WEB_URL,
+    buildUrl: import.meta.env['PUBLIC_WEB_URL'],
     metaUrl: meta('okcms-web-url'),
     apiUrl: meta('okcms-api-url'),
     isDev: import.meta.env.DEV,

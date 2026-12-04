@@ -1,4 +1,4 @@
-import { createSignal, onMount } from 'solid-js';
+import { createSignal, onMount, type JSX } from 'solid-js';
 import { A, useLocation } from '@solidjs/router';
 import { createIcons, icons } from 'lucide';
 import { apiClient } from '../lib/api';

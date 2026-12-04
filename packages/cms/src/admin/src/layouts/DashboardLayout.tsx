@@ -1,4 +1,4 @@
-import { createSignal, onMount, onCleanup } from 'solid-js';
+import { createSignal, onMount, onCleanup, type JSX } from 'solid-js';
 import { useLocation, A } from '@solidjs/router';
 import { createIcons, icons } from 'lucide';
 import { AdminBar } from '../components/admin-bar/AdminBar';

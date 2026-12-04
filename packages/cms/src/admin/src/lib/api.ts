@@ -82,7 +82,7 @@ function sleep(ms: number): Promise<void> {
  * Ex.: '/api' → fetch('/api/v1/auth/login') via Vite proxy em dev.
  */
 function resolveApiBase(): string {
-  const buildTimeUrl = import.meta.env.PUBLIC_API_URL?.trim();
+  const buildTimeUrl = import.meta.env['PUBLIC_API_URL']?.trim();
   if (buildTimeUrl) {
     // Path relativo (ex.: '/api') → usa path relativo para proxy local
     if (buildTimeUrl.startsWith('/')) return buildTimeUrl.replace(/\/$/, '');

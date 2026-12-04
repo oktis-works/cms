@@ -1,4 +1,4 @@
-import { createSignal, onMount, onCleanup } from 'solid-js';
+import { createSignal, onMount, onCleanup, type JSX } from 'solid-js';
 import { A, useLocation, useNavigate } from '@solidjs/router';
 import { Sidebar } from './Sidebar';
 import { AdminBar } from './AdminBar';
