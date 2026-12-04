@@ -239,6 +239,13 @@ jobs:
             version=$(node -p "require('./$pkg_path').version")
             private=$(node -p "require('./$pkg_path').private === true")
             [ "$private" = "true" ] && continue
+            # Already published versions are skipped, exactly like publish.yml:
+            # npm refuses to publish over an existing version, so rehearsing it
+            # would turn every post-release PR red for no reason.
+            if curl -fsS -o /dev/null "https://registry.npmjs.org/$name/$version"; then
+              echo "• $name@$version already in the registry — skipping"
+              continue
+            fi
             echo "→ DRY-RUN: $name@$version"
             log="/tmp/dry-run-${name//\//_}.log"
             if [ "$dir" = "." ]; then
