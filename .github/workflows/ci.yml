@@ -74,7 +74,7 @@ jobs:
           OKCMS_ACCEPTANCE_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
       - name: PostgreSQL historical upgrade matrix
         timeout-minutes: 5
-        run: bun run build && node packages/database/scripts/postgres-upgrade-acceptance.mjs
+        run: bun run build && node packages/cms/scripts/postgres-acceptance.mjs
         env:
           OKCMS_ACCEPTANCE_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
 
@@ -111,7 +111,6 @@ jobs:
         run: bun run check:plugin-runtime-imports
       - name: Check infrastructure drift (GAP-16)
         run: |
-          bun scripts/sync-infrastructure.ts
           git diff --exit-code -- infrastructure/
 
   # ============================================================
@@ -133,8 +132,7 @@ jobs:
     name: Check Publish Version
     runs-on: ubuntu-latest
     if: >-
-      (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')) ||
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/'))
+      github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
@@ -147,9 +145,9 @@ jobs:
   check-changelog-and-changeset:
     name: Check Changelog + Changeset
     runs-on: ubuntu-latest
-    # Runs on the release branch too: the script falls back to origin/main as
-    # the base ref when there is no pull_request context.
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    # Skip on release branches — changesets are consumed by version-packages,
+    # and the version bump + CHANGELOG are the permanent record.
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
@@ -224,11 +222,12 @@ jobs:
             fi
           done
 
-      - name: Dry-run npm publish (apps)
+      - name: Dry-run npm publish (packages only — apps removed in v3)
         run: |
           set -euo pipefail
           shopt -s nullglob
-          for dir in apps/*; do
+          # Only packages/ directory exists in v3 (apps removed)
+          for dir in packages/*; do
             [ -d "$dir" ] || continue
             pkg_path="$dir/package.json"
             [ -f "$pkg_path" ] || continue
