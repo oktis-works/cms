@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/.well-known/jwks.json",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/jwks/index.ts:15"
+}

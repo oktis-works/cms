@@ -1,0 +1,11 @@
+{
+  "method": "PUT",
+  "path": "/config",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from apps/api/src/routes/audit-logs/index.ts:41"
+}

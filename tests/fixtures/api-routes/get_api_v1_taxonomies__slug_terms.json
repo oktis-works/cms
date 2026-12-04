@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/api/v1/taxonomies/:slug/terms",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/taxonomies/index.ts:94"
+}

@@ -21,10 +21,7 @@
     "noPropertyAccessFromIndexSignature": true,
     "exactOptionalPropertyTypes": false,
     "noFallthroughCasesInSwitch": true,
-    "baseUrl": ".",
-    "paths": {
-      "@oktis-works/*": ["packages/*/dist"]
-    }
+    "types": ["vite/client", "vite-plugin-solid", "solid-js"]
   },
   "exclude": ["node_modules", "dist", "**/*.astro"]
 }

@@ -1,0 +1,11 @@
+{
+  "method": "DELETE",
+  "path": "/:id/roles/:roleId",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from apps/api/src/routes/users/index.ts:199"
+}

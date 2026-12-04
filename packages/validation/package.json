@@ -1,17 +1,10 @@
 {
   "name": "@oktis-works/validation",
-  "version": "1.0.15",
-  "description": "Pure field validation library — UI-safe, sem dependência de banco",
+  "version": "3.0.1",
+  "description": "OkCMS Validation Shim — re-exports @oktis-works/cms/sdk/validation",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": [
-    "dist"
-  ],
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -44,24 +37,30 @@
     "./structural": {
       "types": "./dist/structural.d.ts",
       "import": "./dist/structural.js"
-    },
-    "./clone": {
-      "types": "./dist/clone.d.ts",
-      "import": "./dist/clone.js"
     }
   },
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@oktis-works/cms": "^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=22.23.0"
   },
   "license": "GPL-2.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/oktis-works/cms",
+    "url": "https://github.com/oktis-works/cms.git",
     "directory": "packages/validation"
   },
-  "dependencies": {
-    "semver": "7"
-  }
+  "files": [
+    "dist"
+  ]
 }

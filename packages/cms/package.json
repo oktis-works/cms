@@ -1,0 +1,143 @@
+{
+  "name": "@oktis-works/cms",
+  "version": "4.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./sdk/validation": {
+      "types": "./dist/sdk/validation/index.d.ts",
+      "import": "./dist/sdk/validation/index.js"
+    },
+    "./sdk/validation/basic": {
+      "types": "./dist/sdk/validation/basic.d.ts",
+      "import": "./dist/sdk/validation/basic.js"
+    },
+    "./sdk/validation/choice": {
+      "types": "./dist/sdk/validation/choice.d.ts",
+      "import": "./dist/sdk/validation/choice.js"
+    },
+    "./sdk/validation/client-validate": {
+      "types": "./dist/sdk/validation/client-validate.d.ts",
+      "import": "./dist/sdk/validation/client-validate.js"
+    },
+    "./sdk/validation/conditional": {
+      "types": "./dist/sdk/validation/conditional.d.ts",
+      "import": "./dist/sdk/validation/conditional.js"
+    },
+    "./sdk/validation/media": {
+      "types": "./dist/sdk/validation/media.d.ts",
+      "import": "./dist/sdk/validation/media.js"
+    },
+    "./sdk/validation/relational": {
+      "types": "./dist/sdk/validation/relational.d.ts",
+      "import": "./dist/sdk/validation/relational.js"
+    },
+    "./sdk/validation/structural": {
+      "types": "./dist/sdk/validation/structural.d.ts",
+      "import": "./dist/sdk/validation/structural.js"
+    },
+    "./sdk/validation/clone": {
+      "types": "./dist/sdk/validation/clone.d.ts",
+      "import": "./dist/sdk/validation/clone.js"
+    },
+    "./sdk/types": {
+      "types": "./dist/sdk/types/index.d.ts",
+      "import": "./dist/sdk/types/index.js"
+    },
+    "./sdk/plugin": {
+      "types": "./dist/sdk/plugin/index.d.ts",
+      "import": "./dist/sdk/plugin/index.js"
+    },
+    "./sdk/theme": {
+      "types": "./dist/sdk/theme/index.d.ts",
+      "import": "./dist/sdk/theme/index.js"
+    },
+    "./sdk/api-client": {
+      "types": "./dist/sdk/api-client/index.d.ts",
+      "import": "./dist/sdk/api-client/index.js"
+    },
+    "./admin/ui": {
+      "types": "./dist/admin/ui/index.d.ts",
+      "import": "./dist/admin/ui/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/generate-versions.mjs && node scripts/generate-theme-assets.mjs && tsc -p tsconfig.build.json && node scripts/copy-migrations.mjs && node scripts/copy-theme-assets.mjs && node scripts/copy-plugin-assets.mjs && vite build src/admin",
+    "prepack": "node scripts/generate-versions.mjs && node scripts/generate-theme-assets.mjs && tsc -p tsconfig.build.json && node scripts/copy-migrations.mjs && node scripts/copy-theme-assets.mjs && node scripts/copy-plugin-assets.mjs && vite build src/admin",
+    "clean": "rm -rf dist migrations tsconfig.tsbuildinfo dist/themes dist/admin",
+    "dev": "bun ../../scripts/dev.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.700.0",
+    "@clack/prompts": "^1.8.1",
+    "@dnd-kit/abstract": "^0.5.0",
+    "@dnd-kit/solid": "^0.5.0",
+    "@hono/node-server": "^1.0.0",
+    "@solidjs/router": "0.13.0",
+    "argon2": "^0.41.1",
+    "bcryptjs": "^2.4.3",
+    "cookie": "^0.6.0",
+    "csrf": "^3.1.0",
+    "glob": "^11.0.0",
+    "helmet": "^7.1.0",
+    "hono": "^4.0.0",
+    "ioredis": "^5.4.0",
+    "jose": "^5.2.0",
+    "lucide": "^1.52.0",
+    "mermaid": "^11.12.0",
+    "mime-types": "^2.1.35",
+    "minimatch": "^9.0.0",
+    "pg-boss": "^12.41.0",
+    "pino": "^8.17.0",
+    "pino-pretty": "^10.3.0",
+    "postgres": "^3.4.0",
+    "redis": "^4.6.0",
+    "semver": "^7.6.0",
+    "sharp": "^0.35.5",
+    "solid-js": "^1.9.18",
+    "undici": "^8.11.2",
+    "uuid": "^9.0.0",
+    "yaml": "^2.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/node": "^22.0.0",
+    "@types/cookie": "^0.6.0",
+    "@types/csrf": "^3.1.0",
+    "@types/ioredis": "^5.0.0",
+    "@types/redis": "^4.0.0",
+    "@types/semver": "^7.7.0",
+    "@types/uuid": "^9.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "postcss-load-config": "^6.0.1",
+    "sass": "^1.80.3",
+    "tailwindcss": "^3.4.13",
+    "vite-plugin-solid": "^2.11.0",
+    "typescript": "5.7.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "oxlint": "^1.95.0"
+  },
+  "files": [
+    "dist",
+    "migrations",
+    "themes"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "license": "GPL-2.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oktis-works/cms",
+    "directory": "packages/cms"
+  }
+}

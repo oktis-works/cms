@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/api/v1/audit-logs/config",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/audit-logs/index.ts:35"
+}

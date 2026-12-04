@@ -1,0 +1,11 @@
+{
+  "method": "PUT",
+  "path": "/:id",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/media.ts:136"
+}

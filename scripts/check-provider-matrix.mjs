@@ -4,14 +4,14 @@ import { join } from 'node:path';
 
 const root = process.cwd();
 const fail = (message) => { throw new Error(message); };
-const packageJson = JSON.parse(readFileSync(join(root, 'packages/database/package.json'), 'utf8'));
+const packageJson = JSON.parse(readFileSync(join(root, 'packages/cms/package.json'), 'utf8'));
 if (!packageJson.dependencies?.postgres) fail('provider driver dependency missing: postgres');
-if (!existsSync(join(root, 'packages/database/src/schema/schema.sql'))) fail('provider schema missing: schema.sql');
+if (!existsSync(join(root, 'packages/cms/src/server/db/schema/schema.sql'))) fail('provider schema missing: schema.sql');
 const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
 if (!ci.includes('postgres:16')) fail('CI provider matrix omits postgres:16');
 
 // Count real migration files (exclude tests and helpers that are not migrations).
-const migrationsDir = join(root, 'packages/database/src/migrations');
+const migrationsDir = join(root, 'packages/cms/src/server/db/migrations');
 const migrationFiles = existsSync(migrationsDir)
   ? readdirSync(migrationsDir).filter(
       (f) =>
@@ -26,7 +26,7 @@ const migrationFiles = existsSync(migrationsDir)
   : [];
 
 if (migrationFiles.length === 0) {
-  fail('No migration files found in packages/database/src/migrations/');
+  fail('No migration files found in packages/cms/src/server/db/migrations/');
 }
 
 // Each migration file must carry a header (a leading comment block describing it).

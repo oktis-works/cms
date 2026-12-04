@@ -1,0 +1,11 @@
+{
+  "method": "DELETE",
+  "path": "/api/v1/users/:id",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/users/index.ts:212"
+}

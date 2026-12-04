@@ -1,6 +1,6 @@
 > 📄 **Português (Brasil)** · [English](./README.md)
 
-# OkCMS v2.2.6
+# OkCMS v3.0.0
 
 Hybrid, modular, API-first, extensible CMS com plataforma de temas isolada em React/Solid, backend Node.js/TypeScript, PostgreSQL, implantações Docker imutáveis, sistemas de extensão de plugins e temas, e multi-tenancy. Temas públicos são projetos isolados em React ou Solid compilados com `okcms theme:build` e conectados ao host apenas através do `ThemeSdkBridge`.
 

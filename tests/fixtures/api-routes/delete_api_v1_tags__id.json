@@ -1,0 +1,11 @@
+{
+  "method": "DELETE",
+  "path": "/api/v1/tags/:id",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/tags/index.ts:41"
+}

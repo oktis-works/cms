@@ -1,17 +1,17 @@
 {
   "name": "default",
   "version": "0.37.0",
-  "description": "Default OkCMS theme — React SSR with island hydration",
+  "description": "Default OkCMS theme — Solid SSR with island hydration",
   "type": "theme",
   "author": "Oktis Works",
   "compatibility": {
-    "okcms": "^2.0.0"
+    "okcms": "^3.0.0"
   },
   "screenshots": [
     "screenshot.png"
   ],
   "render": {
-    "engine": "react",
+    "engine": "solid",
     "apiVersion": 2,
     "hydration": "islands",
     "entry": "src/entry-server.tsx"

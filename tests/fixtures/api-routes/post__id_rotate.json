@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/:id/rotate",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from apps/api/src/routes/webhooks/index.ts:158"
+}

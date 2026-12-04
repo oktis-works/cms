@@ -1,0 +1,11 @@
+{
+  "method": "PUT",
+  "path": "/",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from apps/api/src/routes/settings/index.ts:15"
+}

@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/api/v1/posts/:id/revisions/:revisionId/restore",
+  "request": {},
+  "response": {
+    "status": 200,
+    "body": {}
+  },
+  "permissions": [],
+  "description": "Auto-captured from packages/cms/src/server/http/routes/posts/index.ts (factory):0"
+}
