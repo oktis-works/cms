@@ -1,5 +1,18 @@
 # @oktis-works/cms
 
+## 3.1.0
+
+### Minor Changes
+
+- Remove the `@oktis-works/validation` compatibility shim (D-11, F8).
+  
+  The shim was introduced in 3.0.0 so external plugins and themes had a migration
+  window. From 3.1.0 the package leaves the repository and the publish matrix;
+  imports resolve from `@oktis-works/cms/sdk/validation` (or
+  `@oktis-works/cms/sdk/validation/<module>` for the former subpaths). The last
+  published shim (`3.0.2`) stays installable and deprecated — nothing is
+  unpublished and no new shim version is cut.
+
 ## 3.0.1
 
 ### Patch Changes

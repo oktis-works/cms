@@ -1,6 +1,6 @@
 {
   "name": "okcms",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "private": true,
   "license": "GPL-2.0-or-later",
   "description": "Hybrid, modular, API-first CMS",
@@ -11,7 +11,6 @@
   "workspaces": [
     "packages/cms",
     "packages/create-okcms",
-    "packages/validation",
     "plugins/*",
     "themes/*",
     "tools/*"
@@ -21,7 +20,7 @@
   },
   "scripts": {
     "dev": "bun --cwd=packages/cms run dev",
-    "build": "bun --cwd=packages/cms run build && bun --cwd=packages/validation run build && bun --cwd=packages/create-okcms run build",
+    "build": "bun --cwd=packages/cms run build && bun --cwd=packages/create-okcms run build",
     "test": "vitest",
     "test:run": "vitest run",
     "lint": "oxlint .",
@@ -41,7 +40,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version; node scripts/sync-version.mjs --write && node packages/cms/scripts/generate-versions.mjs",
     "sync-version": "node scripts/sync-version.mjs",
-    "publish:all": "node scripts/prepare-publish.mjs && for pkg in packages/cms packages/create-okcms packages/validation; do [ -f \"$pkg/package.json\" ] || continue; echo \"→ publishing $pkg\"; (cd \"$pkg\" && npm publish --access public) || exit 1; done",
+    "publish:all": "node scripts/prepare-publish.mjs && for pkg in packages/cms packages/create-okcms; do [ -f \"$pkg/package.json\" ] || continue; echo \"→ publishing $pkg\"; (cd \"$pkg\" && npm publish --access public) || exit 1; done",
     "check:theme-compat": "node scripts/check-theme-compatibility.mjs",
     "check:cycles": "node scripts/check-import-cycles.mjs"
   },
