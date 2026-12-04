@@ -68,6 +68,18 @@ jobs:
           printf "JWT_KEYS='%s'\n" "$(cat .env.jwt_keys)" >> .env
           export JWT_KEYS="$(cat .env.jwt_keys)"
           bun run check:provider-matrix
+      - name: Wait for PostgreSQL to be ready
+        run: |
+          for i in {1..30}; do
+            if pg_isready -h localhost -p 5432 -U postgres; then
+              echo "PostgreSQL is ready"
+              exit 0
+            fi
+            echo "Waiting for PostgreSQL... ($i/30)"
+            sleep 2
+          done
+          echo "PostgreSQL did not become ready in time"
+          exit 1
       - name: PostgreSQL acceptance matrix
         run: bun run test:postgres
         env:
