@@ -34,3 +34,17 @@ function copyTree(from, to) {
 copyTree(source, target);
 
 console.log(`✓ ${count} migration(s) copied into the package`);
+
+// The baseline schema is read at runtime from the compiled module directory
+// (dist/server/db/schema/schema.sql), so it must be copied into dist as well.
+const schemaSource = join(pkgRoot, 'src', 'server', 'db', 'schema', 'schema.sql');
+const schemaTarget = join(pkgRoot, 'dist', 'server', 'db', 'schema');
+
+if (!existsSync(schemaSource)) {
+  console.error(`✗ baseline schema not found: ${schemaSource}`);
+  process.exit(1);
+}
+
+mkdirSync(schemaTarget, { recursive: true });
+copyFileSync(schemaSource, join(schemaTarget, 'schema.sql'));
+console.log('✓ baseline schema.sql copied into dist');

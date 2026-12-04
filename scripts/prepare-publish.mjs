@@ -10,7 +10,7 @@
  *      um tem bump próprio (`bun run changeset` + `bun run version-packages`).
  *   2. Versão de PRODUTO: o `version` do package.json da raiz (workspace
  *      privado `okcms`, nunca publicado) é a âncora. `CMS_VERSION`
- *      (packages/validation/src/compatibility.ts) é derivada dela — é a
+ *      (packages/cms/src/sdk/validation/compatibility.ts) é derivada dela — é a
  *      versão usada na compatibilidade de plugins/temas (`compatibility.okcms`)
  *      e no runtime de compatibilidade dos temas/plugins. Sincronize com
  *      `bun run sync-version --write`.
@@ -139,11 +139,13 @@ if (existsSync(csConfigPath)) {
 // ---------------------------------------------------------------------------
 const productVersion = String(rootPkg.version);
 {
-  const compatPath = join(ROOT, 'packages', 'validation', 'src', 'compatibility.ts');
+  // v3.0.0 moved the CMS_VERSION constant into the single product package.
+  // The validation shim re-exports it and embeds no version of its own.
+  const compatPath = join(ROOT, 'packages', 'cms', 'src', 'sdk', 'validation', 'compatibility.ts');
   if (existsSync(compatPath)) {
     const match = readFileSync(compatPath, 'utf8').match(/CMS_VERSION\s*=\s*'([^']+)'/);
     if (!match) {
-      errors.push('CMS_VERSION não encontrado em packages/validation/src/compatibility.ts');
+      errors.push('CMS_VERSION não encontrado em packages/cms/src/sdk/validation/compatibility.ts');
     } else if (match[1] !== productVersion) {
       errors.push(
         `CMS_VERSION (${match[1]}) diverge da versão de produto (${productVersion}) — ` +
@@ -151,7 +153,7 @@ const productVersion = String(rootPkg.version);
       );
     }
   } else {
-    errors.push('packages/validation/src/compatibility.ts não encontrado');
+    errors.push('packages/cms/src/sdk/validation/compatibility.ts não encontrado');
   }
 
   // 3b. arquivo CMS_VERSION na raiz === âncora de versão de produto

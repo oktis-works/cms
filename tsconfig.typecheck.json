@@ -17,7 +17,7 @@
     "noPropertyAccessFromIndexSignature": true,
     "exactOptionalPropertyTypes": false,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vite/client", "vite-plugin-solid", "solid-js"]
+    "types": ["vite/client"]
   },
   "include": ["packages/cms/src/**/*"],
   "exclude": ["node_modules", "dist", "**/*.astro", "**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx"]
