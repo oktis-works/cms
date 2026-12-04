@@ -2,13 +2,11 @@
 /**
  * scripts/check-plugin-runtime-imports.mjs
  *
- * GAP-07: Enforce that `packages/plugin-runtime` never statically imports
- * `@oktis-works/core`.
+ * GAP-07: Enforce that plugin runtime (now in packages/cms/src/server/modules/plugins/runtime)
+ * never statically imports `@oktis-works/core`.
  *
- * `core` is built AFTER `plugin-runtime` in the dependency order. In a fresh
- * checkout (no `dist/`), a static `import ... from '@oktis-works/core'` inside
- * `plugin-runtime` would make `tsc` fail trying to resolve a module that does
- * not exist yet.
+ * In v3, the plugin runtime is part of the @oktis-works/cms monolith.
+ * The check ensures no static imports from @oktis-works/core in the plugin runtime module.
  *
  * Allowed pattern (non-literal dynamic import):
  *   const id = '@oktis-works/core';
@@ -26,7 +24,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
-const PLUGIN_RUNTIME_SRC = join(ROOT, 'packages', 'plugin-runtime', 'src');
+// v3: plugin runtime is now in the cms monolith
+const PLUGIN_RUNTIME_SRC = join(ROOT, 'packages', 'cms', 'src', 'server', 'modules', 'plugins', 'runtime');
 
 // Regexes for forbidden static imports of @oktis-works/core
 const STATIC_IMPORT_FROM_CORE = /import\s+(?:[\s\S]*?\s+from\s+)?['"]@oktis-works\/core(?:\/|['"])/;
@@ -114,4 +113,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`✓ GAP-07 check passed: no static imports of '@oktis-works/core' in ${files.length} file(s) under packages/plugin-runtime/src/`);
+console.log(`✓ GAP-07 check passed: no static imports of '@oktis-works/core' in ${files.length} file(s) under packages/cms/src/server/modules/plugins/runtime/`);
