@@ -9,6 +9,7 @@ import type { ResolvedFieldDefinition } from './types';
 import { RelationshipPicker } from './RelationshipPicker';
 import { PluginFieldRenderer } from '../../content/PluginFieldRenderer';
 import { MediaPickerModal, type MediaPickerMode } from '../media/MediaPickerModal';
+import { LAYOUT_FIELD_TYPES, normalizePageLinkValue, resolveOEmbedSrc } from './fieldTypes';
 
 export interface FieldRendererProps {
   field: ResolvedFieldDefinition;
@@ -95,8 +96,6 @@ export function isFieldVisible(field: ResolvedFieldDefinition, values: Record<st
   return logic.groups.map(evaluateGroup).some(Boolean);
 }
 
-const LAYOUT_ONLY = new Set(['message', 'tab', 'accordion']);
-
 export function FieldRenderer(props: FieldRendererProps) {
   const visible = () => isFieldVisible(props.field, props.values);
   const [dirty, setDirty] = createSignal(false);
@@ -116,7 +115,7 @@ export function FieldRenderer(props: FieldRendererProps) {
   };
 
   return (
-    <Show when={visible() && !LAYOUT_ONLY.has(props.field.type)}>
+    <Show when={visible() && !LAYOUT_FIELD_TYPES.has(props.field.type)}>
       <div class="field-renderer" data-field-type={props.field.type}>
         <label class="field-renderer__label">
           {props.field.label}
@@ -506,6 +505,52 @@ function FieldControl(props: FieldControlProps) {
           onChange={props.onChange}
         />
       );
+    case 'page_link':
+      return (
+        <div class="field-renderer__page-link">
+          <RelationshipPicker
+            postType={(config()['postType'] as string | undefined) ?? 'page'}
+            multiple={false}
+            value={normalizePageLinkValue(props.value)}
+            onChange={props.onChange}
+            placeholder={config()['placeholder'] as string | undefined}
+          />
+          <Show when={normalizePageLinkValue(props.value)}>
+            <a class="field-renderer__page-link-value" href={normalizePageLinkValue(props.value)!} target="_blank" rel="noreferrer noopener">
+              {normalizePageLinkValue(props.value)}
+            </a>
+          </Show>
+        </div>
+      );
+    case 'oembed': {
+      const embedSrc = () => resolveOEmbedSrc(props.value);
+      return (
+        <div class="field-renderer__oembed">
+          <input
+            type="url"
+            class="input"
+            name={props.field.name}
+            placeholder="https://"
+            value={(props.value ?? config()['defaultValue'] ?? '') as string}
+            onInput={(e) => props.onChange(e.currentTarget.value)}
+          />
+          <Show when={embedSrc()}>
+            {(src) => (
+              <div class="field-renderer__oembed-preview">
+                <iframe
+                  src={src()}
+                  title={props.field.label}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                  referrerpolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+            )}
+          </Show>
+        </div>
+      );
+    }
     case 'taxonomy':
       return (
         <RelationshipSelector
@@ -703,6 +748,8 @@ function FieldControl(props: FieldControlProps) {
         <input
           type="text"
           class="input"
+          name={props.field.name}
+          value={(props.value ?? '') as string}
           onInput={(e) => props.onChange(e.currentTarget.value)}
         />
       );

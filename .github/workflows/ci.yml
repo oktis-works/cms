@@ -48,8 +48,8 @@ jobs:
         run: bun run audit:contracts
       - name: Check theme compatibility with product version
         run: bun run check:theme-compat
-      - name: Check Admin locale parity
-        run: bun run check:i18n
+      - name: Check admin parity harness (routes, client, i18n, cycles, theme)
+        run: bun run check:parity
       - name: Check provider compatibility matrix
         run: |
           cp .env.example .env

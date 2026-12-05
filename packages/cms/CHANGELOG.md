@@ -1,5 +1,16 @@
 # @oktis-works/cms
 
+## 3.1.3
+
+### Patch Changes
+
+- Close the v3 parity gaps left after 3.1.2:
+  
+  - `GF-01`: `oembed` and `page_link` now render in the content editor instead of falling back to a plain text input. oEmbed uses an https-only allow-list of providers (YouTube, Vimeo, Dailymotion) and never embeds an arbitrary host; `page_link` uses the content picker and normalizes legacy id/URL values. The 35-type renderer matrix is data (`admin/src/components/content/fieldTypes.ts`) and is asserted by a unit test, so a new catalog type without a renderer decision fails CI.
+  - Removed the unused 748-line `features/content/ContentFieldRenderer.tsx`; the content editor keeps a single renderer module.
+  - `ioredis` and `redis` are no longer runtime dependencies: they are optional peers (dev-only for the monorepo). `createCacheWithRedisFallback` still falls back to the in-memory store with a warning when the driver is absent.
+  - Added `bun run check:parity`, which runs the admin route, API client, locale, import-cycle and theme compatibility checks as one release gate, wired into CI and the AGENTS §16 sequence.
+
 ## 3.1.2
 
 ### Patch Changes
