@@ -85,7 +85,7 @@ never provide the command on its own.
   self-contained ESM module that exports every component by file basename and imports nothing
   external (a leftover bare import fails the build). The API serves it at
   `GET /api/v1/plugins/:name/admin-bundle` (public, read-only, restricted to `dist/admin`), and
-  `apps/admin/src/ext/slots.tsx` imports that URL using the runtime API base published in
+  `packages/cms/src/admin/src/ext/slots.tsx` imports that URL using the runtime API base published in
   `<meta name="okcms-api-url">`. The `@/plugins/*` Vite alias in `packages/cms/src/admin/vite.config.ts`
   remains only as the monorepo development path.
 * **Plugins that need a dependency the Admin already ships** (mermaid, for instance) do not
@@ -242,7 +242,7 @@ Everything the agent writes in this repository is **English-only**:
 ## 8. Migration Safety Rules
 To prevent migration-related failures (based on bugs fixed in v0.36.9):
 
-* **Run acceptance test before submitting migrations:** Always execute `packages/database/scripts/postgres-upgrade-acceptance.mjs` (tests upgrade V018 → V025+).
+* **Run acceptance test before submitting migrations:** Always execute `packages/cms/scripts/postgres-acceptance.mjs` (tests fresh schema plus upgrade V018 → latest).
 * **Pool max must have a fallback:** Use `max: config.maxConnections ?? 10` in `postgresConnection`. Passing `max: undefined` to postgres.js creates a single-connection pool, causing `reserve()` to deadlock against `assertSupportedServerVersion()`.
 * **Reserved connections need `.begin()` shim:** The object returned by `pool.reserve()` lacks `.begin()`. Wrap it with `wrapReservedConnection` to add `BEGIN`/`COMMIT`/`ROLLBACK` on the same session — the migration runner calls `sql.begin()` on all connections.
 * **Preflight regex must filter `'set'`:** The regex `/\b(?:UPDATE|DELETE\s+FROM)\s+([a-z_][a-z0-9_]*)/gi` matches `DO UPDATE SET` from `ON CONFLICT` clauses, capturing `'set'` as a table name. Explicitly filter `table === 'set'`.
@@ -295,6 +295,7 @@ Tag-based invalidation (`TaggedCacheIndex`) is the primary cache strategy.
 * **Invalidation is fire-and-forget:** `invalidateTag` returns count of deleted keys but does not wait for replicas. Do not rely on immediate cross-instance consistency.
 * **Never use raw cache keys for invalidation:** Always tag related entries (`entity:123`, `collection:posts`, `tenant:abc`) and call `invalidateTag('entity:123')`.
 * **Redis is optional:** cache falls back to an in-process TTL cache; rate limiting falls back to per-instance counters. Multi-instance deployments must enable Redis for coherent rate limits and cache invalidation (documented limitation).
+* **Redis drivers are optional peers:** `ioredis` and `redis` are declared as optional `peerDependencies` of `@oktis-works/cms` and listed in `devDependencies` for the monorepo; they are not runtime dependencies of the product. With `REDIS_ADAPTER` set and the driver missing, `createCacheWithRedisFallback` logs the reason and keeps the in-memory store — install the driver explicitly to enable Redis.
 
 ## 14. Field Registry & Schema Contracts
 The field type system is the contract between core, plugins, and admin UI.
@@ -316,7 +317,7 @@ These invariants must hold for every release.
 * **Admin is a Solid SPA:** Built to `packages/cms/dist/admin`. Served statically by the API in production. API routes under `/api/v1/**`, admin under `/admin/**` (or admin host `/`), public under `/`.
 
 ### 15.1. Infrastructure source-of-truth contract
-* **Source of truth:** Files under `infrastructure/**` are canonical; `okcms init` copies them. `packages/cli/src/assets.ts` and `sync-infrastructure.ts` are deleted; CI validates file presence and drift-free templates via `git diff --exit-code`.
+* **Source of truth:** Files under `infrastructure/**` are canonical; `okcms init` copies them at scaffold time. There is no generated asset corpus (`assets.ts`) and no sync script left in the tree; CI validates file presence and drift-free templates via `git diff --exit-code`.
 * **`docker/` vs `infrastructure/docker/`:** They are intentionally different and must not be unified:
   * `docker/Dockerfile` (monorepo root) — local development build. Copies all workspaces (`apps`, `packages`, `plugins`) and installs with `--filter '@oktis-works/*'`.
   * `infrastructure/docker/Dockerfile` — production build for user projects (via `okcms init`). Installs `--production` only.
@@ -399,19 +400,22 @@ bun run audit:contracts
 # 4. Provider compatibility matrix
 bun run check:provider-matrix
 
-# 5. PostgreSQL acceptance (fresh schema + upgrade matrix V018→latest)
+# 5. Admin parity harness (routes, API client, 14 locales, cycles, theme)
+bun run check:parity
+
+# 6. PostgreSQL acceptance (fresh schema + upgrade matrix V018→latest)
 OKCMS_ACCEPTANCE_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres bun run test:postgres
 
-# 6. Build all packages
+# 7. Build all packages
 bun run build
 
-# 7. PostgreSQL historical upgrade acceptance (run with node, not bun)
-OKCMS_ACCEPTANCE_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres node packages/database/scripts/postgres-upgrade-acceptance.mjs
+# 8. PostgreSQL historical upgrade acceptance (run with node, not bun)
+OKCMS_ACCEPTANCE_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres node packages/cms/scripts/postgres-acceptance.mjs
 
-# 8. Typecheck (all packages except plugins)
+# 9. Typecheck (all packages except plugins)
 bun run typecheck
 
-# 9. Lint
+# 10. Lint
 bun run lint
 ```
 

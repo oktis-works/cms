@@ -1,6 +1,6 @@
 {
   "name": "okcms",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "private": true,
   "license": "GPL-2.0-or-later",
   "description": "Hybrid, modular, API-first CMS",
@@ -40,9 +40,10 @@
     "changeset": "changeset",
     "version-packages": "changeset version; node scripts/sync-version.mjs --write && node packages/cms/scripts/generate-versions.mjs",
     "sync-version": "node scripts/sync-version.mjs",
-    "publish:all": "node scripts/prepare-publish.mjs && for pkg in packages/cms packages/create-okcms; do [ -f \"$pkg/package.json\" ] || continue; echo \"\u2192 publishing $pkg\"; (cd \"$pkg\" && npm publish --access public) || exit 1; done",
+    "publish:all": "node scripts/prepare-publish.mjs && for pkg in packages/cms packages/create-okcms; do [ -f \"$pkg/package.json\" ] || continue; echo \"→ publishing $pkg\"; (cd \"$pkg\" && npm publish --access public) || exit 1; done",
     "check:theme-compat": "node scripts/check-theme-compatibility.mjs",
-    "check:cycles": "node scripts/check-import-cycles.mjs"
+    "check:cycles": "node scripts/check-import-cycles.mjs",
+    "check:parity": "node scripts/check-parity.mjs"
   },
   "dependencies": {
     "@solidjs/meta": "^2.0.0",
