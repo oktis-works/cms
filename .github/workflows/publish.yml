@@ -141,12 +141,19 @@ jobs:
             private=$(node -p "require('./$pkg_path').private === true")
             [ "$private" = "true" ] && continue
             # Compare the exact version, not `latest` (latest may be ahead for
-            # reasons unrelated to this release). Retry 5x for registry propagation.
+            # reasons unrelated to this release).
+            #
+            # Read the registry over HTTP instead of `npm view`: npm serves a
+            # cached packument, so a version published seconds earlier can stay
+            # invisible for the whole retry window and make a correct release
+            # fail verification (3.1.2 hit exactly that).
             found=""
-            for attempt in 1 2 3 4 5; do
-              found=$(npm view "$name@$version" version 2>/dev/null || true)
+            for attempt in 1 2 3 4 5 6; do
+              found=$(curl -fsS "https://registry.npmjs.org/$name/$version" 2>/dev/null \
+                | node -e 'let body="";process.stdin.on("data",(c)=>body+=c).on("end",()=>{try{process.stdout.write(String(JSON.parse(body).version??""))}catch{}})' \
+                || true)
               [ -n "$found" ] && break
-              sleep $((attempt * 30))
+              sleep $((attempt * 15))
             done
             if [ "$found" = "$version" ]; then
               echo "✓ $name@$version"
