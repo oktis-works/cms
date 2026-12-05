@@ -148,12 +148,19 @@ jobs:
             # invisible for the whole retry window and make a correct release
             # fail verification (3.1.2 hit exactly that).
             found=""
-            for attempt in 1 2 3 4 5 6; do
-              found=$(curl -fsS "https://registry.npmjs.org/$name/$version" 2>/dev/null \
-                | node -e 'let body="";process.stdin.on("data",(c)=>body+=c).on("end",()=>{try{process.stdout.write(String(JSON.parse(body).version??""))}catch{}})' \
-                || true)
-              [ -n "$found" ] && break
-              sleep $((attempt * 15))
+            # Registry propagation is the flaky part of this check: a brand-new
+            # version can answer 404 for several minutes on the CDN edge even
+            # though `npm publish` succeeded (3.1.2 and 3.1.3 both hit it).
+            # Poll the exact version endpoint for up to ~10 minutes, logging the
+            # HTTP status so a real 404 stays distinguishable from a slow edge.
+            for attempt in $(seq 1 20); do
+              body=$(curl -sS -w '\n%{http_code}' "https://registry.npmjs.org/$name/$version" 2>/dev/null || true)
+              code=${body##*$'\n'}
+              json=${body%$'\n'*}
+              found=$(printf '%s' "$json" | node -e 'let body="";process.stdin.on("data",(c)=>body+=c).on("end",()=>{try{process.stdout.write(String(JSON.parse(body).version??""))}catch{}})' || true)
+              [ "$found" = "$version" ] && break
+              echo "  … $name@$version attempt $attempt/20 (HTTP ${code:-<none>})"
+              sleep 30
             done
             if [ "$found" = "$version" ]; then
               echo "✓ $name@$version"
