@@ -196,6 +196,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: [test, typecheck, lint, audit]
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    # Same OIDC scope as publish.yml, so the rehearsal can attempt
+    # `npm publish --provenance` instead of only exercising the fallback.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -223,35 +228,57 @@ jobs:
       - name: Prepare manifests (workspace:* → versão concreta)
         run: node scripts/prepare-publish.mjs --tag "v$(node -p "require('./package.json').version")"
 
-      - name: Dry-run npm publish (root + packages)
+      # This job is a rehearsal of publish.yml, not a lint of package.json.
+      # Same npm major, same install, same build, same manifest rewrite and the
+      # same publish flags. `--ignore-scripts` used to be here: it skipped
+      # `prepack` — the step that builds `dist/` — so a release could pass the
+      # rehearsal and publish an empty or stale tarball.
+      - name: Rehearse npm publish (root + packages, same flags as publish.yml)
         run: |
           set -euo pipefail
           shopt -s nullglob
-          # Root (private, skipped below) + every publishable package. Output is
-          # written to a file instead of being piped through `head`: closing the
-          # pipe early makes npm exit with EPIPE and `pipefail` turns a
-          # successful dry run into a red job. The old duplicated "packages
-          # only" step is folded in here — it covered a strict subset.
           for dir in . packages/*; do
             [ "$dir" = "." ] && pkg_path="package.json" || pkg_path="$dir/package.json"
             [ -f "$pkg_path" ] || continue
             name=$(node -p "require('./$pkg_path').name")
             version=$(node -p "require('./$pkg_path').version")
             private=$(node -p "require('./$pkg_path').private === true")
-            [ "$private" = "true" ] && continue
-            # Already published versions are skipped, exactly like publish.yml:
-            # npm refuses to publish over an existing version, so rehearsing it
-            # would turn every post-release PR red for no reason.
-            if curl -fsS -o /dev/null "https://registry.npmjs.org/$name/$version"; then
-              echo "• $name@$version already in the registry — skipping"
+            if [ "$private" = "true" ]; then
+              echo "• $name é privado — pulando"
               continue
             fi
-            echo "→ DRY-RUN: $name@$version"
-            log="/tmp/dry-run-${name//\//_}.log"
-            if [ "$dir" = "." ]; then
-              npm publish --dry-run --access public --ignore-scripts --tag latest > "$log" 2>&1 || { echo "✗ $name@$version"; cat "$log"; exit 1; }
-            else
-              (cd "$dir" && npm publish --dry-run --access public --ignore-scripts --tag latest) > "$log" 2>&1 || { echo "✗ $name@$version"; cat "$log"; exit 1; }
+            # Same idempotent skip as publish.yml: a version already in the
+            # registry is never published again, so it is never rehearsed again.
+            if curl -fsS -o /dev/null "https://registry.npmjs.org/$name/$version"; then
+              echo "✓ $name@$version já está no registry — pulando"
+              continue
             fi
-            grep -E "npm notice (name|version|total files)" "$log" || tail -n 3 "$log"
+            echo "→ DRY-RUN $name@$version"
+            log="/tmp/dry-run-${name//\//_}.log"
+            run_publish() {
+              if [ "$dir" = "." ]; then
+                npm publish --dry-run "$@"
+              else
+                (cd "$dir" && npm publish --dry-run "$@")
+              fi
+            }
+            # Same fallback chain as publish.yml: provenance first, plain
+            # publish when OIDC is unavailable. A rehearsal that never attempts
+            # `--provenance` cannot catch a provenance regression.
+            run_publish --access public --provenance --tag latest > "$log" 2>&1 \
+              || run_publish --access public --tag latest >> "$log" 2>&1 \
+              || { echo "✗ $name@$version"; cat "$log"; exit 1; }
+
+            grep -E "npm notice (name|version|total files)" "$log" || tail -n 5 "$log"
+
+            # `files: ["dist"]` with a missing dist/ publishes an empty package
+            # and exits 0. Assert the tarball is not empty and, when the
+            # manifest ships dist/, that the tarball actually contains it.
+            total=$(grep -oE "total files: +[0-9]+" "$log" | grep -oE "[0-9]+" | tail -n 1)
+            if [ -z "${total:-}" ] || [ "$total" = "0" ]; then
+              echo "✗ $name@$version produced an empty tarball"; cat "$log"; exit 1
+            fi
+            if node -p "JSON.stringify(require('./$pkg_path').files ?? [])" | grep -q '"dist"'; then
+              grep -q "dist/" "$log" || { echo "✗ $name@$version tarball has no dist/"; cat "$log"; exit 1; }
+            fi
           done
