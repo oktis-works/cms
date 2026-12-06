@@ -5503,6 +5503,16 @@ if (!payload) {
   throw new Error('Theme hydration payload not found');
 }
 
+// Garante que o estado de hidratação global (_$HY) existe antes de hidratar.
+// O runtime do Solid acessa \`globalThis._$HY.done\` ao iniciar a hidratação; se
+// não estiver definido (o script de hydration é apenas JSON estático, não
+// executável), lança \`Cannot read properties of undefined (reading 'done')\` e
+// trava a página. Um fallback mínimo com \`done: false\` faz o runtime seguir o
+// fluxo normal de hidratação em vez de abortar.
+if (!(globalThis as { _$HY?: { done?: boolean } })._$HY) {
+  (globalThis as { _$HY: { done: boolean } })._$HY = { done: false };
+}
+
 const { templateKey, data } = payload;
 const Component = templates[templateKey] ?? templates['404']!;
 

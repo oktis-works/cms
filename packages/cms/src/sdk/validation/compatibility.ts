@@ -23,7 +23,7 @@ export interface CompatibilityIssue {
  * anchor since 3.0.1, so this constant is a compatibility alias for it and is
  * scheduled for removal in 3.1.0 together with the validation shim.
  */
-export const CMS_VERSION = '3.1.8';
+export const CMS_VERSION = '3.1.9';
 
 /**
  * Valida o manifesto de uma extensão (plugin|theme) contra a versão do CMS.
