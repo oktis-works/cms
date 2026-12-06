@@ -620,3 +620,35 @@ All commands were run on `release/v3.1.4` after the last edit.
   future mismatch degrades to visible instead of invisible.
 * **Theme engine:** Solid only; a `react` manifest is reported as incompatible instead
   of type-checking as valid.
+
+---
+
+## 10. Documentation review — README architecture diagrams (pre-PR)
+
+Both `README.md` and `README.pt-BR.md` carry one Mermaid diagram each. Reviewed against
+the current tree; the diagram described the pre-3.0 layout, so it did **not** represent
+the system. Ten inaccuracies were found and corrected in both files:
+
+| # | Diagram / section said | Reality |
+|---|---|---|
+| 1 | `Applications (apps/)` — api, admin, web, worker as separate apps | One process in `packages/cms` serves API + Admin + Web (host-aware); `--worker` runs jobs only |
+| 2 | `admin — Astro + Solid` | Solid SPA built with Vite (`vite build src/admin`); no Astro anywhere |
+| 3 | `themes/* — React / Solid SSR` | Solid only — a `react` theme fails with `THEME_ENGINE_UNSUPPORTED` |
+| 4 | `worker — BullMQ consumers`, `Redis — cache + BullMQ` | pg-boss on PostgreSQL; Redis is optional cache/rate-limit |
+| 5 | `packages/core`, `packages/auth`, `packages/plugin-sdk`, `packages/theme-sdk`, `packages/*-runtime`, `packages/validation`, `packages/ui`, `packages/api-client` | All merged into `packages/cms/src/{server,sdk,admin,cli}` |
+| 6 | Edge `CoreLib -.-> OtherDb` with the node never defined | Dangling node; PostgreSQL is the only provider |
+| 7 | `packages/cli/src/assets.ts` as the source of deploy artifacts + `bun scripts/sync-infrastructure.ts` | `infrastructure/**` is canonical; neither the file nor the script exists |
+| 8 | Project structure tree with `apps/` and 14 packages | Real tree: `packages/{cms,create-okcms,test-utils}`, `infrastructure/`, `docker/`, `plugins/`, `themes/`, `tools/`, `scripts/` |
+| 9 | `bun run --filter @oktis-works/api dev` | No such workspace; the app runs with `bun run dev` at the root |
+| 10 | pt-BR install: `npm i -g @oktis-works/cms` + `npx @oktis-works/cms@latest init` | `@oktis-works/cms` publishes no `bin`; the unscoped `create-okcms` owns `okcms` (AGENTS §2.8) |
+
+The diagrams now show the single process, the `server/modules` layer, the SDK contracts,
+the two extension runtimes, pg-boss/Redis roles, the admin-bundle endpoint and the
+operator tooling (`create-okcms` → `cli` → `infrastructure/`).
+
+**Validation.** A structural check over both blocks reports 25 nodes / 25 edges, balanced
+`subgraph`/`end`, and every edge resolving to a defined node (the old diagram had a
+dangling `OtherDb`).
+
+**Not verified:** the diagrams were not rendered to an image — no browser or Chrome is
+available in this environment, so the visual result was not inspected.
