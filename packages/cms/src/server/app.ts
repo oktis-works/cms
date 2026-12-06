@@ -47,7 +47,8 @@ import docsRouter from './http/routes/docs/index.js';
 import hooksCatalogRouter from './http/routes/hooks/index.js';
 
 import { mountPluginRoutes } from './http/routes/plugins/mount.js';
-import { serveAdminStatic, serveThemeStatic } from './http/static-files.js';
+import { serveAdminFavicon, serveAdminStatic, serveThemeStatic } from './http/static-files.js';
+import { adminCspMiddleware } from './http/admin-csp.js';
 
 import { resolveTenantFromHost } from './modules/web/tenant-resolver.js';
 import { establishTenantContext } from './modules/index.js';
@@ -64,7 +65,6 @@ const app = new Hono();
 
 // Global middleware
 app.use('*', traceMiddleware);
-app.use('*', apiCspMiddleware);
 app.use('*', cors());
 app.use('*', logger());
 app.use('*', prettyJSON());
@@ -120,6 +120,7 @@ const api = new Hono()
     }
     await next();
   })
+  .use('*', apiCspMiddleware)
   .use('/api/v1/*', csrfMiddleware)
   .use('/api/v1/*', auditMiddleware)
   .use('/api/v1/*', authMiddleware);
@@ -160,9 +161,9 @@ api.route('/api/v1/hooks', hooksCatalogRouter);
 // plugins router below.
 mountPluginRoutes(app);
 
-// Static routes are registered BEFORE the API sub-app: `api.use('*', ...)`
-// runs on every path mounted at '/', so an /admin request used to bootstrap
-// the database and then fall through to the web renderer (404).
+// Admin routes: dedicated CSP (allows Google Fonts) + static files.
+app.get('/favicon.ico', (c) => serveAdminFavicon(c));
+app.use('/admin/*', adminCspMiddleware);
 app.get('/admin', (c) => serveAdminStatic(c));
 app.get('/admin/*', (c) => serveAdminStatic(c));
 app.get('/themes/*', (c) => serveThemeStatic(c));

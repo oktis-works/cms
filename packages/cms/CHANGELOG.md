@@ -1,5 +1,18 @@
 # @oktis-works/cms
 
+## 3.1.10
+
+### Patch Changes
+
+- Fix Admin CSP and favicon so login page styles and assets load
+  
+  - Use dedicated admin CSP middleware for /admin/* routes instead of the
+    global fixed CSP. The admin policy now allows https://fonts.googleapis.com
+    in style-src so Google Fonts load, and https://fonts.gstatic.com in
+    font-src. The API keeps its own restricted policy.
+  - Serve the Admin's own favicon at /favicon.ico (separate from theme
+    favicons), fixing the 404 on /favicon.ico.
+
 ## 3.1.9
 
 ### Patch Changes
