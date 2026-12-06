@@ -1,6 +1,6 @@
 > 📄 **Português (Brasil)** · [English](./README.md)
 
-# OkCMS v3.1.9
+# OkCMS v3.1.10
 
 Hybrid, modular, API-first, extensible CMS com plataforma de temas isolada em Solid, backend Node.js/TypeScript, PostgreSQL, implantações Docker imutáveis, sistemas de extensão de plugins e temas, e multi-tenancy. Temas públicos são projetos isolados em Solid compilados com `okcms theme:build` e conectados ao host apenas através do `ThemeSdkBridge`.
 

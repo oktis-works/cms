@@ -61,7 +61,7 @@ export function safeResolve(root: string, relative: string): string | null {
   return target;
 }
 
-function sendFile(c: Context, file: string, immutable: boolean): Response | Promise<Response> {
+export function sendFile(c: Context, file: string, immutable: boolean): Response | Promise<Response> {
   const data = readFileSync(file);
   const body = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
   return c.body(body, 200, {
@@ -70,6 +70,15 @@ function sendFile(c: Context, file: string, immutable: boolean): Response | Prom
       ? 'public, max-age=31536000, immutable'
       : 'no-cache',
   });
+}
+
+/** Serve the Admin's own favicon (separate from theme favicons). */
+export function serveAdminFavicon(c: Context): Response | Promise<Response> {
+  const distDir = resolveAdminDistDir();
+  if (!distDir) {
+    return c.text('Admin build not found — run `bun run build` and restart the server', 503);
+  }
+  return sendFile(c, join(distDir, 'favicon.svg'), false);
 }
 
 /**
