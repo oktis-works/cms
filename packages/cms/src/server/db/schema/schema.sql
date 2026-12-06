@@ -863,6 +863,43 @@ CREATE INDEX IF NOT EXISTS idx_field_values_entity ON field_values(entity_type, 
 CREATE INDEX IF NOT EXISTS idx_field_values_field ON field_values(field_definition_id);
 CREATE INDEX IF NOT EXISTS idx_field_values_updated ON field_values(updated_at DESC);
 
+-- Custom field types registered by plugins (migrations V013 + V017).
+-- The canonical snapshot must carry it: core migrations at or below the
+-- baseline version are skipped, so a table missing here never gets created.
+CREATE TABLE IF NOT EXISTS field_type_extensions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  plugin_name VARCHAR(255) NOT NULL,
+  type VARCHAR(100) NOT NULL UNIQUE,
+  label VARCHAR(255) NOT NULL,
+  category VARCHAR(50) NOT NULL,
+  icon VARCHAR(100) NOT NULL,
+  supports_conditions BOOLEAN DEFAULT true,
+  is_layout BOOLEAN DEFAULT false,
+  admin_component_path VARCHAR(500),
+  admin_renderer_path VARCHAR(500),
+  config_schema JSONB,
+  lazy BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CONSTRAINT field_type_extensions_category_check
+    CHECK (category IN ('basico', 'conteudo', 'escolha', 'relacional', 'estrutura'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_field_type_extensions_plugin ON field_type_extensions(plugin_name);
+
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ language 'plpgsql';
+
+DROP TRIGGER IF EXISTS update_field_type_extensions_updated_at ON field_type_extensions;
+CREATE TRIGGER update_field_type_extensions_updated_at
+  BEFORE UPDATE ON field_type_extensions
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 CREATE TABLE IF NOT EXISTS content_value_migration_conflicts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,

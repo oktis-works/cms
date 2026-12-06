@@ -652,3 +652,36 @@ dangling `OtherDb`).
 
 **Not verified:** the diagrams were not rendered to an image — no browser or Chrome is
 available in this environment, so the visual result was not inspected.
+
+---
+
+## 11. Finding from the first CI run (PR #85)
+
+The `Tests` job failed in its PostgreSQL acceptance step — not in the unit suite:
+
+```
+Migration failed: field_type_category_check - relation "field_type_extensions" does not exist
+```
+
+**Root cause (pre-existing, exposed by V033).** `ensureCoreSchema` stamps a fresh
+database with `V025`, and `runMigrations` skips every `core_schema` migration at or below
+that version because `packages/cms/src/server/db/schema/schema.sql` is supposed to be the
+canonical snapshot of that state (`runner.ts:558`). The snapshot never declared
+`field_type_extensions` — created by V013, extended by V017 — so the table did not exist
+on a fresh install (plugin custom field types were unusable there) and V033, the first
+migration to touch that table above the baseline, failed immediately. The gap was
+invisible while every migration touching the table stayed below the baseline.
+
+**Fix.**
+1. `schema.sql` now declares `field_type_extensions` in its V013 + V017 shape, with the
+   category `CHECK`, its plugin index and the `updated_at` trigger.
+2. `scripts/check-schema-baseline.mjs` (wired into `audit:contracts`) fails when a core
+   migration at or below the baseline creates a table the snapshot does not declare —
+   the mechanical gate for this class of drift.
+3. `postgres-acceptance.mjs` expectations move from `V032` to `V033`.
+
+**Verification.** `postgres-acceptance.mjs` run against PostgreSQL 16 in Docker:
+* fresh schema → `V033`, applying `field_type_category_check`;
+* upgrade from V025 → `V033`, same migration applied;
+* upgrade from V018 → still stops at V024 (`conflict_policy=block`), the documented
+  pre-existing limitation, unchanged.

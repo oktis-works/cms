@@ -22,7 +22,12 @@
   - **Themes:** `ThemeBuildStatus` reports the Solid engine only — a `react`
     manifest is `incompatible` instead of silently accepted.
   - **CLI/CI:** `check:theme-compat` now validates `plugins/*` with real semver,
-    field type categories and the presence of `dist/admin/index.js`.
+    field type categories and the workspace build step that produces each admin bundle.
+  - **Database:** the canonical `schema.sql` snapshot now declares
+    `field_type_extensions` (V013 + V017). Fresh databases stamp `V025` and skip the
+    migrations at or below it, so the table never existed there and plugin field types
+    were unusable; `scripts/check-schema-baseline.mjs` (part of `audit:contracts`) now
+    fails when the snapshot lags a migration it claims to cover.
 
 ## 3.1.3
 
