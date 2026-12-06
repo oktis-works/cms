@@ -1,5 +1,18 @@
 # @oktis-works/cms
 
+## 3.1.9
+
+### Patch Changes
+
+- Fix Admin BaseLayout duplicate document structure and CSP for Google Fonts
+  
+  - BaseLayout no longer re-creates <html><head><body> inside <div id="app">;
+    it injects <title>, <meta> and <link rel="icon"> into the existing document
+    and sets lang/dir on the existing <html>. This eliminates the
+    "Cannot read properties of null (reading 'appendChild')" crash on /admin/login.
+  - CSP style-src now allows https://fonts.googleapis.com so the Google Fonts
+    stylesheet is not blocked.
+
 ## 3.1.8
 
 ### Patch Changes

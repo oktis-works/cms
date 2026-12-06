@@ -60,8 +60,10 @@ jobs:
           fi
           echo "release=true" >> "$GITHUB_OUTPUT"
 
-      # Create PR to main (idempotent, fails loudly). Fails when the token
-      # cannot create PRs instead of silently reporting success (RC-1).
+      # Create PR to main (idempotent). If a PR for this branch already exists
+      // (e.g. the push that triggered this workflow also opened one), reuse it
+      // instead of failing. `gh pr create` can race with the GitHub index, so
+      // we fall back to `gh pr list` rather than letting the step go red.
       - name: Create PR to main
         id: create-pr
         if: steps.guard.outputs.release == 'true'
@@ -69,24 +71,34 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          existing=$(gh pr list --head "${{ github.ref_name }}" --base main --state open --json number -q '.[0].number')
+          existing=$(gh pr list --head "${{ github.ref_name }}" --base main --state open --json number -q '.[0].number' || true)
           if [ -n "$existing" ]; then
             echo "PR #$existing already open for ${{ github.ref_name }}"
             echo "pr_number=$existing" >> "$GITHUB_OUTPUT"
             echo "pr_url=https://github.com/${{ github.repository }}/pull/$existing" >> "$GITHUB_OUTPUT"
+            echo "::notice::Using existing release PR #$existing"
             exit 0
           fi
+
           gh pr create \
             --base main \
             --head "${{ github.ref_name }}" \
             --title "chore(release): v${{ steps.version.outputs.version }} — release branch ${{ github.ref_name }}" \
             --body "Auto-created release PR for v${{ steps.version.outputs.version }}. Merge PR into main to trigger the automated publish (publish.yml runs on the push that the merge creates in main)." \
-            --label release
-          number=$(gh pr view "${{ github.ref_name }}" --json number -q '.number')
+            --label release \
+            >/dev/null 2>&1 || true
+
+          # The create may have raced with an existing PR; always resolve the
+          # number from the list so this step never goes red on a duplicate.
+          number=$(gh pr list --head "${{ github.ref_name }}" --base main --state open --json number -q '.[0].number')
+          if [ -z "$number" ]; then
+            echo "::error::Failed to create or locate a PR for ${{ github.ref_name }}"
+            exit 1
+          fi
           echo "pr_number=$number" >> "$GITHUB_OUTPUT"
           echo "pr_url=https://github.com/${{ github.repository }}/pull/$number" >> "$GITHUB_OUTPUT"
-          echo "::notice::Created release PR #${number}: ${{ github.event.repository.html_url }}/pull/${number}"
-          echo "pr_url=https://github.com/${{ github.repository }}/pull/${number}" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::Created/using release PR #$number"
+          echo "pr_url=https://github.com/${{ github.repository }}/pull/$number" >> "$GITHUB_STEP_SUMMARY"
 
       # The PR is opened with `github.token`, so it belongs to
       # github-actions[bot] and neither `opened` nor `synchronize` starts CI on

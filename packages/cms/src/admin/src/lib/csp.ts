@@ -58,7 +58,7 @@ export function buildAdminCsp(origins: CspOrigins = {}): string {
   return [
     directive('default-src', self, []),
     `${directive('script-src', self, [])} 'wasm-unsafe-eval'`,
-    `${directive('style-src', self, [])} 'unsafe-inline'`,
+    `${directive('style-src', self, ['https://fonts.googleapis.com'])} 'unsafe-inline'`,
     `${directive('img-src', self, externalAll)} data: blob:`,
     `${directive('font-src', self, [webExternal])} data:`,
     directive('media-src', self, externalAll),
