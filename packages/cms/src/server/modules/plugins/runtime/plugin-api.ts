@@ -12,6 +12,7 @@ import { ALL_PERMISSIONS, PERMISSIONS, createPluginAdminApi } from '../../../../
 import { createHttpApi } from './http.js';
 import { i18nFallbackChain, i18nInterpolate } from './i18n.js';
 import { ContentQueryBuilder } from './content-query.js';
+import { FIELD_TYPE_CATEGORIES } from '../../fields/types/registry.js';
 
 /** Context available to the plugin on every hook execution. */
 export interface PluginContext {
@@ -95,6 +96,8 @@ export interface PluginAPI {
   readonly http: PluginHttpApi;
   /** Slots declarativos do admin (FEAT-098 / DECI-027). */
   readonly admin: PluginAdminApi;
+  /** @deprecated Alias of `admin`, kept for plugins written against the 3.0 docs. */
+  readonly adminApi: PluginAdminApi;
 
   /** Tenant role management (Item 6 — tenant scope, anti-escalation, audit). */
   readonly roles: PluginRolesApi;
@@ -837,7 +840,14 @@ export function createPluginApi(deps: PluginApiDependencies): { api: PluginAPI; 
 
     addRoute(route: RouteDefinition): void {
       requirePermission(PERMISSIONS.ROUTES_REGISTER);
-      const normalizedPath = normalizePluginRoutePath(route.path);
+      // Route paths are relative to `/api/v1/plugins/<name>`. Authors following the
+      // documented `/my-plugin/ping` form declared the same route, but the dispatcher
+      // matched the remainder (`/ping`) and never found it — normalize both forms.
+      const declaredPath =
+        typeof manifest.name === 'string' && route.path.startsWith(`/${manifest.name}/`)
+          ? route.path.slice(manifest.name.length + 1)
+          : route.path;
+      const normalizedPath = normalizePluginRoutePath(declaredPath);
       if (route.requiredPermissions) {
         for (const perm of route.requiredPermissions) {
           if (!allowedPermissions.includes(perm)) {
@@ -880,6 +890,14 @@ export function createPluginApi(deps: PluginApiDependencies): { api: PluginAPI; 
     addFieldType(definition: PluginFieldTypeManifest): void {
       if (!allowedPermissions.includes('field-types:register')) {
         throw new Error('Plugin permission denied: field-types:register');
+      }
+      // The category drives the Admin group. An unknown value used to be accepted
+      // and then silently dropped by the field registry, hiding the type.
+      const categories = FIELD_TYPE_CATEGORIES.map((category) => category.id);
+      if (!categories.includes(definition.category)) {
+        throw new Error(
+          `Invalid field type category "${String(definition.category)}" for "${definition.type}" (expected ${categories.join(', ')})`
+        );
       }
       // Validate whether the type already exists (built-in or another plugin)
       const existing = registeredFieldTypes.find(f => f.type === definition.type);
@@ -989,6 +1007,7 @@ export function createPluginApi(deps: PluginApiDependencies): { api: PluginAPI; 
     jobs: jobsApi,
     http: httpApi,
     admin: adminApi,
+    adminApi,
     roles: rolesApi,
     assets: assetsApi,
     i18n: i18nApi,

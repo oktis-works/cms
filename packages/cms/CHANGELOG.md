@@ -1,5 +1,34 @@
 # @oktis-works/cms
 
+## 3.1.4
+
+### Patch Changes
+
+- Closes the admin / plugins / themes / API gaps found in the 3.1.4 audit.
+  
+  - **Admin:** `/plugins/*` renders the registered plugin menu page through
+    `PluginPageHost` instead of the Dashboard, so plugin pages are reachable at all.
+  - **Plugins:** both bundled plugins declare `compatibility.okcms: ^3.0.0` (they
+    shipped `^1.0.0` and could not be installed or activated); a field type
+    category outside the canonical set is now rejected by manifest validation, by
+    `api.addFieldType()` and by a `CHECK` constraint on `field_type_extensions`.
+  - **API:** routes declared `public: true` are reachable without a token (the
+    plugin dispatcher is mounted ahead of the blanket `/api/v1/*` auth guard and
+    falls through for paths it does not own); route paths declared as
+    `/<plugin>/x` are normalized to the relative form the dispatcher matches;
+    `GET /api/v1/hooks/catalog` is served.
+  - **SDK:** `api.adminApi` is exposed as a deprecated alias of `api.admin`, the
+    name the runtime always used and every document now teaches.
+  - **Themes:** `ThemeBuildStatus` reports the Solid engine only — a `react`
+    manifest is `incompatible` instead of silently accepted.
+  - **CLI/CI:** `check:theme-compat` now validates `plugins/*` with real semver,
+    field type categories and the workspace build step that produces each admin bundle.
+  - **Database:** the canonical `schema.sql` snapshot now declares
+    `field_type_extensions` (V013 + V017). Fresh databases stamp `V025` and skip the
+    migrations at or below it, so the table never existed there and plugin field types
+    were unusable; `scripts/check-schema-baseline.mjs` (part of `audit:contracts`) now
+    fails when the snapshot lags a migration it claims to cover.
+
 ## 3.1.3
 
 ### Patch Changes

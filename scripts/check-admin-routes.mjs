@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * Route inventory check: verifies all 29 admin routes exist in the codebase
- * and match the expected routes from the implementation plan.
+ * Route inventory check: verifies all 30 admin routes exist in the codebase and
+ * match the expected routes from the implementation plan. An unexpected route is
+ * a failure (the explicit `*` catch-all aside) — an extra route means the Admin
+ * grew a screen that the inventory (and therefore the parity review) never saw.
  */
 
 import { readFileSync, readdirSync, statSync } from 'fs';
@@ -119,9 +121,11 @@ function main() {
     }
   }
   
+  const unexpected = extra.filter((route) => route !== '*');
+
   console.log(`\nSummary: ${EXPECTED_ROUTES.length} expected, ${foundRoutes.size} found, ${missing.length} missing, ${extra.length} extra`);
-  
-  if (missing.length > 0) {
+
+  if (missing.length > 0 || unexpected.length > 0) {
     process.exit(1);
   }
 }

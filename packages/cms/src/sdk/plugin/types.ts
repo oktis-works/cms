@@ -128,6 +128,12 @@ export interface PluginAPI {
   http: PluginHttpApi;
   /** Slots declarativos do admin (menu/widgets/metaboxes/notices/colunas) — FEAT-098. */
   admin: PluginAdminApi;
+  /**
+   * Deprecated alias of {@link admin}, kept for plugins written against the 3.0
+   * documentation. Both properties reference the same object; remove in a major.
+   * @deprecated Use `api.admin`.
+   */
+  adminApi: PluginAdminApi;
   /** Gestão de roles do tenant (Item 6 — escopo tenant, anti-escalada, audit). */
   roles: PluginRolesApi;
   /** Asset enqueue para o site público (Item 8 — permissão assets:enqueue). */

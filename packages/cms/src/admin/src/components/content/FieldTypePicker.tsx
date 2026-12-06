@@ -26,6 +26,13 @@ export function FieldTypePicker(props: FieldTypePickerProps) {
       : props.types;
   };
 
+  // A server-side category the Admin does not know must not make the type vanish:
+  // the picker used to render only the five known groups and silently hid the rest.
+  const uncategorizedTypes = () => {
+    const known = new Set(props.categories.map((category) => category.id));
+    return filteredTypes().filter((type) => !known.has(type.category));
+  };
+
   const refreshIcons = (): void => {
     queueMicrotask(() => createIcons({ icons }));
   };
@@ -110,6 +117,38 @@ export function FieldTypePicker(props: FieldTypePickerProps) {
               );
             }}
           </For>
+
+          <Show when={uncategorizedTypes().length > 0}>
+            <div class="field-type-picker__group">
+              <div class="field-type-picker__group-label">
+                <i data-lucide="box" aria-hidden="true"></i>
+                Outros
+              </div>
+              <For each={uncategorizedTypes()}>
+                {(type) => (
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={props.value === type.type}
+                    classList={{
+                      'field-type-picker__option': true,
+                      'is-selected': props.value === type.type,
+                    }}
+                    onClick={() => {
+                      props.onChange(type.type);
+                      setOpen(false);
+                      setQuery('');
+                      refreshIcons();
+                    }}
+                  >
+                    <i data-lucide={type.icon} aria-hidden="true"></i>
+                    <span>{type.label}</span>
+                    <span class="field-type-picker__hint">{type.category}</span>
+                  </button>
+                )}
+              </For>
+            </div>
+          </Show>
       </FloatingPanel>
     </div>
   );

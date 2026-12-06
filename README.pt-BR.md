@@ -1,8 +1,8 @@
 > 📄 **Português (Brasil)** · [English](./README.md)
 
-# OkCMS v3.1.3
+# OkCMS v3.1.4
 
-Hybrid, modular, API-first, extensible CMS com plataforma de temas isolada em React/Solid, backend Node.js/TypeScript, PostgreSQL, implantações Docker imutáveis, sistemas de extensão de plugins e temas, e multi-tenancy. Temas públicos são projetos isolados em React ou Solid compilados com `okcms theme:build` e conectados ao host apenas através do `ThemeSdkBridge`.
+Hybrid, modular, API-first, extensible CMS com plataforma de temas isolada em Solid, backend Node.js/TypeScript, PostgreSQL, implantações Docker imutáveis, sistemas de extensão de plugins e temas, e multi-tenancy. Temas públicos são projetos isolados em Solid compilados com `okcms theme:build` e conectados ao host apenas através do `ThemeSdkBridge`.
 
 ## Documentação
 
@@ -23,12 +23,12 @@ A CLI é a **única** superfície de operação do sistema: cria o projeto, sobe
 ### Instalação
 
 ```bash
-# global (permite `okcms ...` sem prefixo)
-npm install -g @oktis-works/cms      # ou: bun add -g @oktis-works/cms
+# global (instala o wrapper `create-okcms`, dono dos bins okcms/create-okcms)
+npm install -g create-okcms      # ou: bun add -g create-okcms
 
 # criar um projeto sem instalação global
-npx @oktis-works/cms@latest init meu-site
-# ou: bunx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site
+# ou: bunx create-okcms@latest meu-site
 
 # num projeto scaffoldado, a CLI fica disponível como `okcms`
 okcms doctor
@@ -38,7 +38,7 @@ okcms doctor
 
 ```bash
 # 1. Crie um novo projeto
-npx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site
 cd meu-site
 
 # 2. Configure o ambiente (ajuste .env — DB_PASSWORD, AUTH_COOKIE_DOMAIN, etc.)
@@ -72,7 +72,7 @@ bun run doctor
 **Ou faça tudo de uma vez com `bun run dev`:**
 
 ```bash
-npx @oktis-works/cms@latest init meu-site
+npx create-okcms@latest meu-site
 cd meu-site
 bun run dev
 ```
@@ -128,14 +128,15 @@ meu-site/
 >
 > Dois diretórios contêm arquivos Docker, e eles são **intencionalmente diferentes**:
 >
-> | Diretório | Propósito | Gerado a partir de |
-> |-----------|-----------|-------------------|
-> | `docker/` (raiz do projeto) | Imagem de desenvolvimento local para checkout do monorepo. Copia todos os workspaces (`apps`, `packages`, `plugins`) e instala com `--filter '@oktis-works/*'`. | `packages/cli/src/assets.ts` (string `DOCKERFILE`) |
-> | `infrastructure/` (monorepo) | Espelho dos mesmos artefatos de deploy, mantido no repositório para auditoria. Regenerado por `bun scripts/sync-infrastructure.ts`. Validado no CI para nunca divergir do `assets.ts`. | `packages/cli/src/assets.ts` (mesmas strings) |
+> | Diretório | Propósito |
+> |-----------|-----------|
+> | `docker/` (raiz do repo) | Imagem de desenvolvimento local deste monorepo. Copia todos os workspaces (`packages`, `plugins`, `themes`, `tools`) e instala com `--filter '@oktis-works/*'`. |
+> | `infrastructure/docker/` | Imagem de produção escrita no projeto scaffoldado pelo `okcms init`. Instala apenas `--production`. |
 >
-> **Nunca edite `infrastructure/` ou `docker/` diretamente.** Para mudar qualquer artefato de deploy, edite `packages/cli/src/assets.ts`, rode `bun scripts/sync-infrastructure.ts`, então commite ambos. O CI impõe isso com `git diff --exit-code`.
->
-> O que o `okcms init` escreve no **seu projeto** (ex.: `meu-site/`) vem de `assets.ts` via `deployAssets()` — `docker/Dockerfile`, `docker/entrypoint.sh`, `docker-compose.infra.yml`, `docker-compose.deploy.yml`, `docker-compose.app.yml`, e `deploy/nginx/`. Ele não copia do `infrastructure/`.
+> Não devem ser unificados. `infrastructure/**` é canônico: o `okcms init` copia
+> `docker/Dockerfile`, `docker/entrypoint.sh`, `docker-compose.infra.yml`,
+> `docker-compose.deploy.yml`, `docker-compose.app.yml` e `deploy/nginx/` dele para o
+> projeto do operador.
 
 ```bash
 okcms deploy --target blue-green     # primeiro deploy
@@ -169,7 +170,7 @@ okcms redeploy
 O `okcms redeploy` faz o ciclo completo, nesta ordem:
 
 1. copia `plugins/<n>/migrations/*.sql` para `migrations/` — idempotente, e um nome fora de `V###__owner__nome.sql` **nunca** é copiado (quebraria todo `db:migrate`);
-2. compila o estilo de cada tema que tiver entrada, gravando `themes/<n>/dist/theme.css`;
+2. compila cada tema com `okcms theme:build`, gravando `themes/<n>/dist/theme-build.json` e a folha de estilo isolada;
 3. roda o deploy do target escolhido — o mesmo do `okcms update --mode deploy`, só que **sem** `bun add` — o que mudou é conteúdo de extensão, não versão de pacote.
 
 Falha no preparo (1 ou 2) aborta antes de tocar no deploy; falha no deploy faz rollback, como sempre. Opções úteis:
@@ -186,130 +187,128 @@ Falha no preparo (1 ou 2) aborta antes de tocar no deploy; falha no deploy faz r
 
 ## Arquitetura
 
-- **Frontend público**: host neutro + temas SSR isolados em React/Solid
-- **Backend**: Node.js + TypeScript + Hono
-- **Banco de dados**: PostgreSQL com Row-Level Security
-- **Cache/Fila**: Redis
-- **Build**: Docker immutable builds com cache de camadas
-- **Monorepo**: Bun workspaces
+- **Frontend público**: renderer neutro + temas SSR isolados em Solid
+- **Admin**: SPA Solid, pré-compilada com Vite (sem framework SSR)
+- **Backend**: um processo Node.js + TypeScript + Hono servindo API, Admin e Web com roteamento por host; `--worker` roda apenas jobs
+- **Extensões**: plugins (hooks, rotas, tipos de campo, blocos, slots de admin) e temas, carregados de `plugins/` e `themes/`
+- **Banco de dados**: PostgreSQL 16+ com Row-Level Security
+- **Jobs**: pg-boss no PostgreSQL — **cache / rate limit**: Redis (opcional, com fallback in-process)
+- **Deploy**: imagens Docker atrás do nginx (lanes blue/green ou simple) ou pm2
+- **Monorepo**: Bun workspaces — um pacote publicável (`@oktis-works/cms`) mais o wrapper sem escopo `create-okcms`
 
 ```mermaid
 flowchart TD
     subgraph Clients["Clientes"]
         Visitor["Visitantes — site público"]
         Editor["Editores / admins — navegador"]
-        APIClient["Clientes de API / SDKs (@oktis-works/api-client)"]
+        APIClient["Clientes de API — Bearer JWT / API keys"]
     end
 
-    subgraph Edge["Borda — nginx"]
+    subgraph Edge["Borda — nginx (deploy)"]
         Proxy["Proxy reverso · TLS · upstreams blue/green"]
     end
 
-    subgraph Services["Aplicações (apps/)"]
-        Web["web — SSR público (Hono)"]
-        AdminApp["admin — Astro + Solid"]
-        Api["api — API JSON /api/v1 (Hono)"]
-        WorkerApp["worker — consumidores BullMQ"]
+    subgraph Process["packages/cms — um processo (HTTP + jobs)"]
+        App["server/app.ts — Hono, roteamento por host"]
+        AdminSPA["src/admin — SPA Solid (pré-compilada)"]
+        Routes["http/routes — /api/v1/*"]
+        Web["web — SSR do tema"]
     end
 
-    subgraph Runtimes["Runtimes de extensão"]
-        ThemeRuntime["theme-runtime — carrega + renderiza temas"]
-        PluginRuntime["plugin-runtime — carrega plugins + registro de hooks"]
-        Compatibility["validation — gate de compatibilidade do CMS_VERSION"]
+    subgraph Modules["server/modules"]
+        Tenant["tenant — AsyncLocalStorage + sessão RLS"]
+        AuthMod["auth · web-auth — JWT RS256, RBAC, API keys"]
+        ContentMod["content · fields · taxonomies · menus · comments"]
+        Storage["storage — local ou compatível com S3"]
+        ExtMod["plugins (hooks, rotas, slots de admin) · themes"]
+        Jobs["queue — produtor pg-boss"]
+    end
+
+    subgraph Contracts["sdk — contratos públicos"]
+        SdkPlugin["plugin — manifesto, permissões, PluginAPI"]
+        SdkTheme["theme — ThemeSdkBridge"]
+        SdkValidation["validation — gate do CMS_VERSION"]
     end
 
     subgraph Extensions["Extensões (filesystem)"]
-        Themes["themes/* — React / Solid SSR"]
-        Plugins["plugins/* — rotas, hooks, fields, blocks"]
+        Themes["themes/* — SSR Solid + dist/theme-build.json"]
+        Plugins["plugins/* — manifesto, hooks, tipos de campo, dist/admin/index.js"]
     end
 
-    subgraph CoreLib["packages/core — serviços compartilhados"]
-        Tenant["Contexto de tenant / sessão RLS"]
-        Events["Event store + event bus"]
-        Cache["Cache com tags"]
-        Queue["Fila de jobs (produtor)"]
-        AuthPkg["packages/auth — JWT, RBAC, sessões, API keys"]
-    end
-
-    subgraph Data["Armazenamento de dados"]
-        Pg[("PostgreSQL — principal, RLS")]
-        Redis[("Redis — cache + BullMQ")]
+    subgraph Data["Dados"]
+        Pg[("PostgreSQL 16+ — principal, RLS")]
+        Redis[("Redis — cache / rate limit (opcional)")]
         Media[("Mídia — volume local ou S3 / R2 / MinIO")]
     end
 
-    subgraph Ops["Ferramentas do operador (host)"]
-        Cli["cli — okcms init · deploy · db:migrate · redeploy"]
-        ThemeBuilder["theme-builder — compila bundles de tema"]
+    subgraph Ops["Operador (host)"]
+        Wrapper["create-okcms — wrapper sem escopo, dono do bin okcms"]
+        Cli["cli — init · dev · db:migrate · plugin:build · theme:build · deploy"]
+        Infra["infrastructure/ — Docker, compose e nginx canônicos"]
     end
 
     Visitor --> Proxy
     Editor --> Proxy
     APIClient --> Proxy
-    Proxy -->|"/ e /themes — SSR"| Web
-    Proxy -->|"host do admin"| AdminApp
-    Proxy -->|"/api/v1, /health, /storage"| Api
-    AdminApp -->|"fetch /api/v1"| Api
-    Web --> PluginRuntime
-    Web --> ThemeRuntime
-    Web --> CoreLib
-    Web -->|"leitura de conteúdo"| Pg
-    ThemeRuntime --> Themes
-    ThemeRuntime --> Compatibility
-    PluginRuntime --> Plugins
-    PluginRuntime --> Compatibility
-    Api --> AuthPkg
-    Api --> CoreLib
-    WorkerApp --> CoreLib
-    WorkerApp -->|"BullMQ"| Redis
-    WorkerApp --> Pg
-    AuthPkg --> CoreLib
-    Cache --> Redis
-    Queue --> Redis
-    CoreLib --> Pg
-    CoreLib -.->|"abstração de provider"| OtherDb
-    CoreLib --> Media
+    Proxy -->|"host web"| App
+    Proxy -->|"host admin.*"| App
+    Proxy -->|"host api · /api/v1"| App
+    App --> AdminSPA
+    App --> Routes
+    App --> Web
+    AdminSPA -->|"fetch /api/v1 + /plugins/:name/admin-bundle"| Routes
+    Routes --> Tenant
+    Routes --> AuthMod
+    Routes --> ContentMod
+    Routes --> Storage
+    Routes --> ExtMod
+    Web --> ExtMod
+    Web --> SdkTheme
+    Web --> Themes
+    ExtMod --> SdkPlugin
+    ExtMod --> SdkValidation
+    ExtMod --> Plugins
+    ContentMod --> Pg
+    AuthMod --> Pg
+    Tenant --> Pg
+    Jobs --> Pg
+    ExtMod -.->|"invalidação, quando habilitado"| Redis
+    Storage --> Media
+    Wrapper --> Cli
+    Cli -->|"copia os arquivos de deploy de"| Infra
     Cli -->|"db:migrate"| Pg
     Cli -->|"deploy · troca de upstream"| Proxy
-    Cli -->|"invoca"| ThemeBuilder
-    ThemeBuilder --> Themes
+    Cli -->|"plugin:build / theme:build"| Plugins
+    Cli -->|"plugin:build / theme:build"| Themes
 ```
 
 ## Estrutura do Projeto
 
 ```
-okcms-v2/
-├── apps/
-│   ├── api/           # Hono API server
-│   ├── admin/         # Astro + SolidJS admin
-│   ├── web/           # Public website
-│   └── worker/        # Background job processor
+okcms/
 ├── packages/
-│   ├── types/         # Shared TypeScript types
-│   ├── config/        # Configuration management
-│   ├── database/      # PostgreSQL connection, migrations, RLS
-│   ├── core/          # Bootstrap, lifecycle, events, cache
-│   ├── auth/          # JWT, RBAC, sessions
-│   ├── api-client/    # HTTP client for API
-│   ├── ui/            # Shared UI components
-│   ├── plugin-sdk/    # Plugin development SDK
-│   ├── theme-sdk/     # Theme development SDK
-│   ├── plugin-runtime/# Plugin loader, hooks registry & bootstrap
-│   ├── theme-runtime/ # Theme rendering engine
-│   ├── cli/           # `okcms` CLI (assets canônicos de deploy em src/assets.ts)
-│   ├── validation/    # CMS_VERSION / compatibilidade
-│   └── utils/         # Shared utilities
-├── infrastructure/    # Espelhos gerados da CLI (docker/, compose/, nginx/)
-├── plugins/           # Plugin packages
-├── themes/            # Theme packages
-├── docs/              # Documentação
-└── tests/             # Integration tests
+│   ├── cms/                 # o produto — único pacote publicável
+│   │   ├── src/server/      # app Hono + módulos (content, auth, plugins, themes, tenant…)
+│   │   ├── src/admin/       # SPA Solid, compilada com Vite
+│   │   ├── src/sdk/         # contratos públicos: plugin, theme, validation, types
+│   │   ├── src/cli/         # a CLI `okcms`
+│   │   ├── migrations/      # SQL versionado aplicado por `okcms db:migrate`
+│   │   └── scripts/         # helpers de build + acceptance PostgreSQL
+│   ├── create-okcms/        # wrapper sem escopo, dono do bin `okcms`
+│   └── test-utils/          # helpers compartilhados de teste
+├── infrastructure/          # Docker / compose / nginx canônicos
+├── docker/                  # imagem de desenvolvimento local deste monorepo
+├── plugins/                 # plugins empacotados (mermaid-field, editor-slot-example)
+├── themes/                  # tema empacotado (default)
+├── tools/                   # ferramentas do repo (migração WordPress, …)
+├── scripts/                 # scripts de CI e verificação (check:*, sync-version)
+├── docs/                    # guias (inglês + pt-BR)
+└── tests/                   # testes de integração
 ```
 
-`infrastructure/**` é **gerado** a partir de `packages/cli/src/assets.ts` — não edite à mão:
-
-```bash
-bun scripts/sync-infrastructure.ts
-```
+`infrastructure/**` é a **fonte da verdade** dos artefatos de deploy: o `okcms init` copia
+`docker/Dockerfile`, `docker/entrypoint.sh`, os arquivos compose e `deploy/nginx/` para o
+projeto do operador. Edite direto — não existe corpus de assets gerado nem script de sync.
 
 ## Começando
 
@@ -329,26 +328,26 @@ bun scripts/sync-infrastructure.ts
    bun install
    ```
 
-3. Inicie o ambiente de desenvolvimento:
+3. Suba o banco e o cache locais (Postgres + Redis):
 
    ```bash
-   docker compose up -d
+   docker compose -f docker-compose.infra.yml up -d
    ```
 
-4. Execute o servidor API:
+4. Rode os apps API, Admin e Web (um único processo):
 
    ```bash
-   bun run --filter @oktis-works/api dev
+   bun run dev
    ```
 
 ### Build
 
 ```bash
-# Build de todos os pacotes
+# Build do produto (server, SDK, CLI, SPA do Admin) e dos bundles de plugin
 bun run build
 
-# Build de um pacote específico
-bun run --filter @oktis-works/api build
+# Build apenas do pacote CMS (tsc + Vite)
+bun --cwd=packages/cms run build
 
 # Imagem Docker (equivalente à usada no deploy)
 docker build -f infrastructure/docker/Dockerfile -t okcms/app .
@@ -441,7 +440,7 @@ Quer se aprofundar? Esses guias entram em detalhes sobre tópicos específicos:
 | Deploy em Docker — targets, lanes, rollback, segurança | [docs/docker-deploy.pt-BR.md](./docs/docker-deploy.pt-BR.md) |
 | Contribuir com código — dev local, qualidade, publicação | [docs/maintainer-guide.pt-BR.md](./docs/maintainer-guide.pt-BR.md) |
 | Construindo plugins — manifest, hooks, admin UI, tipos de campo | [docs/plugin-development.pt-BR.md](./docs/plugin-development.pt-BR.md) |
-| Construindo temas — React/Solid, SDK bridge, herança | [docs/theme-development.pt-BR.md](./docs/theme-development.pt-BR.md) |
+| Construindo temas — SSR em Solid, SDK bridge, herança | [docs/theme-development.pt-BR.md](./docs/theme-development.pt-BR.md) |
 | Contratos, segurança de migração, contexto do tenant, event store | [docs/settings-contract.md](./docs/settings-contract.md) · [docs/theme-preview.md](./docs/theme-preview.md) |
 | Mapeamento conceitual WordPress → OkCMS | [docs/wordpress-conceptual-mapping.md](./docs/wordpress-conceptual-mapping.md) |
 | Matriz de provedores e versões de banco | [docs/provider-matrix.pt-BR.md](./docs/provider-matrix.pt-BR.md) |

@@ -18,6 +18,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { PluginManifest } from '../../../../sdk/plugin/index.js';
 import { validatePermissions } from '../../../../sdk/plugin/index.js';
+import { FIELD_TYPE_CATEGORIES } from '../../fields/types/registry.js';
 
 export type ManifestSource = 'manifest.json' | 'package.json';
 
@@ -110,6 +111,14 @@ export function validateManifestV2(merged: Record<string, unknown>): string[] {
         issues.push(`duplicate field type "${fieldType['type']}"`);
       } else {
         fieldTypeNames.add(fieldType['type'] as string);
+      }
+      // An unknown category is not cosmetic: the field registry groups by category
+      // and drops the entry, so the type never reaches the Admin picker.
+      const categoryIds: string[] = FIELD_TYPE_CATEGORIES.map((category) => category.id);
+      if (isRecord(fieldType) && isString(fieldType['category']) && !categoryIds.includes(fieldType['category'])) {
+        issues.push(
+          `fieldType.category "${String(fieldType['category'])}" invalid (expected ${categoryIds.join(', ')})`
+        );
       }
       if (isRecord(fieldType) && fieldType['adminRendererPath'] !== undefined && !isSafeComponentPath(fieldType['adminRendererPath'])) {
         issues.push('fieldType.adminRendererPath must be a safe plugin component path');

@@ -27,7 +27,7 @@ try {
   const tenantId = await resolveTenantId('default');
   const migrationResult = await runMigrations(tenantId, migrationsDir);
   const state = await fresh`SELECT schema_version FROM schema_bootstrap WHERE id = 1`;
-  if (state[0]?.schema_version !== 'V032') throw new Error(`fresh: expected V032, got ${state[0]?.schema_version}`);
+  if (state[0]?.schema_version !== 'V033') throw new Error(`fresh: expected V033, got ${state[0]?.schema_version}`);
   results.push({ test: 'fresh-schema', applied: migrationResult.applied, state: state[0]?.schema_version });
   console.log('✓ Fresh schema install passed');
 } finally {
@@ -52,7 +52,7 @@ try {
   createConnection({ driver: 'postgres', host: upgrade25Url.hostname, port: Number(upgrade25Url.port || 5432), database: upgrade25Db, user: decodeURIComponent(upgrade25Url.username), password: decodeURIComponent(upgrade25Url.password) });
   const migrationResult = await runMigrations(tenant[0].id, migrationsDir);
   const state = await upgrade25`SELECT schema_version FROM schema_bootstrap WHERE id = 1`;
-  if (state[0]?.schema_version !== 'V032') throw new Error(`upgrade-v025: expected V032, got ${state[0]?.schema_version}`);
+  if (state[0]?.schema_version !== 'V033') throw new Error(`upgrade-v025: expected V033, got ${state[0]?.schema_version}`);
   results.push({ test: 'upgrade-v025', applied: migrationResult.applied, state: state[0]?.schema_version });
   console.log('✓ Upgrade from V025 (canonical baseline) passed');
 } finally {
@@ -82,7 +82,7 @@ try {
   try {
     const migrationResult = await runMigrations(tenant[0].id, migrationsDir);
     const state = await upgrade18`SELECT schema_version FROM schema_bootstrap WHERE id = 1`;
-    if (state[0]?.schema_version !== 'V032') throw new Error(`upgrade-v018: expected V032, got ${state[0]?.schema_version}`);
+    if (state[0]?.schema_version !== 'V033') throw new Error(`upgrade-v018: expected V033, got ${state[0]?.schema_version}`);
     results.push({ test: 'upgrade-v018', applied: migrationResult.applied, state: state[0]?.schema_version });
     console.log('✓ Upgrade from V018 (legacy) passed');
   } catch (error) {

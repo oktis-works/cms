@@ -35,7 +35,7 @@ plugins/meu-plugin/
   "main": "index.js",
   "scope": "tenant",
   "permissions": [],
-  "compatibility": { "okcms": "^1.0.0" }
+  "compatibility": { "okcms": "^3.0.0" }
 }
 ```
 
@@ -150,7 +150,7 @@ module.exports.register = function register(api) {
   api.registerRoutes([
     {
       method: 'GET',
-      path: '/meu-plugin/ping',
+      path: '/ping',
       handler: async (context, request) => {
         // context.api.query() → SQL seguro (precisa permissão db:query no manifest)
         // context.api.emit() → dispara eventos internos
@@ -160,7 +160,7 @@ module.exports.register = function register(api) {
     },
     {
       method: 'POST',
-      path: '/meu-plugin/acao',
+      path: '/acao',
       handler: async (context, request) => {
         const body = await request.json(); // request do Hono
         // faça algo...
@@ -196,13 +196,13 @@ O handler roda **dentro do router da API** (Hono). O `context` expõe:
 ## Extensões do Admin — Slots Declarativos
 
 Plugins podem estender o painel administrativo **sem iframe** — componentes SolidJS rodam nativamente no admin (que já é SolidJS).  
-Use `api.adminApi` (instância de `PluginAdminApi`) no callback `register`.
+Use `api.admin` (instância de `PluginAdminApi`) no callback `register`.
 
 ### 1. Nova página de menu (Menu Page)
 
 ```js
 module.exports.register = function register(api) {
-  api.adminApi.addMenuPage({
+  api.admin.addMenuPage({
     slug: 'minha-ferramenta',           // URL final: /settings/minha-ferramenta
     label: 'Minha Ferramenta',          // Texto no menu lateral
     capability: 'manage:minha-ferramenta', // Permissão RBAC (obrigatória)
@@ -218,7 +218,7 @@ O `slug` define a rota: `/settings/<slug>`.
 ### 2. Submenu (aba dentro de uma página existente)
 
 ```js
-api.adminApi.addSubmenuPage({
+api.admin.addSubmenuPage({
   parentSlug: 'settings',      // ou outro slug de menu page
   slug: 'minha-aba',
   label: 'Minha Aba',
@@ -230,7 +230,7 @@ api.adminApi.addSubmenuPage({
 ### 3. Widget no Dashboard
 
 ```js
-api.adminApi.addDashboardWidget({
+api.admin.addDashboardWidget({
   id: 'meu-widget-unico',              // ID único
   title: 'Métricas do Meu Plugin',     // Título no card
   render: 'component',                 // Sempre 'component'
@@ -242,7 +242,7 @@ api.adminApi.addDashboardWidget({
 ### 4. Meta Box no Editor de Conteúdo
 
 ```js
-api.adminApi.addMetaBox({
+api.admin.addMetaBox({
   id: 'meu-metabox',
   title: 'Configurações do Plugin',
   screens: ['post', 'page'],           // Tipos de conteúdo onde aparece
@@ -257,34 +257,34 @@ Aparece no editor de posts/pages (aba lateral ou central).
 ### 5. Notices (avisos globais)
 
 ```js
-api.adminApi.addNotice({
+api.admin.addNotice({
   level: 'info',                       // 'info' | 'success' | 'warning' | 'error'
   message: 'Plugin configurado com sucesso!',
   dismissible: true,
 });
 
 // Remover depois:
-api.adminApi.removeNotice('meu-plugin:1234567');
+api.admin.removeNotice('meu-plugin:1234567');
 ```
 
 ### 6. Colunas personalizadas nas listas de conteúdo
 
 ```js
 // Adiciona coluna
-api.adminApi.manageColumns('post', {
+api.admin.manageColumns('post', {
   key: 'meu-campo',
   label: 'Meu Campo',
   position: 'after_title',             // 'before_title' | 'after_title' | 'end'
 });
 
 // Define como renderizar (componentId deve ser um componente SolidJS)
-api.adminApi.renderColumn('post', 'meu-campo', 'meu-plugin:coluna-meu-campo');
+api.admin.renderColumn('post', 'meu-campo', 'meu-plugin:coluna-meu-campo');
 ```
 
 ### 7. Links de ação rápidos
 
 ```js
-api.adminApi.addActionLinks([
+api.admin.addActionLinks([
   { label: 'Configurar', url: '/settings/minha-ferramenta' },
   { label: 'Documentação', url: 'https://meuplugin.com/docs' },
 ]);
@@ -316,7 +316,7 @@ plugins/meu-plugin/
 
 ```ts
 // plugins/meu-plugin/admin/index.ts
-import { createPluginAdminApi } from '@oktis-works/plugin-sdk';
+import { createPluginAdminApi } from '@oktis-works/cms/sdk/plugin';
 
 // O plugin-runtime injeta o estado global (AdminExtensionsState)
 // e expõe uma API para registrar componentes via ID.
@@ -344,14 +344,14 @@ export function registerAdminComponents(adminApi) {
 ```tsx
 // plugins/meu-plugin/admin/components/DashboardWidget.tsx
 import { createSignal, onMount } from 'solid-js';
-import { Card, Button } from '@oktis-works/ui';
+import { Card, Button } from '@oktis-works/cms/admin/ui';
 import { apiClient } from '../../lib/api'; // cliente admin tipado
 
 export default function DashboardWidget() {
   const [data, setData] = createSignal(null);
 
   onMount(async () => {
-    const res = await apiClient.get('/api/v1/meu-plugin/ping');
+    const res = await apiClient.get('/api/v1/plugins/meu-plugin/ping');
     setData(res);
   });
 
@@ -365,7 +365,7 @@ export default function DashboardWidget() {
 }
 ```
 
-> **Dica:** use `@oktis-works/ui` (já disponível no admin) para consistência visual.  
+> **Dica:** use `@oktis-works/cms/admin/ui` (já disponível no admin) para consistência visual.  
 > O `apiClient` do admin já envia cookies HttpOnly + CSRF automaticamente.
 
 ---
@@ -384,7 +384,7 @@ Para usar as APIs acima, declare as permissões no `manifest.json`:
     "read:content",          // ler conteúdo
     "write:content"          // criar/atualizar conteúdo
   ],
-  "compatibility": { "okcms": "^0.15.0" }
+  "compatibility": { "okcms": "^3.0.0" }
 }
 ```
 
@@ -404,7 +404,7 @@ A capability `manage:minha-ferramenta` é **definida por você** — use no `add
   "main": "index.js",
   "scope": "tenant",
   "permissions": ["db:query", "manage:minha-ferramenta"],
-  "compatibility": { "okcms": "^0.15.0" }
+  "compatibility": { "okcms": "^3.0.0" }
 }
 ```
 
@@ -417,12 +417,12 @@ module.exports.register = function register(api) {
   api.registerRoutes([
     {
       method: 'GET',
-      path: '/minha-ferramenta/status',
+      path: '/status',
       handler: async (ctx) => ({ status: 'ok', tenant: ctx.tenantId }),
     },
     {
       method: 'POST',
-      path: '/minha-ferramenta/acao',
+      path: '/acao',
       handler: async (ctx, req) => {
         const body = await req.json();
         // processa...
@@ -432,7 +432,7 @@ module.exports.register = function register(api) {
   ]);
 
   // 2. Admin UI
-  api.adminApi.addMenuPage({
+  api.admin.addMenuPage({
     slug: 'minha-ferramenta',
     label: 'Minha Ferramenta',
     capability: 'manage:minha-ferramenta',
@@ -440,7 +440,7 @@ module.exports.register = function register(api) {
     position: 60,
   });
 
-  api.adminApi.addDashboardWidget({
+  api.admin.addDashboardWidget({
     id: 'minha-ferramenta-status',
     title: 'Status da Ferramenta',
     render: 'component',
@@ -448,7 +448,7 @@ module.exports.register = function register(api) {
     columnsSpan: 2,
   });
 
-  api.adminApi.addMetaBox({
+  api.admin.addMetaBox({
     id: 'minha-ferramenta-config',
     title: 'Configuração Rápida',
     screens: ['post', 'page'],
@@ -462,7 +462,7 @@ module.exports.register = function register(api) {
 ### `admin/components/DashboardStatus.tsx`
 ```tsx
 import { createSignal, onMount } from 'solid-js';
-import { Card, Stat } from '@oktis-works/ui';
+import { Card, Stat } from '@oktis-works/cms/admin/ui';
 import { apiClient } from '../../lib/api';
 
 export default function DashboardStatus() {
@@ -470,7 +470,7 @@ export default function DashboardStatus() {
 
   onMount(async () => {
     try {
-      const res = await apiClient.get('/api/v1/minha-ferramenta/status');
+      const res = await apiClient.get('/api/v1/plugins/minha-ferramenta/status');
       setStatus(res.status === 'ok' ? '✅ Online' : '❌ Offline');
     } catch {
       setStatus('❌ Erro');
@@ -520,7 +520,7 @@ module.exports.register = function register(api) {
 };
 ```
 
-**HookTypes disponíveis** (em `@oktis-works/plugin-sdk`):
+**HookTypes disponíveis** (em `@oktis-works/cms/sdk/plugin`):
 
 | HookType | Ação Interna | Quando Dispara |
 |----------|--------------|----------------|
@@ -550,7 +550,7 @@ grep 'plugin.*loaded' logs/api.log
 curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/v1/hooks/catalog
 
 # Testar rota do plugin
-curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/v1/minha-ferramenta/status
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/v1/plugins/minha-ferramenta/status
 ```
 
 ---
@@ -594,7 +594,7 @@ Usado quando o admin cria/edita o campo no Custom Fields:
 ```tsx
 // plugins/meu-plugin/admin/components/MermaidField.tsx
 import { createSignal } from 'solid-js';
-import { Select, Textarea, Card } from '@oktis-works/ui';
+import { Select, Textarea, Card } from '@oktis-works/cms/admin/ui';
 
 export default function MermaidFieldConfig(props) {
   const { config, onChange } = props;
@@ -682,4 +682,4 @@ plugins/meu-plugin/
 | **Permissões** | Sempre declare `capability` customizada; o RBAC valida no admin |
 | **Migrações** | SQL dentro de `plugins/<nome>/migrations/` — `okcms redeploy` copia para `migrations/` |
 | **Hot reload** | Em dev (`bun run dev`), alterações em `plugins/<n>/` recarregam o plugin automaticamente |
-| **TypeScript** | Use `@oktis-works/plugin-sdk` types; o `index.js` pode ser `.ts` se o projeto tiver `tsx` configurado |
+| **TypeScript** | Use `@oktis-works/cms/sdk/plugin` types; o `index.js` pode ser `.ts` se o projeto tiver `tsx` configurado |
