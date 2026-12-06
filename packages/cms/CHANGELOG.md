@@ -1,5 +1,15 @@
 # @oktis-works/cms
 
+## 3.1.8
+
+### Patch Changes
+
+- Fix theme hydration crash (reading 'done')
+  
+  Initialize `globalThis._$HY` before theme hydration so the Solid runtime
+  in `entry.js` does not throw `Cannot read properties of undefined
+  (reading 'done')` when the hydration script is JSON-only.
+
 ## 3.1.7
 
 ### Patch Changes
