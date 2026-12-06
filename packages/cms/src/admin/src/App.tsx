@@ -66,6 +66,13 @@ function PluginPageRoute() {
 
 export default function App() {
   const [sessionReady, setSessionReady] = createSignal(false);
+  // The SPA is served at /admin/ by the single-process server. Solid Router
+  // needs the mount prefix to match deep links such as /admin/login.
+  const routerBase =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/'))
+      ? '/admin'
+      : '';
 
   onMount(async () => {
     const { apiClient } = await import('./lib/api');
@@ -78,7 +85,7 @@ export default function App() {
     <SessionProvider>
       <Suspense fallback={<div class="loading-screen">Carregando...</div>}>
         {sessionReady() && (
-          <Router>
+          <Router base={routerBase}>
             <Route path="/login" component={Login} />
             <Route path="/404" component={NotFound} />
             <Route path="/" component={DashboardLayout}>

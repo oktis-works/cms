@@ -56,6 +56,7 @@ export interface Catalog {
   statusAppsDown: string;
   statusRefreshed: string;
   pressToReturn: string;
+  terminalUnavailable: string;
   // espelho de automação + execução
   mirrorLine: (command: string) => string;
   running: (command: string) => string;
@@ -184,6 +185,7 @@ const en: Catalog = {
   statusAppsDown: 'apps: not running',
   statusRefreshed: 'status refreshed',
   pressToReturn: 'Press Enter to return...',
+  terminalUnavailable: 'terminal input is unavailable — exiting the wizard',
 
   mirrorLine: (command) => `$ ${command}`,
   running: (command) => `running: ${command}`,
@@ -313,6 +315,7 @@ const pt: Catalog = {
   statusAppsDown: 'apps: não estão rodando',
   statusRefreshed: 'status atualizado',
   pressToReturn: 'Pressione Enter para voltar...',
+  terminalUnavailable: 'entrada do terminal indisponível — saindo do assistente',
 
   mirrorLine: (command) => `$ ${command}`,
   running: (command) => `executando: ${command}`,

@@ -47,6 +47,7 @@ import docsRouter from './http/routes/docs/index.js';
 import hooksCatalogRouter from './http/routes/hooks/index.js';
 
 import { mountPluginRoutes } from './http/routes/plugins/mount.js';
+import { serveAdminStatic, serveThemeStatic } from './http/static-files.js';
 
 import { resolveTenantFromHost } from './modules/web/tenant-resolver.js';
 import { establishTenantContext } from './modules/index.js';
@@ -159,44 +160,22 @@ api.route('/api/v1/hooks', hooksCatalogRouter);
 // plugins router below.
 mountPluginRoutes(app);
 
+// Static routes are registered BEFORE the API sub-app: `api.use('*', ...)`
+// runs on every path mounted at '/', so an /admin request used to bootstrap
+// the database and then fall through to the web renderer (404).
+app.get('/admin', (c) => serveAdminStatic(c));
+app.get('/admin/*', (c) => serveAdminStatic(c));
+app.get('/themes/*', (c) => serveThemeStatic(c));
+
 app.route('/', api);
 
-// Admin SPA & Web rendering - host aware
-app.use('*', async (c, next) => {
-  const host = c.req.header('host') || '';
-  const adminHost = 'admin.localhost'; // Default admin host, should come from config
-
-  // Admin host serves SPA
-  if (host === adminHost || host.startsWith('admin.')) {
-    // Serve admin SPA assets (handled by static file middleware in production)
-    // Fall through to SPA fallback
-  }
-  await next();
-});
-
-// SPA fallback for admin host
+// Admin host: the SPA is always mounted at /admin/ on this server.
 app.get('*', async (c) => {
   const host = c.req.header('host') || '';
   const adminHost = 'admin.localhost';
 
   if (host === adminHost || host.startsWith('admin.')) {
-    // In production, this serves the built SPA index.html
-    // In dev, Vite dev server handles this
-    return c.html(`
-      <!DOCTYPE html>
-      <html lang="en">
-        <head>
-          <meta charset="UTF-8" />
-          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-          <meta name="okcms-api-url" content="${c.req.url.replace(/\/+$/, '')}/api" />
-          <title>OkCMS Admin</title>
-        </head>
-        <body>
-          <div id="root"></div>
-          <script type="module" src="/admin/assets/index.js"></script>
-        </body>
-      </html>
-    `);
+    return c.redirect('/admin/', 308);
   }
 
   // Web host - delegate to web renderer

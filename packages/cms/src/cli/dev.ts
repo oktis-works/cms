@@ -641,11 +641,16 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
   }
 
   // ---- 5. apps -------------------------------------------------------------
+  // The product runs as ONE process: API routes and the Admin SPA share the
+  // API port, and the public theme is rendered on the same origin. The
+  // ADMIN_PORT/WEB_PORT entries predate that topology and pointed at ports
+  // nothing listens on, so the printed Admin URL 404'd.
   const config = loadProjectConfig(cwd);
+  const origin = `http://localhost:${config.ports.api}`;
   const urls = [
-    `API    http://localhost:${config.ports.api}`,
-    `Admin  http://localhost:${config.ports.admin}`,
-    `Web    http://localhost:${config.ports.web}`,
+    `API    ${origin}/api`,
+    `Admin  ${origin}/admin`,
+    `Web    ${origin}  (active theme)`,
   ];
   const finishNotStarted = (): void => {
     prompt.success('dev environment ready');
@@ -676,9 +681,15 @@ export async function runDev(opts: DevOptions = {}): Promise<number> {
     stopAll('SIGTERM', cwd);
   }
 
-  await hooks.startApps();
-  prompt.success('all apps started');
+  // Print the addresses BEFORE blocking on the child processes: `startApps`
+  // never resolves while the apps are alive, so the old summary after it was
+  // only reachable after Ctrl+C (and the theme URL was never shown).
+  prompt.success('starting apps (API + Admin + Web + worker)');
   for (const url of urls) prompt.info(`  ${url}`);
+  prompt.info('Ctrl+C stops the apps and returns to the wizard');
+
+  await hooks.startApps();
+  prompt.success('apps stopped');
   prompt.info('deploying later? `okcms stop` first — dev processes hold the ports the containers need');
   return 0;
 }

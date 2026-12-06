@@ -465,7 +465,7 @@ describe('runDev', () => {
     prompt.close();
   });
 
-  it('imprime os endereços finais (API/Admin/Web) antes de subir os apps', async () => {
+  it('imprime os endereços finais no processo único (API/Admin/Web na porta da API)', async () => {
     writeFileSync(
       join(dir, 'okcms.config.json'),
       JSON.stringify({ name: 'x', ports: { api: 3300, admin: 3311, web: 3301 } })
@@ -488,9 +488,46 @@ describe('runDev', () => {
 
     expect(code).toBe(0);
     const printed = prompt.printed();
-    expect(printed).toContain('http://localhost:3300');
-    expect(printed).toContain('http://localhost:3311');
-    expect(printed).toContain('http://localhost:3301');
+    expect(printed).toContain('http://localhost:3300/api');
+    expect(printed).toContain('http://localhost:3300/admin');
+    expect(printed).toContain('http://localhost:3300  (active theme)');
+    // ADMIN_PORT/WEB_PORT are legacy: nothing listens on them in the
+    // single-process topology, so they must not be advertised.
+    expect(printed).not.toContain('http://localhost:3311');
+    expect(printed).not.toContain('http://localhost:3301');
+    prompt.close();
+  });
+
+  it('imprime os endereços ANTES de bloquear em startApps', async () => {
+    writeFileSync(
+      join(dir, 'okcms.config.json'),
+      JSON.stringify({ name: 'x', ports: { api: 3300, admin: 3311, web: 3301 } })
+    );
+    const hooks = fakeHooks();
+    hooks.users = true;
+    hooks.firstUser = { email: 'admin@test.com', password_hash: '$2b$10$abcdefghijklmnopqrstuvwxyz1234567890abcdefghijklmnopq' };
+    const prompt = ttyPrompt([]);
+    let printedWhenStarting = '';
+    hooks.startApps = async (): Promise<void> => {
+      hooks.started += 1;
+      printedWhenStarting = prompt.printed();
+    };
+
+    const code = await runDev({
+      cwd: dir,
+      runner: makeRunner(),
+      prompt,
+      probe: HOST_PROBE,
+      yes: true,
+      noInfra: true,
+      hooks,
+    });
+
+    expect(code).toBe(0);
+    expect(printedWhenStarting).toContain('starting apps');
+    expect(printedWhenStarting).toContain('http://localhost:3300/admin');
+    expect(printedWhenStarting).toContain('http://localhost:3300  (active theme)');
+    expect(printedWhenStarting).toContain('Ctrl+C');
     prompt.close();
   });
 });

@@ -80,6 +80,26 @@ describe('flowDev', () => {
     expect(calls[0]![1]).toBe('dev');
   });
 
+  it('returns to the menu without the failure menu after Ctrl+C', async () => {
+    const io = fakeIO(['2', 'y']);
+    const prompt = new Prompt(io);
+    const spawn: SpawnFn = async () => ({ code: 130, interrupted: true });
+    const deps: FlowDeps = {
+      prompt,
+      catalog: catalogFor('en'),
+      cwd: '/tmp/okcms-flow-test',
+      spawn,
+      stateFn: () => stateOf(),
+    };
+
+    const outcome = await flowDev(deps);
+    prompt.close();
+
+    expect(outcome).toBe('cancelled');
+    expect(io.out()).toContain('interrupted — back to the wizard');
+    expect(io.out()).not.toContain('what now?');
+  });
+
   it('returns to the failure menu when the command exits non-zero', async () => {
     const { deps, io, prompt, calls } = setup(['2', 'y', '3'], { code: 1 });
     const outcome = await flowDev(deps);

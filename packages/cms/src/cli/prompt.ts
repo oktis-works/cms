@@ -556,6 +556,14 @@ export class Prompt {
     return this.io.isTTY;
   }
 
+  /**
+   * false once stdin is gone. A menu must not be re-opened on a dead TTY:
+   * every retry throws again and the wizard repaints the same error forever.
+   */
+  get inputAvailable(): boolean {
+    return !this.io.input.destroyed && !this.io.input.readableEnded;
+  }
+
   write(text: string): void {
     this.io.output.write(text);
   }
