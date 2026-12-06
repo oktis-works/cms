@@ -1,9 +1,7 @@
 import { render } from 'solid-js/web';
-import { Router } from '@solidjs/router';
 import App from './App';
 
-render(() => (
-  <Router>
-    <App />
-  </Router>
-), document.getElementById('app')!);
+// App owns the Router (it declares every route). Wrapping it in a second
+// Router left the outer one with no route definitions, so it rendered nothing
+// and the Admin page stayed blank once the bundle loaded.
+render(() => <App />, document.getElementById('app')!);

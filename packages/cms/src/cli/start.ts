@@ -83,12 +83,42 @@ function spawnApp(
 function shutdown(code = 0): void {
   if (shuttingDown) return;
   shuttingDown = true;
-  for (const child of children.values()) {
-    child.kill('SIGTERM');
-  }
   clearPids();
-  // Give the children a moment to flush, then leave.
-  setTimeout(() => process.exit(code), 100);
+
+  const running = [...children.values()];
+  if (running.length === 0) {
+    process.exit(code);
+  }
+
+  // Wait for the children to flush, but never hang the terminal: the old
+  // 100 ms window let an app that ignored SIGTERM outlive `okcms start`, and
+  // the wizard then reopened its menu over a still-held port.
+  let pending = running.length;
+  const finish = (): void => {
+    pending -= 1;
+    if (pending > 0) return;
+    clearTimeout(timer);
+    process.exit(code);
+  };
+  const timer = setTimeout(() => {
+    for (const child of running) {
+      try {
+        child.kill('SIGKILL');
+      } catch {
+        // already gone
+      }
+    }
+    process.exit(code);
+  }, 3_000);
+
+  for (const child of running) {
+    child.once('exit', finish);
+    try {
+      child.kill('SIGTERM');
+    } catch {
+      finish();
+    }
+  }
 }
 
 export interface StartOptions {
@@ -147,11 +177,11 @@ export async function startProject(
 
   process.on('SIGINT', () => {
     stopThemeWatchers?.();
-    shutdown(0);
+    shutdown(130);
   });
   process.on('SIGTERM', () => {
     stopThemeWatchers?.();
-    shutdown(0);
+    shutdown(143);
   });
 
   await new Promise(() => {

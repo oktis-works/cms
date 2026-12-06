@@ -90,6 +90,9 @@ export async function runWizard(opts: WizardOptions = {}): Promise<number> {
   };
 
   try {
+    // A prompt that keeps throwing (for example after stdin was closed by a
+    // Ctrl+C in a long-running child) must not repaint the error forever.
+    let menuErrors = 0;
     for (;;) {
       const catalog = catalogFor(ctx.lang);
       const state = stateFn();
@@ -102,8 +105,14 @@ export async function runWizard(opts: WizardOptions = {}): Promise<number> {
         choice = await prompt.select<MenuChoice>(catalog.title, mainMenu(catalog, stateFn()), {
           cancelValue: 'exit',
         });
+        menuErrors = 0;
       } catch (error) {
+        menuErrors += 1;
         prompt.error(`menu error: ${error instanceof Error ? error.message : String(error)}`);
+        if (!prompt.inputAvailable || menuErrors >= 3) {
+          prompt.warn(catalog.terminalUnavailable);
+          return 1;
+        }
         continue;
       }
 

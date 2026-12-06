@@ -164,6 +164,9 @@ export async function flowDev(deps: FlowDeps): Promise<FlowOutcome> {
 
   const run = () => runCliCommand('dev', [], { prompt, spawn: deps.spawn, cwd: deps.cwd, longRunning: true });
   const result = await run();
+  // Ctrl+C is how the operator stops a long-running dev session. Treat it as
+  // a clean return to the menu, never as a failure that opens the retry menu.
+  if (result.interrupted) return 'cancelled';
   return result.code === 0 ? 'done' : failureMenu(deps, run);
 }
 

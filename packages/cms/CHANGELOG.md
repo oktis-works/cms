@@ -1,5 +1,31 @@
 # @oktis-works/cms
 
+## 3.1.5
+
+### Patch Changes
+
+- Serve the Admin SPA and compiled theme assets from the single process, and stop
+  the dev wizard from looping after Ctrl+C.
+  
+  - **Admin:** `GET /admin` now serves the pre-built Vite bundle from
+    `dist/admin` (redirect to `/admin/`, hashed assets with the JavaScript content
+    type and immutable caching, SPA fallback for client routes). The route is
+    registered before the API sub-app, so an Admin request no longer bootstraps the
+    database and falls through to the web renderer with a 404. The Vite build uses
+    `base: '/admin/'` and Solid Router mounts with the same base, so deep links
+    such as `/admin/login` resolve; the redundant outer Router that left the page
+    blank was removed.
+  - **Themes:** `GET /themes/<theme>/<path>` serves the compiled artifacts through
+    `resolveThemeAssetPath`, so the stylesheet and client entry emitted by the
+    theme runtime are reachable in local development.
+  - **Dev flow:** `okcms dev` prints the API, Admin and active-theme addresses
+    before blocking on the apps (the old summary printed legacy `ADMIN_PORT` /
+    `WEB_PORT` values that nothing listens on and was unreachable until Ctrl+C).
+  - **Ctrl+C:** `okcms start` escalates from SIGTERM to SIGKILL and exits with the
+    conventional 130/143 codes; the wizard treats an interrupted `dev` as a clean
+    return to the menu and refuses to repaint a menu prompt on a dead TTY, which
+    was the flashing error loop after Ctrl+C.
+
 ## 3.1.4
 
 ### Patch Changes

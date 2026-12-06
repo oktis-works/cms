@@ -5,6 +5,10 @@ import { resolve } from 'path';
 export default defineConfig({
   plugins: [solidPlugin()],
   root: '.',
+  // The single-process server mounts the SPA at /admin/ (see
+  // server/http/static-files.ts). Keeping the base here makes the generated
+  // index.html reference /admin/assets/* instead of /assets/*.
+  base: '/admin/',
   build: {
     outDir: '../../dist/admin',
     emptyOutDir: true,
