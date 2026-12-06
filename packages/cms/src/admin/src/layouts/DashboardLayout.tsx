@@ -67,12 +67,17 @@ export function DashboardLayout(props: DashboardLayoutProps) {
     const state = sessionState();
     if (state === 'authenticated') return;
     if (state === 'anonymous') {
+      if (pathname.endsWith('/login')) return; // já está na tela de login
       window.location.replace(adminHref('/login'));
       return;
     }
     const session = await apiClient.checkSession();
-    if (session === 'unauthenticated') window.location.replace(adminHref('/login'));
-    else setSessionState(session);
+    if (session === 'unauthenticated') {
+      if (pathname.endsWith('/login')) return; // já está na tela de login
+      window.location.replace(adminHref('/login'));
+    } else {
+      setSessionState(session);
+    }
   });
 
   // Proactive refresh

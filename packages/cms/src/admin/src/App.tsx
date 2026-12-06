@@ -75,9 +75,15 @@ export default function App() {
       : '';
 
   onMount(async () => {
-    const { apiClient } = await import('./lib/api');
-    await apiClient.init();
-    await apiClient.installProactiveRefresh();
+    try {
+      const { apiClient } = await import('./lib/api');
+      await apiClient.init();
+      await apiClient.installProactiveRefresh();
+    } catch {
+      // Falha ao inicializar a API (sem rede, CSRF indisponível, etc.). Ainda
+      // assim libera o roteador: os guards de sessão tratam 401/indisponibilidade
+      // e o usuário não fica preso na tela de carregamento para sempre.
+    }
     setSessionReady(true);
   });
 
