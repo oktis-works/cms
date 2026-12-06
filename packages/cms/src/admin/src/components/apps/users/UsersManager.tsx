@@ -5,6 +5,7 @@ import { For, Show, createSignal, onMount } from '../../../ui';
 import { Button, Input, Select, Pagination, Badge } from '../../../ui';
 import { apiClient, type AdminUser, type Role } from '../../../lib/api';
 import { useTranslation } from '../../../i18n';
+import { adminHref } from '../../../lib/admin-base';
 
 function formatDate(value?: string | null): string {
   if (!value) return '—';
@@ -161,7 +162,7 @@ export function UsersManager() {
             void searchNow();
           }}
         />
-        <a class="btn btn-primary" href="/users/new">{t('users.toolbar.newBtn')}</a>
+        <a class="btn btn-primary" href={adminHref('/users/new')}>{t('users.toolbar.newBtn')}</a>
         <Button variant="secondary" onClick={() => void searchNow()}>
           {t('users.toolbar.searchBtn')}
         </Button>

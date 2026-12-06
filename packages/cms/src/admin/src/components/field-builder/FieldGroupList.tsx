@@ -2,6 +2,7 @@ import { For, Show, createMemo, createSignal, onMount } from 'solid-js';
 import { apiClient, type ContentType, type FieldGroupSummary } from '../../lib/api';
 import { useTranslation } from '../../i18n';
 import { FbIcon } from './primitives/FbIcon';
+import { adminHref } from '../../lib/admin-base';
 
 /**
  * Field-group list screen: an overview table (Title · Description · Key ·
@@ -50,7 +51,7 @@ export function FieldGroupList() {
       });
   });
 
-  const goEditor = (id: string): void => { window.location.href = `/settings/custom-fields/${id}`; };
+  const goEditor = (id: string): void => { window.location.href = adminHref(`/settings/custom-fields/${id}`); };
 
   const duplicate = async (group: FieldGroupSummary): Promise<void> => {
     try {
@@ -155,7 +156,7 @@ export function FieldGroupList() {
               <FbIcon name="upload" class="fb-btn-icon" /> {A('import')}
             </button>
           </label>
-          <a class="btn btn-primary" href="/settings/custom-fields/new">+ {G('new')}</a>
+          <a class="btn btn-primary" href={adminHref('/settings/custom-fields/new')}>+ {G('new')}</a>
         </div>
       </div>
 
@@ -177,7 +178,7 @@ export function FieldGroupList() {
               <FbIcon name="columns-3" class="fb-empty-icon" />
               <h4>{G('empty')}</h4>
               <p class="muted">{G('emptyHint')}</p>
-              <a class="btn btn-primary" href="/settings/custom-fields/new">{G('new')}</a>
+              <a class="btn btn-primary" href={adminHref('/settings/custom-fields/new')}>{G('new')}</a>
             </div>
           }>
             <div class="fb-groups-table__head">

@@ -1,5 +1,21 @@
 # @oktis-works/cms
 
+## 3.1.6
+
+### Patch Changes
+
+- Keep every absolute Admin URL inside the `/admin` mount prefix.
+  
+  The SPA is served at `/admin/`, but raw browser navigations and plain `<a>`
+  links still pointed at the site root: the session guard redirected to `/login`
+  instead of `/admin/login`, and the public renderer answered those requests with
+  404. A new `adminHref()` helper derives the mount prefix from the current URL
+  (and stays a no-op when the SPA is served from the root), and every
+  `window.location` navigation and absolute `href` in the Admin now uses it.
+  
+  This also restores `logo.svg`, `logo-horizontal.svg` and `favicon.svg` to the
+  Admin build, which the layout referenced but the 3.x package no longer shipped.
+
 ## 3.1.5
 
 ### Patch Changes

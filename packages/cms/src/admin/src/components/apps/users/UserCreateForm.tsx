@@ -3,6 +3,7 @@
 import { For, Show, createSignal, onMount } from 'solid-js';
 import { apiClient, type Role } from '../../../lib/api';
 import { useTranslation } from '../../../i18n';
+import { adminHref } from '../../../lib/admin-base';
 
 export function UserCreateForm() {
   const { t } = useTranslation();
@@ -41,7 +42,7 @@ export function UserCreateForm() {
         password: password(),
         roleId: roleId() || undefined,
       });
-      window.location.href = '/users';
+      window.location.href = adminHref('/users');
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setSaving(false);
@@ -92,7 +93,7 @@ export function UserCreateForm() {
           <button class="btn btn-primary" type="submit" disabled={saving()}>
             {saving() ? t('common.loading') : t('common.create')}
           </button>
-          <a class="btn btn-secondary" href="/users">{t('common.back')}</a>
+          <a class="btn btn-secondary" href={adminHref('/users')}>{t('common.back')}</a>
         </div>
       </form>
     </div>

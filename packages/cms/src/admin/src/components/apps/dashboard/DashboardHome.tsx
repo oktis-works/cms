@@ -3,6 +3,7 @@
 import { For, Show, createSignal, onMount } from 'solid-js';
 import { apiClient, type Content } from '../../../lib/api';
 import { useTranslation } from '../../../i18n';
+import { adminHref } from '../../../lib/admin-base';
 
 function raw(row: Content): Record<string, unknown> {
   return row as unknown as Record<string, unknown>;
@@ -89,7 +90,7 @@ export function DashboardHome() {
       <div class="card">
         <div class="card-header">
           <h3>{t('dashboard.recent.title')}</h3>
-          <a href="/content/post" class="btn btn-secondary btn-sm">{t('dashboard.recent.viewAll')}</a>
+          <a href={adminHref('/content/post')} class="btn btn-secondary btn-sm">{t('dashboard.recent.viewAll')}</a>
         </div>
 
         <Show

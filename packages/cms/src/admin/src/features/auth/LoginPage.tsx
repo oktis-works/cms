@@ -3,6 +3,7 @@ import { useNavigate } from '@solidjs/router';
 import { useI18n } from '../../i18n';
 import { apiClient } from '../../lib/api';
 import { BaseLayout } from '../../layouts/BaseLayout';
+import { adminHref } from '../../lib/admin-base';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ export function LoginPage() {
         <div class="login-card">
           <div class="login-header">
             <div class="logo">
-              <img src="/logo.svg" width="96" height="96" alt="OkCMS" />
+              <img src={adminHref('/logo.svg')} width="96" height="96" alt="OkCMS" />
             </div>
             <p>{t('login.subtitle')}</p>
           </div>
