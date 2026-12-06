@@ -17,7 +17,8 @@ function requireThemeTenant(tenantId?: string): string {
 }
 
 export interface ThemeBuildStatus {
-  engine: 'react' | 'solid';
+  /** OkCMS 3.x renders Solid themes only (AGENTS §11). */
+  engine: 'solid';
   status: 'ok' | 'missing' | 'invalid' | 'incompatible' | 'stale';
   buildId?: string;
   expectedBuildId?: string;
@@ -35,8 +36,14 @@ export function describeThemeBuild(theme: {
 }): ThemeBuildStatus {
   const manifest = theme.manifest as { render?: { engine?: string } } | null | undefined;
   const engine = manifest?.render?.engine;
-  if (engine !== 'react' && engine !== 'solid') {
-    throw new Error(`Invalid theme render engine: ${engine}. Must be 'react' or 'solid'.`);
+  if (engine !== 'solid') {
+    return {
+      engine: 'solid',
+      status: 'incompatible',
+      problems: [
+        `Unsupported render engine "${String(engine)}" — OkCMS 3.x renders Solid themes only (THEME_ENGINE_UNSUPPORTED).`,
+      ],
+    };
   }
 
   const themeDir = join(resolveExtensionDirectory('theme'), theme.name);

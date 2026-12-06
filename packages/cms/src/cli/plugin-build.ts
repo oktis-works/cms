@@ -175,9 +175,17 @@ export function externalizedSpecifiers(source: string): string[] {
  * returns null and the normal resolver (with browser conditions) runs.
  */
 function adminRuntimeResolver(pluginDir: string, projectRoot: string) {
+  // The Admin installation, in the layouts that exist today. `packages/cms` is
+  // the single publishable package (its Admin sources live in `src/admin` and
+  // its dependencies in `packages/cms/node_modules`); `apps/admin` and the
+  // `@oktis-works/admin` package are the pre-3.0 layouts and are kept only so an
+  // older scaffold keeps building.
   const adminRoots = [
-    join(projectRoot, 'apps', 'admin'), // monorepo
-    join(projectRoot, 'node_modules', '@oktis-works', 'admin'), // scaffolded project
+    join(projectRoot, 'packages', 'cms'),
+    join(projectRoot, 'packages', 'cms', 'src', 'admin'),
+    join(projectRoot, 'node_modules', '@oktis-works', 'cms'),
+    join(projectRoot, 'apps', 'admin'),
+    join(projectRoot, 'node_modules', '@oktis-works', 'admin'),
   ];
   return {
     name: 'okcms-admin-runtime-resolver',

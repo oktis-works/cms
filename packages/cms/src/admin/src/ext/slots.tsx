@@ -14,7 +14,8 @@ import type { AdminExtensionsState } from '../../../sdk/plugin';
  *   - `@/plugins/...` (caminho completo) → usado como está
  *   - `plugin` explícito tem prioridade sobre o prefixo do componentId.
  *
- * The alias only exists in this monorepo's dev server (`astro.config.mjs`). The
+ * The alias only exists in this monorepo's dev server
+ * (`packages/cms/src/admin/vite.config.ts`). The
  * published Admin is pre-built, so in a scaffolded project the runtime bundle
  * (`parsePluginComponentRef` + `/plugins/:name/admin-bundle`) is what resolves.
  * This function remains the development fallback.

@@ -30,6 +30,7 @@ const CommentsPage = lazy(() => import('./features/comments/CommentsPage').then(
 
 // Plugin routes
 const PluginsPage = lazy(() => import('./features/plugins/PluginsPage').then(m => ({ default: m.PluginsPage }))) as any;
+const PluginPageHost = lazy(() => import('./ext/PluginPageHost').then(m => ({ default: m.PluginPageHost }))) as any;
 
 // Theme routes
 const ThemesPage = lazy(() => import('./features/themes/ThemesPage').then(m => ({ default: m.ThemesPage }))) as any;
@@ -52,6 +53,15 @@ const ApiKeysPage = lazy(() => import('./features/settings/ApiKeysPage').then(m 
 function EditorWrapper() {
   const params = useParams();
   return <Editor type={params['type'] as string} id={params['id'] as string | undefined} />;
+}
+
+// Plugin menu/submenu pages live at /plugins/<plugin>/<page>. The splat is the
+// namespaced slug returned by GET /api/v1/plugins/extensions, so the host component
+// can resolve the registered menu page and its componentId.
+function PluginPageRoute() {
+  const params = useParams();
+  const slug = (params as Record<string, string | undefined>)['*'] ?? '';
+  return <PluginPageHost slug={slug} />;
 }
 
 export default function App() {
@@ -85,7 +95,7 @@ export default function App() {
               <Route path="users/:id" component={UserDetailPage} />
               <Route path="comments" component={CommentsPage} />
               <Route path="plugins" component={PluginsPage} />
-              <Route path="plugins/*" component={Dashboard} />
+              <Route path="plugins/*" component={PluginPageRoute} />
               <Route path="themes" component={ThemesPage} />
               <Route path="customize" component={CustomizePage} />
               <Route path="settings" component={SettingsPage} />

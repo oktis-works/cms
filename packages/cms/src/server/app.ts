@@ -149,9 +149,15 @@ api.route('/api/v1/patterns', patternsRouter);
 api.route('/api/v1/comments', commentsRouter);
 api.route('/api/v1/metrics', metricsRouter);
 api.route('/api/v1/audit-logs', auditLogsRouter);
+api.route('/api/v1/hooks', hooksCatalogRouter);
 
-// Mount plugin routes dynamically
-await mountPluginRoutes(api);
+// Plugin routes are dispatched BEFORE the API sub-app: `api.use('/api/v1/*',
+// authMiddleware)` answers 401 without a token, so a route declared with
+// `public: true` could never be reached when the dispatcher lived inside it.
+// The dispatcher applies auth itself to the candidates that require it and
+// falls through (`next()`) for paths it does not own, which then reach the
+// plugins router below.
+mountPluginRoutes(app);
 
 app.route('/', api);
 

@@ -1,6 +1,6 @@
 {
   "name": "okcms",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "private": true,
   "license": "GPL-2.0-or-later",
   "description": "Hybrid, modular, API-first CMS",
@@ -20,7 +20,7 @@
   },
   "scripts": {
     "dev": "bun --cwd=packages/cms run dev",
-    "build": "bun --cwd=packages/cms run build && bun --cwd=packages/create-okcms run build",
+    "build": "bun --cwd=packages/cms run build && bun --cwd=packages/create-okcms run build && bun run packages/cms/src/cli/index.ts plugin:build --name mermaid-field && bun run packages/cms/src/cli/index.ts plugin:build --name editor-slot-example",
     "test": "vitest",
     "test:run": "vitest run",
     "lint": "oxlint .",

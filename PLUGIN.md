@@ -33,7 +33,7 @@ Este documento foca na **especificação completa** para desenvolvedores de plug
     "events:emit",
     "field-types:register"
   ],
-  "compatibility": { "okcms": "^0.42.0" },
+  "compatibility": { "okcms": "^3.0.0" },
 
   // Dependências npm que o plugin precisa — instaladas no HOST (projeto raiz)
   // via `okcms plugin:install`. O CLI faz `bun add <pkg>@<range>` no workspace raiz.
@@ -143,7 +143,7 @@ Plugins podem declarar dependências npm no `manifest.json` sob `dependencies[]`
   "name": "meu-plugin",
   "version": "1.0.0",
   "main": "index.js",
-  "compatibility": { "okcms": "^0.42.0" },
+  "compatibility": { "okcms": "^3.0.0" },
   "permissions": ["field-types:register"],
   "dependencies": [
     { "name": "mermaid", "versionRange": "^11.12.0" },
@@ -252,7 +252,7 @@ Usado na tela **Custom Fields > Novo/Editar Grupo** quando o usuário seleciona 
 ```tsx
 // plugins/meu-plugin/admin/components/MermaidField.tsx
 import { createSignal } from 'solid-js';
-import { Select, Textarea, Card } from '@oktis-works/ui';
+import { Select, Textarea, Card } from '@oktis-works/cms/admin/ui';
 
 export default function MermaidFieldConfig(props) {
   const { config, schema, onChange, t } = props;
@@ -523,7 +523,7 @@ Declare no `manifest.json`:
   "main": "index.js",
   "scope": "tenant",
   "permissions": ["field-types:register"],
-  "compatibility": { "okcms": "^0.42.0" },
+  "compatibility": { "okcms": "^3.0.0" },
   "fieldTypes": [
     {
       "type": "mermaid",
@@ -724,7 +724,7 @@ Subscribe inside `register(api)` via `api.addFilter('before_save_content_post', 
 (filters must return the new body) and `api.addAction('after_save_content_post', (content, ctx) => { ... })`.
 
 **Render-time (fallback).** Applied by the public site renderer
-(`apps/web → renderContentPage`):
+(`server/app.ts → renderContentPageAsync`):
 
 - `theme:before:render` — **filter** over the render data with context
   `{ template, contentType, slug, activeTheme, settings, contentRow }`.
@@ -782,7 +782,7 @@ the render-time filters `theme:before:render` / `theme:after:render`
 
 ---
 
-## 15. Infraestrutura Genérica para Plugins Verticais (OkCMS 0.38+)
+## 15. Infraestrutura Genérica para Plugins Verticais (OkCMS 3.x)
 
 O OkCMS fornece primitivas genéricas que permitem plugins construírem qualquer
 vertical (ecommerce, marketplace, LMS, CRM, etc.) sem modificar o core.
@@ -794,12 +794,13 @@ vertical (ecommerce, marketplace, LMS, CRM, etc.) sem modificar o core.
 O middleware `webAuthMiddleware` resolve o usuário logado no **site público**
 (temas SSR) via cookie HttpOnly `access_token` ou header `Authorization: Bearer`.
 
-**Disponível no core:** `@oktis-works/core`
+The middleware is internal to the server; a plugin never imports it. What a
+plugin sees is the request context of its own routes and, in themes, the theme
+SDK bridge.
 
 ```javascript
-// No entrypoint do plugin, NÃO é necessário chamar nada.
-// O middleware já roda automaticamente no web app (apps/web).
-// Ele popula o contexto da requisição com:
+// Nothing to call from the plugin entrypoint: the web renderer already runs
+// `webAuthMiddleware` and exposes the result to themes as `sdk.context`.
 ```
 
 **Contexto disponível em rotas de plugin e theme data providers:**
@@ -811,15 +812,13 @@ O middleware `webAuthMiddleware` resolve o usuário logado no **site público**
 | `c.get('tenantId')` | `string` | UUID do tenant atual |
 | `c.get('userRoles')` | `string[]` | Slugs das roles (ex: `['customer', 'subscriber']`) |
 
-**Síncrono (para theme data providers):**
+Those accessors (`getCurrentUserIdSync`, `getCurrentUserRolesSync`,
+`getCurrentUserTenantIdSync`) live in the server's `web-auth` module and are
+**not** part of the published plugin SDK — plugins must not import server
+modules (module boundary, AGENTS §6). Read the same values from:
 
-```typescript
-import { getCurrentUserIdSync, getCurrentUserRolesSync, getCurrentUserTenantIdSync } from '@oktis-works/core';
-
-const userId = getCurrentUserIdSync();        // string | null
-const roles = getCurrentUserRolesSync();      // string[]
-const tenantId = getCurrentUserTenantIdSync(); // string | null
-```
+- a plugin route handler → `ctx.userId`, `ctx.tenantId`, `ctx.userRoles`;
+- a theme → `sdk.context.authenticated`, `sdk.context.roles`, `sdk.context.tenantId`.
 
 ---
 
@@ -834,17 +833,23 @@ usando a função Postgres `current_user_id()`.
 SELECT current_user_id();
 ```
 
-#### Helper TypeScript para migrations de plugin:
-```typescript
-import { createUserRlsPolicy, createTenantUserRlsPolicy } from '@oktis-works/database';
+#### Policy SQL (the helpers are server-internal)
 
-// Policy padrão: apenas o dono vê seus dados
-createUserRlsPolicy('orders', 'user_id');
-// Retorna: "user_id = current_user_id()"
+`createUserRlsPolicy` / `createTenantUserRlsPolicy` exist in the server's
+`db/rls-helpers.ts` and are not exported by the published package. Write the
+expression directly in the plugin migration:
 
-// Policy combinada: tenant + user (para tabelas multi-tenant)
-createTenantUserRlsPolicy('orders', 'tenant_id', 'user_id');
-// Retorna: "tenant_id = current_setting('app.current_tenant_id', true)::uuid AND user_id = current_user_id()"
+```sql
+-- owner only
+CREATE POLICY user_own_orders ON orders
+FOR ALL USING (user_id = current_user_id());
+
+-- tenant + user (multi-tenant table)
+CREATE POLICY user_own_orders ON orders
+FOR ALL USING (
+  tenant_id = current_setting('app.current_tenant_id', true)::uuid
+  AND user_id = current_user_id()
+);
 ```
 
 #### Exemplo de migration de plugin (`plugins/meu-ecommerce/migrations/V001__orders.sql`):
@@ -879,154 +884,150 @@ CREATE INDEX idx_orders_tenant_user ON orders(tenant_id, user_id);
 
 ---
 
-### 15.3 Rotas de Plugin com Auth Opcional
+### 15.3 Plugin routes: private by default, public on request
 
-Plugins registram rotas que podem ser **públicas** ou **exigir usuário logado**.
+A plugin route is **private**: the dispatcher runs `authMiddleware` before the
+handler. A route opts out with `public: true`; that flag is what the runtime
+reads (`RouteDefinition.public`), not `requireAuth`.
 
-#### API do Plugin SDK (`api.addRoute`):
 ```javascript
 module.exports.register = function register(api) {
-  // Rota PÚBLICA (webhook Stripe, callback pagamento)
+  // PUBLIC route (Stripe webhook, payment callback)
   api.addRoute({
     method: 'POST',
-    path: '/webhook/stripe',
-    requireAuth: false,              // default: false
+    path: '/webhook/stripe', // relative to /api/v1/plugins/<plugin>/
+    public: true,            // private unless this is set
     handler: async (ctx, api) => {
-      // ctx.req.json() -> payload do Stripe
-      // NÃO há ctx.userId, ctx.userRoles
+      // ctx.req.json() -> Stripe payload. No ctx.userId / ctx.userRoles.
       return { received: true };
-    }
+    },
   });
 
-  // Rota AUTENTICADA (meus pedidos, carrinho)
+  // PRIVATE route (my orders, cart)
   api.addRoute({
     method: 'GET',
     path: '/my-orders',
-    requireAuth: true,               // exige usuário logado
-    // requiredPermissions: ['read:orders'], // opcional: RBAC adicional
+    // requiredPermissions: ['read:orders'], // optional extra RBAC
     handler: async (ctx, api) => {
-      // Disponível automaticamente:
-      // ctx.userId, ctx.userEmail, ctx.tenantId, ctx.userRoles
-      const orders = await api.db.query(`
-        SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC
-      `, [ctx.userId]);
+      // Available automatically: ctx.userId, ctx.userEmail, ctx.tenantId, ctx.userRoles
+      const orders = await api.db.query(
+        'SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC',
+        [ctx.userId]
+      );
       return { orders };
-    }
+    },
   });
 
-  // Rota com permissão específica (ex: admin do plugin)
+  // Route with a specific permission (plugin admin, for instance)
   api.addRoute({
     method: 'DELETE',
     path: '/orders/:id',
-    requireAuth: true,
-    requiredPermissions: ['delete:orders'], // RBAC
-    handler: async (ctx, api) => { ... }
+    requiredPermissions: ['delete:orders'],
+    handler: async (ctx, api) => { /* ... */ },
   });
 };
 ```
 
-#### Definição completa `PluginRouteDefinition`:
+#### `RouteDefinition`
 ```typescript
-interface PluginRouteDefinition {
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-  path: string;                    // ex: '/cart', '/checkout', '/orders/:id'
-  handler: PluginRouteHandler;
-  requireAuth?: boolean;           // default: false
-  requiredPermissions?: string[];  // ex: ['read:orders', 'write:cart']
-  middleware?: PluginMiddleware[]; // middlewares customizados
+interface RouteDefinition {
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'OPTIONS';
+  path: string;                    // '/cart', '/checkout', '/orders/:id'
+  public?: boolean;                // default: false (private)
+  requiredPermissions?: string[];  // ['read:orders', 'write:cart']
+  middleware?: PluginMiddleware[]; // custom middlewares, run before the handler
+  handler: (context: unknown, api: PluginAPI) => Promise<unknown> | unknown;
 }
 ```
 
-#### Contexto da rota (`ctx`):
+Both `path: '/cart'` and `path: '/<plugin-name>/cart'` are accepted: the runtime
+normalizes the plugin-name prefix, so the external URL is always
+`/api/v1/plugins/<plugin>/cart`.
+
+#### Route context (`ctx`)
 ```typescript
 interface PluginRouteContext extends Context {
-  get userId(): string | undefined;      // preenchido se requireAuth: true
-  get tenantId(): string;                // sempre preenchido (tenant atual)
-  get userRoles(): string[];             // roles do usuário no tenant
+  get userId(): string | undefined;      // set when the route is private and authenticated
+  get tenantId(): string;                // always set (current tenant)
+  get userRoles(): string[];             // user roles in the tenant
 }
 ```
 
 ---
 
-### 15.4 Theme Data Provider Extensível (Para Fase 2)
+### 15.4 Theme data: the SDK bridge, not a provider API
 
-> **Nota:** Esta seção documenta a API que será completada na Fase 2.
-> O registro do provider já funciona; o consumo no tema virá na Fase 2.
+There is no `api.addThemeDataProvider`. The host builds one request-scoped
+`ThemeSdkBridge` per render (`createThemeSdkBridge`) and passes it to the theme's
+`render(key, data, ctx, sdk)`. A theme reads it; a plugin does not push into it.
 
-Plugins podem prover dados customizados para **todos os templates do tema**
-(via `api.addThemeDataProvider`).
+Supported ways for a plugin to get data into a theme:
+
+| Need | Surface |
+|---|---|
+| Declared blocks / patterns / assets | `sdk.plugins.blocks()`, `.patterns()`, `.assets()` |
+| Per-request enrichment (orders, cart, flags) | `theme:before:render` filter |
+| Interactive data after hydration | Plugin route + `fetch` from the theme component |
 
 ```javascript
 module.exports.register = function register(api) {
-  api.addThemeDataProvider({
-    // Métodos opcionais - implemente apenas o que precisar
-    async getCurrentUser() {
-      const userId = api.getCurrentUserIdSync(); // síncrono
-      if (!userId) return null;
-      return { id: userId, email: '...', name: '...', roles: ['customer'] };
-    },
-
-    async getUserData(userId) {
-      // Busca dados customizados do plugin (ex: pedidos, carrinho, endereços)
-      const orders = await api.db.query('SELECT * FROM orders WHERE user_id = $1', [userId]);
-      const cart = await api.db.query('SELECT * FROM cart WHERE user_id = $1', [userId]);
-      return { orders, cart, addresses: [...] };
-    }
+  // `theme:before:render` is a filter over the render data; return the new data.
+  api.addFilter('theme:before:render', async (data, context) => {
+    if (!context?.userId) return data;
+    const orders = await api.db.query(
+      'SELECT id, status, total_cents FROM orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT 5',
+      [context.userId]
+    );
+    return { ...data, recentOrders: orders };
   });
 };
 ```
 
 **Theme access:**
 ```tsx
-// Themes receive public request data and the explicit ThemeSdkBridge.
-const user = data.record.user;
+// Themes receive the render data plus the explicit ThemeSdkBridge.
 const isLoggedIn = sdk.context.authenticated;
 const roles = sdk.context.roles;
+const recentOrders = (data as Record<string, unknown>).recentOrders ?? [];
 ```
 
 ---
 
-### 15.5 Hook `theme:data:user` (Para Fase 2)
+### 15.5 There is no `theme:data:user` hook
 
-> **Nota:** Disponível na Fase 2. Plugins injetam dados no tema via hook.
-
-```javascript
-module.exports.register = function register(api) {
-  api.addFilter('theme:data:user', async (data, context) => {
-    if (!context.userId) return data;
-    const orders = await api.db.query('SELECT * FROM orders WHERE user_id = $1 LIMIT 10', [context.userId]);
-    const cart = await api.db.query('SELECT * FROM cart WHERE user_id = $1', [context.userId]);
-    return { ...data, orders, cart };
-  });
-});
-```
+`theme:data:user` and the `theme-data:provide` permission do not exist in the
+runtime or in the 23-entry permission catalogue. Use the two real render hooks
+instead — `theme:before:render` (filter over the data, see §15.4) and
+`theme:after:render` (filter over the final HTML). Save-time compilation belongs
+in `before_save_content_<type>` (§13), which runs once per save instead of once
+per page view.
 
 ---
 
-### 15.6 Resumo: Checklist para Plugin Ecommerce
+### 15.6 Checklist for a vertical plugin (ecommerce example)
 
-| Funcionalidade | Como Implementar |
+| Capability | How to implement |
 |----------------|------------------|
-| **Tabelas isoladas por usuário** | Migration com `CREATE POLICY ... USING (user_id = current_user_id())` |
-| **Helper RLS** | `import { createUserRlsPolicy } from '@oktis-works/database'` |
-| **Rota pública (webhook)** | `api.addRoute({ method: 'POST', path: '/webhook/stripe', requireAuth: false })` |
-| **Rota autenticada (meus pedidos)** | `api.addRoute({ method: 'GET', path: '/my-orders', requireAuth: true })` |
-| **Dados no tema (pedidos, carrinho)** | `api.addThemeDataProvider({ getCurrentUser, getUserData })` |
-| **Hook tema (fallback render-time)** | `api.addFilter('theme:data:user', ...)` |
-| **Contexto síncrono no provider** | `getCurrentUserIdSync()` / `getCurrentUserRolesSync()` |
+| **Per-user isolated tables** | Migration with `CREATE POLICY ... USING (user_id = current_user_id())` |
+| **RLS policy SQL** | Write the expression directly (see §15.2) — the TS helpers are server-internal |
+| **Public route (webhook)** | `api.addRoute({ method: 'POST', path: '/webhook/stripe', public: true })` |
+| **Authenticated route (my orders)** | `api.addRoute({ method: 'GET', path: '/my-orders' })` — private by default |
+| **Data in the theme (orders, cart)** | `api.addFilter('theme:before:render', ...)` (§15.4) |
+| **User/tenant in a route** | `ctx.userId`, `ctx.tenantId`, `ctx.userRoles` |
 
 ---
 
-### 15.7 Permissões Novas (OkCMS 0.38+)
+### 15.7 Permissions used by these examples
 
-| Permissão | Uso |
+| Permission | Use |
 |-----------|-----|
-| `routes:register` | Para `api.addRoute()` — registra rotas customizadas |
-| `theme-data:provide` | Para `api.addThemeDataProvider()` — injeta dados no tema |
+| `routes:register` | Required by `api.addRoute()` / `api.registerRoutes()` |
+| `db:query` | Required by `api.db.query()` inside handlers and filters |
+| `field-types:register` | Required when the manifest declares `fieldTypes[]` |
 
-> Declare no `manifest.json`:
+> Declare them in `manifest.json`:
 > ```json
-> { "permissions": ["field-types:register", "routes:register", "theme-data:provide", "db:query"] }
+> { "permissions": ["field-types:register", "routes:register", "db:query"] }
 > ```
 
 ---
@@ -1041,8 +1042,8 @@ module.exports.register = function register(api) {
   "type": "plugin",
   "main": "index.js",
   "scope": "tenant",
-  "permissions": ["field-types:register", "routes:register", "theme-data:provide", "db:query"],
-  "compatibility": { "okcms": "^0.38.0" },
+  "permissions": ["field-types:register", "routes:register", "db:query"],
+  "compatibility": { "okcms": "^3.0.0" },
   "migrations": ["migrations/V001__orders.sql"],
   "fieldTypes": [
     { "type": "price", "label": "Preço", "category": "basico", "icon": "dollar-sign", "adminComponentPath": "@/plugins/simple-ecommerce/admin/components/PriceField.tsx" },
@@ -1060,7 +1061,6 @@ module.exports.register = function register(api) {
   api.addRoute({
     method: 'POST',
     path: '/cart/add',
-    requireAuth: true,
     handler: async (ctx, api) => {
       const { productId, quantity } = await ctx.req.json();
       await api.db.query(`
@@ -1075,32 +1075,19 @@ module.exports.register = function register(api) {
   api.addRoute({
     method: 'GET',
     path: '/my-orders',
-    requireAuth: true,
     handler: async (ctx, api) => {
       const orders = await api.db.query('SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC', [ctx.userId]);
       return { orders };
     }
   });
 
-  // 3. Theme Data Provider
-  api.addThemeDataProvider({
-    async getCurrentUser() {
-      const userId = api.getCurrentUserIdSync();
-      if (!userId) return null;
-      const row = await api.db.query('SELECT id, email, name FROM users WHERE id = $1', [userId]);
-      return row[0] || null;
-    },
-    async getUserData(userId) {
-      const orders = await api.db.query('SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT 10', [userId]);
-      const cart = await api.db.query('SELECT * FROM cart_items WHERE user_id = $1', [userId]);
-      return { orders, cart };
-    }
-  });
-
-  // 4. Hook render-time (fallback)
-  api.addFilter('theme:data:user', async (data, context) => {
-    if (!context.userId) return data;
-    const orders = await api.db.query('SELECT * FROM orders WHERE user_id = $1 LIMIT 5', [context.userId]);
+  // 3. Render-time data for the theme (see §15.4)
+  api.addFilter('theme:before:render', async (data, context) => {
+    if (!context?.userId) return data;
+    const orders = await api.db.query(
+      'SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT 5',
+      [context.userId]
+    );
     return { ...data, recentOrders: orders };
   });
 };
@@ -1133,4 +1120,4 @@ CREATE POLICY user_own_orders ON orders FOR ALL USING (user_id = current_user_id
 
 ---
 
-*Documentação atualizada para OkCMS 0.38+ — infraestrutura genérica para plugins verticais.*
+*Updated for OkCMS 3.x — generic infrastructure for vertical plugins.*

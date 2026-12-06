@@ -1,12 +1,12 @@
 {
-  "name": "blacklotuscms-v2",
+  "name": "okcms",
   "storage": {
     "driver": "local",
     "localPath": ".data/storage"
   },
   "themesDir": "themes",
   "pluginsDir": "plugins",
-  "activeTheme": "",
+  "activeTheme": "default",
   "ports": {
     "api": 3000,
     "admin": 3011,

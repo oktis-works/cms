@@ -10,7 +10,7 @@ import { pluginRateLimitMiddleware } from '../../middleware/rate-limit.js';
 export function mountPluginRoutes(app: any): void {
   // Resolve the registry on every request. Tenant activation/deactivation and
   // route replacement therefore take effect without rebuilding the Hono app.
-  const dispatchRequest = async (c: any): Promise<any> => {
+  const dispatchRequest = async (c: any, next: () => Promise<void>): Promise<any> => {
     const pluginName = c.req.param('pluginName') ?? '';
     const prefix = `/api/v1/plugins/${pluginName}`;
     const relativePath = c.req.path.slice(prefix.length) || '/';
@@ -19,7 +19,9 @@ export function mountPluginRoutes(app: any): void {
       .flatMap((entry) => entry.routes.map((route) => ({ entry, route })))
       .filter(({ route }) => route.method === c.req.method && matchPluginRoutePath(route.path, relativePath));
 
-    if (candidates.length === 0) return c.notFound();
+    // Not a plugin route: hand the request back to the rest of the app (the
+    // plugins router owns `/api/v1/plugins/*` for admin operations).
+    if (candidates.length === 0) return next();
 
     const dispatch = async (): Promise<any> => {
       const requestTenant = c.get('tenantId') as string | undefined;
@@ -74,7 +76,7 @@ export function mountPluginRoutes(app: any): void {
     return dispatch();
   };
 
-  const handler = (c: any) => dispatchRequest(c);
+  const handler = (c: any, next: () => Promise<void>) => dispatchRequest(c, next);
   app.all('/api/v1/plugins/:pluginName', handler);
   app.all('/api/v1/plugins/:pluginName/*', handler);
 }
