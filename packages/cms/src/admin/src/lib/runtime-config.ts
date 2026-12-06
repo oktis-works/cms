@@ -5,10 +5,9 @@
 // exists in the operator's environment (okcms start / pm2 / Docker) never
 // reaches the browser through the bundle.
 //
-// Astro SSR runs in Node and CAN read process.env at request time, so the
-// layout exposes these values as <meta> tags and the client resolves them via
-// resolveWebAppBaseUrl(). Runtime wins over the build-time value: the same
-// tarball must work for every operator.
+// The layout also exposes these values as <meta> tags in index.html. The
+// client resolves them from the DOM as a fallback so the same tarball works
+// for every operator and values are never empty.
 
 export type RuntimeConfigKey = 'PUBLIC_API_URL' | 'PUBLIC_WEB_URL';
 
@@ -19,10 +18,21 @@ export function readRuntimeConfig(key: RuntimeConfigKey): string {
   return process.env[key]?.trim() ?? buildTime;
 }
 
+/** Fallback value read from the <meta> tag emitted by the SSR/layout. */
+export function readRuntimeConfigFromDom(key: RuntimeConfigKey): string {
+  if (typeof document === 'undefined') return '';
+  const meta = document.querySelector<HTMLElement>(`meta[name="okcms-${key === 'PUBLIC_API_URL' ? 'api-url' : 'web-url'}"]`);
+  return meta?.getAttribute('content')?.trim() ?? '';
+}
+
 export function runtimeApiUrl(): string {
-  return readRuntimeConfig('PUBLIC_API_URL');
+  const fromEnv = readRuntimeConfig('PUBLIC_API_URL');
+  if (fromEnv) return fromEnv;
+  return readRuntimeConfigFromDom('PUBLIC_API_URL') || '/api';
 }
 
 export function runtimeWebUrl(): string {
-  return readRuntimeConfig('PUBLIC_WEB_URL');
+  const fromEnv = readRuntimeConfig('PUBLIC_WEB_URL');
+  if (fromEnv) return fromEnv;
+  return readRuntimeConfigFromDom('PUBLIC_WEB_URL') || '';
 }

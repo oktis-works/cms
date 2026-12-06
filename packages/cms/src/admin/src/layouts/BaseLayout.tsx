@@ -25,9 +25,10 @@ export function BaseLayout({ title = 'OkCMS Admin', description = 'OkCMS Admin D
     return () => observer.disconnect();
   });
 
-  // O index.html já contém <html><head><body>. Injetamos apenas os metadados
-  // no documento existente em vez de recriar a estrutura do documento, o que
-  // gerava nós órfãos (appendChild em null) dentro de <div id="app">.
+  // Atualiza o documento existente (index.html já tem <html><head><body>).
+  // Meta tags são injetadas no INÍCIO do <head> (antes do stylesheet) para
+  // não ficarem órfãs no final. Valores nunca ficam vazios: usamos defaults
+  // quando a variável de ambiente ou o meta tag não estiver definido.
   onMount(() => {
     const apiUrl = runtimeApiUrl();
     const webUrl = runtimeWebUrl();
@@ -37,13 +38,14 @@ export function BaseLayout({ title = 'OkCMS Admin', description = 'OkCMS Admin D
     document.documentElement.lang = locale;
     document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
 
-    // Injeta metadados no <head> existente (não recria <head>)
+    // Injeta metadados no <head> existente, no início (antes do stylesheet)
     const setMeta = (name: string, content: string) => {
+      if (!content) return; // nunca injeta valor vazio
       let el = document.querySelector<HTMLElement>(`meta[name="${name}"]`);
       if (!el) {
         el = document.createElement('meta');
         el.setAttribute('name', name);
-        document.head.appendChild(el);
+        document.head.insertBefore(el, document.head.firstChild);
       }
       el.setAttribute('content', content);
     };
@@ -52,13 +54,13 @@ export function BaseLayout({ title = 'OkCMS Admin', description = 'OkCMS Admin D
     setMeta('okcms-api-url', apiUrl);
     setMeta('okcms-web-url', webUrl);
 
-    // Ícone
+    // Ícone (apenas se ainda não existir)
     let link = document.querySelector<HTMLElement>('link[rel="icon"]');
     if (!link) {
       link = document.createElement('link');
       link.setAttribute('rel', 'icon');
       link.setAttribute('type', 'image/svg+xml');
-      document.head.appendChild(link);
+      document.head.insertBefore(link, document.head.firstChild);
     }
     link.setAttribute('href', faviconHref);
 

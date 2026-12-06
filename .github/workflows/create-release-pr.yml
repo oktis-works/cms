@@ -61,9 +61,9 @@ jobs:
           echo "release=true" >> "$GITHUB_OUTPUT"
 
       # Create PR to main (idempotent). If a PR for this branch already exists
-      // (e.g. the push that triggered this workflow also opened one), reuse it
-      // instead of failing. `gh pr create` can race with the GitHub index, so
-      // we fall back to `gh pr list` rather than letting the step go red.
+      # (e.g. the push that triggered this workflow also opened one), reuse it
+      # instead of failing. `gh pr create` can race with the GitHub index, so
+      # we fall back to `gh pr list` rather than letting the step go red.
       - name: Create PR to main
         id: create-pr
         if: steps.guard.outputs.release == 'true'
