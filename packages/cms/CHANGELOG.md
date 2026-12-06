@@ -1,5 +1,16 @@
 # @oktis-works/cms
 
+## 3.1.7
+
+### Patch Changes
+
+- Fix Admin loading screen sticking and session guard redirect loop
+  
+  - Ensure the Admin router is always released even if API init fails, so the
+    loading screen does not stick forever when accessing /admin without a session.
+  - Make the session guard idempotent: it no longer redirects to /admin/login
+    when already on the login page, preventing redirect loops.
+
 ## 3.1.6
 
 ### Patch Changes
