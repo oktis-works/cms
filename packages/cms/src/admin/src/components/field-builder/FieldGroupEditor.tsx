@@ -9,6 +9,7 @@ import {
 } from '../../lib/api';
 import { useTranslation } from '../../i18n';
 import { Tabs } from './primitives/Tabs';
+import { adminHref } from '../../lib/admin-base';
 import { FieldListEditor } from './FieldListEditor';
 import { LocationRulesEditor } from './LocationRulesEditor';
 import {
@@ -107,7 +108,7 @@ export function FieldGroupEditor(props: FieldGroupEditorProps) {
   };
   const conditionFields = () => (draft() ? collectFieldOptions(draft()!.fields) : []);
 
-  const goBack = (): void => { window.location.href = '/settings/custom-fields'; };
+  const goBack = (): void => { window.location.href = adminHref('/settings/custom-fields'); };
 
   const save = async (event: Event): Promise<void> => {
     event.preventDefault();

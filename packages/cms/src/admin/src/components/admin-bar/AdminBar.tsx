@@ -4,6 +4,7 @@ import { SUPPORTED_LOCALES, LOCALE_LABELS, LOCALE_FLAGS } from '../../i18n/confi
 import type { Locale } from '../../i18n/config';
 import { apiClient } from '../../lib/api';
 import type { AuditLogEntry, CurrentUser } from '../../lib/api';
+import { adminHref } from '../../lib/admin-base';
 
 interface Props {
   user?: CurrentUser | null;
@@ -79,7 +80,7 @@ export function AdminBar(props: Props) {
     } catch {
       // sem rede/sessão expirada — seguimos para o login mesmo assim
     }
-    window.location.href = '/login';
+    window.location.href = adminHref('/login');
   };
 
   const toggleSidebar = () => {
@@ -345,14 +346,14 @@ export function AdminBar(props: Props) {
 
       <header id="admin-bar" role="banner">
         <div class="admin-bar-left">
-          <a href="/" class="admin-bar-brand" aria-label={t('layout.appName')}>
-            <img src="/logo-horizontal.svg" width="86" height="28" alt="" />
+          <a href={adminHref('/')} class="admin-bar-brand" aria-label={t('layout.appName')}>
+            <img src={adminHref('/logo-horizontal.svg')} width="86" height="28" alt="" />
           </a>
 
           <div class="admin-bar-separator"></div>
 
           <nav class="admin-bar-menu" aria-label={t('adminBar.mainMenu')}>
-            <a href="/content/post" class="admin-bar-menu-item">
+            <a href={adminHref('/content/post')} class="admin-bar-menu-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
@@ -361,7 +362,7 @@ export function AdminBar(props: Props) {
               </svg>
               {t('layout.nav.content')}
             </a>
-            <a href="/media" class="admin-bar-menu-item">
+            <a href={adminHref('/media')} class="admin-bar-menu-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                 <circle cx="8.5" cy="8.5" r="1.5"/>
@@ -369,7 +370,7 @@ export function AdminBar(props: Props) {
               </svg>
               {t('layout.nav.media')}
             </a>
-            <a href="/settings" class="admin-bar-menu-item">
+            <a href={adminHref('/settings')} class="admin-bar-menu-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="12" cy="12" r="3"/>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -466,7 +467,7 @@ export function AdminBar(props: Props) {
                     <div class="user-menu-email">{user()?.email}</div>
                   </div>
                   <div class="user-menu-divider"></div>
-                  <button class="user-menu-item" type="button" role="menuitem" onClick={() => { window.location.href = '/settings'; setShowUserMenu(false); }}>
+                  <button class="user-menu-item" type="button" role="menuitem" onClick={() => { window.location.href = adminHref('/settings'); setShowUserMenu(false); }}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     {t('adminBar.settings')}
                   </button>
@@ -481,7 +482,7 @@ export function AdminBar(props: Props) {
           </Show>
 
           <Show when={!user()}>
-            <a href="/login" class="btn btn-primary" style="padding: 0.375rem 1rem; font-size: 0.8125rem;">
+            <a href={adminHref('/login')} class="btn btn-primary" style="padding: 0.375rem 1rem; font-size: 0.8125rem;">
               {t('login.submit')}
             </a>
           </Show>

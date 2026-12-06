@@ -4,6 +4,7 @@ import { createIcons, icons } from 'lucide';
 import { apiClient } from '../lib/api';
 import { useI18n } from '../i18n';
 import { PluginExtensionsSlot } from '../ext/extensions';
+import { adminHref } from '../lib/admin-base';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -84,7 +85,7 @@ export function Sidebar(props: SidebarProps) {
     <aside class={`sidebar ${props.collapsed ? 'collapsed' : ''}`} role="navigation" aria-label={props.t('layout.sidebarLabel')}>
       <div class="sidebar-header">
         <span class="sidebar-collapsed-brand" title={props.t('layout.appName')}>
-          <img src="/logo.svg" width="28" height="28" alt="" />
+          <img src={adminHref('/logo.svg')} width="28" height="28" alt="" />
         </span>
       </div>
 

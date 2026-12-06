@@ -1,6 +1,7 @@
 import { createSignal, onMount } from 'solid-js';
 import { useI18n } from '../i18n';
 import { runtimeApiUrl, runtimeWebUrl } from '../lib/runtime-config';
+import { adminHref } from '../lib/admin-base';
 
 interface Props {
   title?: string;
@@ -26,7 +27,7 @@ export function BaseLayout({ title = 'OkCMS Admin', description = 'OkCMS Admin D
 
   const apiUrl = runtimeApiUrl();
   const webUrl = runtimeWebUrl();
-  const faviconHref = `/favicon.svg`;
+  const faviconHref = adminHref('/favicon.svg');
 
   return (
     <>

@@ -11,6 +11,7 @@ import { Sidebar } from '../shell/Sidebar';
 import { RateLimitNotice } from '../shell/RateLimitNotice';
 import { useI18n, getTFunction, type Locale } from '../i18n';
 import { apiClient, RATE_LIMITED_EVENT } from '../lib/api';
+import { adminHref } from '../lib/admin-base';
 import '../styles/admin.css';
 
 interface DashboardLayoutProps {
@@ -66,11 +67,11 @@ export function DashboardLayout(props: DashboardLayoutProps) {
     const state = sessionState();
     if (state === 'authenticated') return;
     if (state === 'anonymous') {
-      window.location.replace('/login');
+      window.location.replace(adminHref('/login'));
       return;
     }
     const session = await apiClient.checkSession();
-    if (session === 'unauthenticated') window.location.replace('/login');
+    if (session === 'unauthenticated') window.location.replace(adminHref('/login'));
     else setSessionState(session);
   });
 

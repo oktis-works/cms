@@ -11,6 +11,7 @@ import { apiClient, type ThemeInfo, type ThemeSettingField } from '../../../lib/
 import { FieldRendererFactory, type CustomFieldConfig } from '../../shared/FieldRendererFactory';
 import { isFieldVisible } from '../../content/FieldRenderer';
 import { resolveWebAppBaseUrl } from '../../../lib/web-url';
+import { adminHref } from '../../../lib/admin-base';
 
 const PREVIEW_DEBOUNCE_MS = 800;
 
@@ -427,7 +428,7 @@ export function ThemeCustomizer() {
           fallback={
             <div class="empty-state">
               {t('customizer.noTheme')}{' '}
-              <a class="btn btn-secondary" href="/themes">{t('customizer.goToThemes')}</a>
+              <a class="btn btn-secondary" href={adminHref('/themes')}>{t('customizer.goToThemes')}</a>
             </div>
           }
         >
