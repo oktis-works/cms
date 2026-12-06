@@ -1,5 +1,21 @@
 # @oktis-works/cms
 
+## 3.1.11
+
+### Patch Changes
+
+- Fix Admin login page styling and runtime config fallbacks
+  
+  - LoginPage now includes inline CSS for .login-page, .login-card,
+    .login-form, .input, .btn, .btn-primary, .spinner and related classes
+    that were missing from the compiled admin stylesheet, restoring the
+    login page appearance.
+  - BaseLayout injects meta tags at the START of <head> (not the end) and
+    never injects empty values, fixing empty okcms-api-url / okcms-web-url.
+  - runtimeConfig falls back to /api for the API URL and reads values from
+    <meta> tags when env vars are unavailable, so the same tarball works
+    for every operator.
+
 ## 3.1.10
 
 ### Patch Changes
