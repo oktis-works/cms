@@ -1,3 +1,8 @@
+> [!WARNING]
+> **⚠️ This repository has been deprecated and is no longer maintained.**
+> The OkCMS project has moved to **[oktis-works/okcms](https://github.com/oktis-works/okcms)**.
+> Please use the new repository for the latest code, issues, pull requests, and releases.
+
 > 📄 **Português (Brasil)** · [English](./README.md)
 
 # OkCMS v3.1.11
